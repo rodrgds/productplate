@@ -73,7 +73,7 @@
 	}
 </script>
 
-<section class="border-y bg-muted/30 py-20 sm:py-24">
+<section class="py-20 sm:py-24">
 	<div class="mx-auto max-w-7xl px-6">
 		<div class="grid gap-8 lg:grid-cols-[0.7fr_1.3fr] lg:items-end">
 			<div>
