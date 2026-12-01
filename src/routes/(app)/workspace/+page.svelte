@@ -129,7 +129,10 @@
 		<Separator orientation="vertical" class="mx-2 data-[orientation=vertical]:h-4" />
 		<h1 class="text-base font-medium">Workspace</h1>
 		{#if administration}
-			<Badge variant="secondary" class="ml-auto">{administration.members.length} members</Badge>
+			<Badge variant="secondary" class="ml-auto"
+				>{administration.members.length}
+				{administration.members.length === 1 ? 'member' : 'members'}</Badge
+			>
 		{/if}
 	</div>
 </header>

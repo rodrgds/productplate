@@ -336,7 +336,7 @@
 	}
 
 	.segmented button {
-		min-height: 2rem;
+		min-height: 2.75rem;
 		border-color: transparent;
 		border-radius: 0.55rem;
 		font-size: 0.82rem;

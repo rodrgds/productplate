@@ -12,9 +12,20 @@
 
 @media (pointer: coarse), (max-width: 639px) {
 	[data-slot='button'],
-	[data-slot='input'] {
+	[data-slot='input'],
+	[data-slot='select-trigger'],
+	[data-slot='sidebar-trigger'],
+	[data-slot='tabs-trigger'],
+	[data-slot='toggle-group-item'] {
 		min-width: 2.75rem;
 		min-height: 2.75rem;
+	}
+
+	/* Map and flow canvas controls come from their libraries. */
+	.maplibregl-ctrl-group button,
+	.svelte-flow__controls-button {
+		width: 2.75rem;
+		height: 2.75rem;
 	}
 
 	[data-slot='input'] {

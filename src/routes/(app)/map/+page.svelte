@@ -1,12 +1,16 @@
 <script lang="ts">
 	import 'maplibre-gl/dist/maplibre-gl.css';
 
-	import type { StyleSpecification } from 'maplibre-gl';
+	import { setWorkerUrl } from 'maplibre-gl';
+	import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 	import { mode } from 'mode-watcher';
 	import { MapLibre, Marker, NavigationControl, ScaleControl } from 'svelte-maplibre-gl';
 	import { APP_NAME } from '#lib/constants.js';
 	import { Separator } from '#lib/components/ui/separator/index.js';
 	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
+
+	// MapLibre looks for its worker next to its own module, which bundling moves. Point it at the emitted file.
+	setWorkerUrl(maplibreWorkerUrl);
 
 	interface DemoMarker {
 		id: string;
@@ -22,57 +26,9 @@
 		{ id: 'singapore', label: 'Singapore', coordinates: [103.8198, 1.3521] }
 	];
 
-	const lightMapStyle = {
-		version: 8,
-		sources: {
-			carto: {
-				type: 'raster',
-				tiles: [
-					'https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-					'https://b.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-					'https://c.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-					'https://d.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'
-				],
-				tileSize: 256,
-				attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
-			}
-		},
-		layers: [
-			{
-				id: 'carto-light',
-				type: 'raster',
-				source: 'carto',
-				minzoom: 0,
-				maxzoom: 20
-			}
-		]
-	} satisfies StyleSpecification;
-
-	const darkMapStyle = {
-		version: 8,
-		sources: {
-			carto: {
-				type: 'raster',
-				tiles: [
-					'https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-					'https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-					'https://c.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-					'https://d.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-				],
-				tileSize: 256,
-				attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
-			}
-		},
-		layers: [
-			{
-				id: 'carto-dark',
-				type: 'raster',
-				source: 'carto',
-				minzoom: 0,
-				maxzoom: 20
-			}
-		]
-	} satisfies StyleSpecification;
+	// OpenFreeMap serves OpenStreetMap vector tiles without an API key.
+	const lightMapStyle = 'https://tiles.openfreemap.org/styles/positron';
+	const darkMapStyle = 'https://tiles.openfreemap.org/styles/dark';
 
 	let mapStyle = $derived(mode.current === 'dark' ? darkMapStyle : lightMapStyle);
 	let mapTheme = $derived(mode.current === 'dark' ? 'dark' : 'light');
@@ -101,7 +57,7 @@
 			zoom={1.75}
 			minZoom={1.15}
 			maxZoom={12}
-			attributionControl={false}
+			attributionControl={{ compact: true }}
 			autoloadGlobalCss={false}
 		>
 			<NavigationControl position="top-right" />
