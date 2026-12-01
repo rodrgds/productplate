@@ -1,5 +1,5 @@
 import { env } from '$env/dynamic/private';
-import { z } from 'zod/v3';
+import { z } from 'zod';
 import { env as publicEnv } from '$env/dynamic/public';
 import { APP_NAME } from '$lib/constants';
 import { deliverProductEmail, renderProductEmail } from '$lib/email/service';
@@ -14,7 +14,7 @@ import { api } from '$convex/_generated/api.js';
 import { ConvexHttpClient } from 'convex/browser';
 import { json, type RequestHandler } from '@sveltejs/kit';
 import { superValidate } from 'sveltekit-superforms';
-import { zod } from 'sveltekit-superforms/adapters';
+import { zod } from 'sveltekit-superforms/adapters/zod4';
 
 const acceptedResponse = { accepted: true } as const;
 

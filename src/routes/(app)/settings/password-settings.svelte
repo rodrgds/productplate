@@ -9,7 +9,7 @@
 	import { toast } from 'svelte-sonner';
 	import { Info } from '@lucide/svelte';
 	import { formFieldProxy, superForm } from 'sveltekit-superforms';
-	import { zodClient } from 'sveltekit-superforms/adapters';
+	import { zodClient } from 'sveltekit-superforms/adapters/zod4';
 	import { passwordFormSchema, type PasswordForm } from '$lib/forms/schemas.js';
 	import { soundPreferences } from '$lib/sound-preferences.svelte.js';
 

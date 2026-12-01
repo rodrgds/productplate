@@ -1,5 +1,5 @@
 import { createConvexHttpClient } from '@mmailaender/convex-better-auth-svelte/sveltekit';
-import { z } from 'zod/v3';
+import { z } from 'zod';
 import { api } from '$convex/_generated/api';
 import type { PageServerLoad } from './$types';
 

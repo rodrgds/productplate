@@ -8,7 +8,7 @@
 	import { getContext } from 'svelte';
 	import * as Form from '$lib/components/ui/form/index.js';
 	import { formFieldProxy, superForm } from 'sveltekit-superforms';
-	import { zodClient } from 'sveltekit-superforms/adapters';
+	import { zodClient } from 'sveltekit-superforms/adapters/zod4';
 	import { authSignInFormSchema, authSignUpFormSchema, type AuthForm } from '$lib/forms/schemas.js';
 	import { Loader2 } from '@lucide/svelte';
 	import { page } from '$app/state';
