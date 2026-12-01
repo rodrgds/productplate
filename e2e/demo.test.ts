@@ -16,7 +16,7 @@ test('home page presents Product Plate and its starter capabilities', async ({ p
 		page.getByRole('heading', { name: /SvelteKit starter, ready to become your product/i })
 	).toBeVisible();
 	await expect(page.getByRole('img', { name: /Product Plate workbench/i })).toBeVisible();
-	await expect(page.getByRole('link', { name: /Open full demo/i }).first()).toHaveAttribute(
+	await expect(page.getByRole('link', { name: /Open live demo/i }).first()).toHaveAttribute(
 		'href',
 		'/auth/demo'
 	);
