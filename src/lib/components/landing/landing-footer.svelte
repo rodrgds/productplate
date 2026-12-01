@@ -49,7 +49,7 @@
 				<span>{brand}</span>
 			</a>
 			<p class="mt-4 max-w-md text-sm leading-6 text-muted-foreground">
-				A reusable Svelte landing library for founders who want source files, not a sealed kit.
+				A SvelteKit and Convex starter that is ready to become your product.
 			</p>
 		</div>
 

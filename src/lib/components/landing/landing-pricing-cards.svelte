@@ -88,14 +88,14 @@
 					{/if}
 					<Card.Header>
 						<Card.Title>{plan.name}</Card.Title>
-						<Card.Description class={plan.featured ? 'text-primary-foreground/70' : ''}>
+						<Card.Description class={plan.featured ? 'text-primary-foreground/90' : ''}>
 							{plan.description}
 						</Card.Description>
 					</Card.Header>
 					<Card.Content class="flex flex-1 flex-col">
 						<div>
 							<span class="text-4xl font-semibold tracking-tight">{plan.price}</span>
-							<span class={plan.featured ? 'text-primary-foreground/70' : 'text-muted-foreground'}
+							<span class={plan.featured ? 'text-primary-foreground/90' : 'text-muted-foreground'}
 								>/mo</span
 							>
 						</div>
