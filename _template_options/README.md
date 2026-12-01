@@ -8,7 +8,6 @@ Rules:
 - Copy the selected option into the active app, then rename `.example` files to real extensions.
 - Delete unselected folders after kickstart.
 - Keep exactly one active billing provider unless the product truly needs runtime multi-provider support.
-- Keep exactly one active data layer unless the product needs a deliberate migration bridge.
 
 ## Active Defaults
 
@@ -25,16 +24,12 @@ Rules:
 | Billing   | Stripe direct | `payments/_stripe` | You need direct Stripe Checkout and webhook control.                 |
 | Billing   | Polar         | `payments/_polar`  | You want Polar checkout sessions and entitlement workflows.          |
 | Billing   | Creem         | `payments/_creem`  | You want Creem checkout, MoR-style operations, or license workflows. |
-| Data      | Convex        | `data/_convex`     | You want the current realtime backend.                               |
-| Data      | Drizzle       | `data/_drizzle`    | You want SQL with PostgreSQL, SQLite, Turso, D1, or another driver.  |
 | Marketing | Mist          | `marketing/mist`   | You want to adapt one of the inactive marketing sections.            |
 
 ## Suggested Active Locations
 
 - Billing provider contract: `src/lib/server/billing/provider.ts`
 - Billing API routes: `src/routes/api/billing/...`
-- SQL database client: `src/lib/server/db/index.ts`
-- SQL schema: `src/lib/server/db/schema.ts`
 - Convex backend: `src/convex`
 - Marketing sections: `src/lib/components/landing/`
 

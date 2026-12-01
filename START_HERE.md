@@ -94,12 +94,6 @@ For each recommendation, explain why in one sentence and name the cleanup files 
 Phase 3 - choose the product shape:
 Offer a recommended default first. Only ask about choices that matter for this product.
 
-Data/backend:
-- Convex, recommended when realtime data, serverless functions, file storage, and fast iteration matter.
-- Drizzle with PostgreSQL, recommended when SQL ownership, joins, reporting, or existing DB infrastructure matter.
-- Drizzle with SQLite/Turso/D1, recommended for small apps or edge-heavy deployments.
-- Custom backend, only when I already have a backend to integrate.
-
 Auth:
 - Better Auth, recommended default.
 - Better Auth with OAuth only.
@@ -216,7 +210,7 @@ Demo account:
 
 Provider activation:
 - Use _template_options as inactive source material only.
-- Copy the selected payment or database scaffold into the real app location, then rename .example files to real extensions.
+- Copy the selected payment scaffold into the real app location, then rename .example files to real extensions.
 - Do not import from _template_options in active app code.
 - Delete unselected _template_options folders after the chosen stack is active.
 - Remove unselected provider env vars, docs, dependencies, route links, components, and tests unless they are intentionally kept as docs-only reference material.
@@ -224,7 +218,6 @@ Provider activation:
 - If selecting Stripe direct, add Stripe env vars, create server-only checkout/webhook routes, and remove Autumn packages/component wiring if no longer used.
 - If selecting Polar, keep access tokens server-side, create checkout sessions server-side, and document portal/benefit access.
 - If selecting Creem, keep API keys server-side, create checkout sessions server-side, and verify signed webhooks before mutating access.
-- If selecting Drizzle, add the correct driver with bun, create src/lib/server/db, add migrations, update auth adapter plans, and remove Convex app code only after replacements work.
 
 Route cleanup:
 - Keep src/routes/(app)/ only when the product needs authenticated app routes.
@@ -287,7 +280,7 @@ Final response:
 - Deployment: Cloudflare Pages plus Convex.
 - Security/observability: request IDs, security headers, optional request logs, and hashed API keys.
 - Public preview: `/auth/demo` creates a fresh disposable demo account and should usually be deleted during kickstart.
-- Inactive options: `_template_options` contains scaffold material for alternate billing and database choices.
+- Inactive options: `_template_options` contains scaffold material for alternate billing and marketing choices.
 
 ## Folder Map for Agents
 
@@ -311,7 +304,7 @@ src/lib/components/landing/ Reusable landing sections
 _template_options/marketing/mist/ Inactive Product Plate marketing sections
 src/hooks.server.ts         Request IDs, security headers, optional request logs
 src/convex/                 Convex schema, auth, billing, orgs, developer APIs, storage, crons
-_template_options/          Inactive provider, database, and marketing scaffolds
+_template_options/          Inactive billing and marketing scaffolds
 docs/                       Integration, theme, template-option, observability/security docs
 static/                     Favicons, PWA icons, OG image, screenshots
 e2e/                        Playwright auth/demo smoke tests
