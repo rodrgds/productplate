@@ -26,8 +26,6 @@ export const APP_TWITTER_CARD = 'summary_large_image';
 export const DEFAULT_LOGO_PATH = '/favicon.svg';
 export const APP_THEME_COLOR = '#181817';
 export const APP_BACKGROUND_COLOR = '#181817';
-export const APP_DISPLAY = 'standalone' as const;
-export const APP_ORIENTATION = 'portrait' as const;
 `;
 }
 
@@ -38,7 +36,7 @@ function rootLayout(authenticated: boolean) {
 	import { ModeWatcher } from 'mode-watcher';
 	import AnalyticsConsent from '#lib/components/analytics-consent.svelte';
 	import { APP_KEYWORDS, APP_NAME, APP_OG_IMAGE_URL, APP_THEME_COLOR, APP_TWITTER_CARD } from '#lib/constants.ts';
-${authenticated ? "\timport { createSvelteAuthClient } from '@mmailaender/convex-better-auth-svelte/svelte';\n\timport { authClient } from '#lib/auth-client';\n\tcreateSvelteAuthClient({ authClient });\n" : ''}
+${authenticated ? "\timport { createSvelteAuthClient } from '@mmailaender/convex-better-auth-svelte/svelte';\n\timport { authClient } from '#lib/auth-client.ts';\n\tcreateSvelteAuthClient({ authClient });\n" : ''}
 	let { children } = $props();
 </script>
 
@@ -65,7 +63,7 @@ function landingPage(manifest: ProductPlateManifest) {
 	import { page } from '$app/state';
 	import AppLogo from '#lib/components/app-logo.svelte';
 	import Seo from '#lib/components/seo.svelte';
-${authenticated ? "\timport { env } from '$env/dynamic/public';\n\timport { getBrowserTelemetry } from '#lib/telemetry-browser';\n" : ''}
+${authenticated ? "\timport { getBrowserTelemetry } from '#lib/telemetry-browser.ts';\n" : ''}
 ${authenticated ? '' : "\timport WaitlistForm from '#lib/components/waitlist-form.svelte';\n"}
 	import { APP_DESCRIPTION, APP_NAME, APP_URL } from '#lib/constants.ts';
 	const schema = {
@@ -75,7 +73,7 @@ ${authenticated ? '' : "\timport WaitlistForm from '#lib/components/waitlist-for
 			{ '@type': 'Organization', name: APP_NAME, url: APP_URL }
 		]
 	};
-${authenticated ? "\tfunction captureCta() { getBrowserTelemetry(env.PUBLIC_POSTHOG_KEY, env.PUBLIC_POSTHOG_HOST).capture('landing_cta_clicked', { path: location.pathname, source: 'hero' }); }\n" : ''}
+${authenticated ? "\tfunction captureCta() { getBrowserTelemetry().capture('landing_cta_clicked', { path: location.pathname, source: 'hero' }); }\n" : ''}
 </script>
 
 <Seo title={APP_NAME} description={APP_DESCRIPTION} canonical={APP_URL} {schema} />
@@ -103,7 +101,7 @@ ${authenticated ? "\tfunction captureCta() { getBrowserTelemetry(env.PUBLIC_POST
 
 function dashboardPage() {
 	return `<script lang="ts">
-	import { api } from '$convex/_generated/api.js';
+	import { api } from '#convex/_generated/api.js';
 	import { useQuery } from 'convex-svelte';
 	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
 	const profile = useQuery(api.userProfiles.getCurrent, {});
@@ -121,7 +119,7 @@ function dashboardPage() {
 function appLayoutServer() {
 	return `import { createConvexHttpClient } from '@mmailaender/convex-better-auth-svelte/sveltekit';
 import { redirect } from '@sveltejs/kit';
-import { api } from '$convex/_generated/api';
+import { api } from '#convex/_generated/api.js';
 import { resolve } from '$app/paths';
 import type { LayoutServerLoad } from './$types';
 
@@ -131,9 +129,10 @@ export const load: LayoutServerLoad = async ({ locals, url }) => {
 	const currentUser = await client.query(api.auth.getCurrentUser, {});
 	if (!currentUser) redirect(303, resolve('/auth/sign-in'));
 	const profile = await client.query(api.userProfiles.getCurrent, {});
-	const isOnboarding = url.pathname.replace(/\\/$/, '') === resolve('/onboarding').replace(/\\/$/, '');
-	if (!profile && !isOnboarding) redirect(303, resolve('/onboarding'));
-	if (profile && isOnboarding) redirect(303, resolve('/dashboard'));
+	const onboardingUrl = new URL(resolve('onboarding'), url);
+	const isOnboarding = url.pathname.replace(/\\/$/, '') === onboardingUrl.pathname.replace(/\\/$/, '');
+	if (!profile && !isOnboarding) redirect(303, resolve('onboarding'));
+	if (profile && isOnboarding) redirect(303, resolve('dashboard'));
 	return { currentUser, profile };
 };
 `;
@@ -165,8 +164,7 @@ function appSidebar(manifest: ProductPlateManifest) {
 	].join(', ');
 	return `<script lang="ts">
 	import { resolve } from '$app/paths';
-	import { env } from '$env/dynamic/public';
-	import { api } from '$convex/_generated/api.js';
+	import { api } from '#convex/_generated/api.js';
 	import { useQuery } from 'convex-svelte';
 	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
 	import { ${icons} } from '@lucide/svelte';
@@ -180,7 +178,7 @@ function appSidebar(manifest: ProductPlateManifest) {
 	const currentUser = useQuery(api.auth.getCurrentUser, {});
 	let user = $derived(currentUser.data);
 	let identifiedUserId: string | undefined;
-	$effect(() => { if (user?._id && user._id !== identifiedUserId) { identifiedUserId = user._id; getBrowserTelemetry(env.PUBLIC_POSTHOG_KEY, env.PUBLIC_POSTHOG_HOST).identify(user._id); } });
+	$effect(() => { if (user?._id && user._id !== identifiedUserId) { identifiedUserId = user._id; getBrowserTelemetry().identify(user._id); } });
 	let isAdmin = $derived(user?.role === 'admin');
 	const navMain = [
 		{ title: 'Dashboard', url: '/dashboard', icon: LayoutDashboard },
@@ -201,21 +199,20 @@ ${team ? "\t\t{ title: 'Workspace', url: '/workspace', icon: Building2 },\n" : '
 }
 
 function prelaunchHooks() {
-	return `import type { Handle, HandleServerError } from '@sveltejs/kit';
-import { env } from '$env/dynamic/private';
-import { env as publicEnv } from '$env/dynamic/public';
+	return `import { GIT_SHA, OBSERVABILITY_LOG_REQUESTS } from '$app/env/private';
+import { PUBLIC_SENTRY_DSN } from '$app/env/public';
 import { handleErrorWithSentry, initCloudflareSentryHandle, sentryHandle, setTag } from '@sentry/sveltekit';
-import { sequence } from '@sveltejs/kit/hooks';
+import { sequence, type Handle, type HandleServerError } from '@sveltejs/kit/hooks';
 import { scrubSentryEvent } from '#lib/sentry.ts';
 
-const cloudflareSentryHandle = initCloudflareSentryHandle({ dsn: publicEnv.PUBLIC_SENTRY_DSN, enabled: Boolean(publicEnv.PUBLIC_SENTRY_DSN), release: env.GIT_SHA, sendDefaultPii: false, beforeSend: (event) => scrubSentryEvent(event, { gitSha: env.GIT_SHA }) });
+const cloudflareSentryHandle = initCloudflareSentryHandle({ dsn: PUBLIC_SENTRY_DSN, enabled: Boolean(PUBLIC_SENTRY_DSN), release: GIT_SHA, sendDefaultPii: false, beforeSend: (event) => scrubSentryEvent(event, { gitSha: GIT_SHA }) });
 
 const appHandle: Handle = async ({ event, resolve }) => {
 	const startedAt = Date.now();
 	const requestId = event.request.headers.get('x-request-id') ?? crypto.randomUUID();
 	event.locals.requestId = requestId;
 	setTag('request_id', requestId);
-	if (env.GIT_SHA) setTag('git_sha', env.GIT_SHA);
+	if (GIT_SHA) setTag('git_sha', GIT_SHA);
 	const resolved = await resolve(event);
 	const response = new Response(resolved.body, resolved);
 	response.headers.set('x-request-id', requestId);
@@ -223,12 +220,15 @@ const appHandle: Handle = async ({ event, resolve }) => {
 	response.headers.set('x-frame-options', 'DENY');
 	response.headers.set('referrer-policy', 'strict-origin-when-cross-origin');
 	if (event.url.protocol === 'https:') response.headers.set('strict-transport-security', 'max-age=31536000; includeSubDomains');
-	if (env.OBSERVABILITY_LOG_REQUESTS === 'true') console.info('request.completed', { requestId, method: event.request.method, pathname: event.url.pathname, status: response.status, durationMs: Date.now() - startedAt });
+	if (OBSERVABILITY_LOG_REQUESTS) console.info('request.completed', { requestId, method: event.request.method, pathname: event.url.pathname, status: response.status, durationMs: Date.now() - startedAt });
 	return response;
 };
 
 export const handle = sequence(cloudflareSentryHandle, sentryHandle(), appHandle);
-const appHandleError: HandleServerError = ({ event, status, message }) => ({ message: status === 404 ? message : 'The request could not be completed.', requestId: event.locals.requestId });
+const appHandleError: HandleServerError = ({ kind, event }) => ({
+	...(kind === 'unknown' && { message: 'The request could not be completed.' }),
+	requestId: event.locals.requestId
+});
 export const handleError = handleErrorWithSentry(appHandleError);
 `;
 }
@@ -283,7 +283,6 @@ function environmentExample(manifest: ProductPlateManifest, production: boolean)
 	const lines = [
 		`CONVEX_DEPLOYMENT=${production ? 'prod' : 'dev'}:your-project`,
 		'PUBLIC_CONVEX_URL=https://your-project.convex.cloud',
-		'PUBLIC_CONVEX_SITE_URL=https://your-project.convex.site',
 		`SITE_URL=${production ? (manifest.product.productionUrl ?? `https://${manifest.product.slug}.pages.dev`) : 'http://localhost:5173'}`,
 		'SUPPORT_EMAIL=',
 		'PUBLIC_POSTHOG_KEY=',
@@ -395,30 +394,25 @@ ${authEnvironment}jobs:
 `;
 }
 
-function generatedViteConfig() {
-	return `/// <reference types="vitest" />
-import tailwindcss from '@tailwindcss/vite';
-import { sveltekit } from '@sveltejs/kit/vite';
-import { defineConfig } from 'vitest/config';
-export default defineConfig({
-	plugins: [tailwindcss(), sveltekit()],
-	test: { environment: 'jsdom', testTimeout: 10_000, include: ['src/**/*.{test,spec}.{ts,svelte.ts}'] }
-});
-`;
-}
-
-function cloudflareRuntimeEnvironment(manifest: ProductPlateManifest) {
+/** Secrets the Worker reads at runtime. Set by the production deploy and kept across versions. */
+function workerSecretNames(manifest: ProductPlateManifest) {
 	return [
-		'PUBLIC_CONVEX_URL',
-		'PUBLIC_CONVEX_SITE_URL',
 		'RESEND_API_KEY',
-		'TRANSACTIONAL_EMAIL_FROM',
 		...(manifest.profile === 'prelaunch'
 			? ['WAITLIST_FINGERPRINT_SECRET', 'WAITLIST_EXPORT_SECRET']
-			: ['BETTER_AUTH_SECRET']),
+			: []),
 		...(manifest.profile === 'ai-saas' ? ['OPENROUTER_API_KEY'] : [])
 	];
 }
+
+const workerVariableNames = [
+	'SITE_URL',
+	'TRANSACTIONAL_EMAIL_FROM',
+	'SUPPORT_EMAIL',
+	'PUBLIC_POSTHOG_KEY',
+	'PUBLIC_POSTHOG_HOST',
+	'PUBLIC_SENTRY_DSN'
+];
 
 function convexRuntimeEnvironment(manifest: ProductPlateManifest) {
 	return manifest.profile === 'prelaunch'
@@ -434,178 +428,6 @@ function convexRuntimeEnvironment(manifest: ProductPlateManifest) {
 				'TRANSACTIONAL_EMAIL_FROM',
 				'PRODUCT_NAME'
 			];
-}
-
-function provisionRuntimeScript(manifest: ProductPlateManifest) {
-	const cloudflareRequired = cloudflareRuntimeEnvironment(manifest);
-	const convexRequired = convexRuntimeEnvironment(manifest);
-	return `#!/usr/bin/env bun
-interface CommandInvocation {
-	command: Array<string>;
-	input: string;
-	label: string;
-}
-
-interface ProvisionOptions {
-	environment?: Record<string, string | undefined>;
-	projectExists?: (projectName: string) => Promise<boolean>;
-	run?: (invocation: CommandInvocation) => Promise<void>;
-}
-
-const requiredCloudflareEnvironment = ${JSON.stringify(cloudflareRequired)} as const;
-const optionalCloudflareEnvironment = ['PUBLIC_POSTHOG_KEY', 'PUBLIC_POSTHOG_HOST', 'PUBLIC_SENTRY_DSN', 'SUPPORT_EMAIL'] as const;
-const requiredConvexEnvironment = ${JSON.stringify(convexRequired)} as const;
-
-async function runCommand({ command, input, label }: CommandInvocation) {
-	const child = Bun.spawn(command, { stdin: 'pipe', stdout: 'inherit', stderr: 'inherit' });
-	child.stdin.write(input);
-	child.stdin.end();
-	if ((await child.exited) !== 0) throw new Error(\`\${label} failed.\`);
-}
-
-async function pagesProjectExists(projectName: string) {
-	const child = Bun.spawn(
-		[process.execPath, 'x', 'wrangler@4.110.0', 'pages', 'project', 'list', '--json'],
-		{ stdout: 'pipe', stderr: 'inherit' }
-	);
-	const output = await new Response(child.stdout).text();
-	if ((await child.exited) !== 0) throw new Error('Cloudflare Pages project lookup failed.');
-	interface WranglerProjectRow {
-		name?: string;
-		'Project Name'?: string;
-	}
-
-	// SAFETY: wrangler --json emits an array of project table rows.
-	const projects = JSON.parse(output) as WranglerProjectRow[];
-	if (!Array.isArray(projects)) {
-		throw new Error('Cloudflare Pages project lookup returned an unexpected response.');
-	}
-
-	return projects.some(
-		(project) => project['Project Name'] === projectName || project.name === projectName
-	);
-}
-
-function requiredValue(environment: Record<string, string | undefined>, name: string) {
-	const value = environment[name];
-	if (!value?.trim()) throw new Error(\`Required deployment value \${name} is missing. Configure it in the selected GitHub environment.\`);
-	return value;
-}
-
-async function withProductIdentity(environment: Record<string, string | undefined>) {
-	if (environment.PRODUCT_NAME?.trim()) return environment;
-
-	// SAFETY: the generated manifest is committed JSON with a product object.
-	const manifest = await Bun.file('product-plate.json').json() as { product?: { name?: string } };
-	const productName = manifest.product?.name?.trim() ?? '';
-	if (!productName || /[\\r\\n\\u2028\\u2029]/u.test(productName)) {
-		throw new Error('product-plate.json must contain a single-line product name.');
-	}
-	return {
-		...environment,
-		PRODUCT_NAME: productName
-	};
-}
-
-function assertValidEmailSender(value: string) {
-	const trimmed = value.trim();
-	if (/[\\r\\n\\u2028\\u2029]/u.test(trimmed)) {
-		throw new Error('TRANSACTIONAL_EMAIL_FROM must contain a valid, non-placeholder email address.');
-	}
-	const namedAddress = trimmed.match(/^[^<>]+\\s*<([^<>\\s]+)>$/u);
-	const address = namedAddress?.[1] ?? (/[<>]/u.test(trimmed) ? '' : trimmed);
-	const email = address.match(
-		/^[a-z0-9.!#$%&'*+/=?^_\\x60{|}~-]+@([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+)$/iu
-	);
-	const domain = email?.[1]?.toLowerCase() ?? '';
-	if (
-		!email ||
-		['example.com', 'example.net', 'example.org'].includes(domain) ||
-		domain.endsWith('.example') ||
-		domain.endsWith('.invalid') ||
-		domain.endsWith('.test')
-	) {
-		throw new Error('TRANSACTIONAL_EMAIL_FROM must contain a valid, non-placeholder email address.');
-	}
-}
-
-export async function provisionRuntime(options: ProvisionOptions = {}) {
-	const environment = await withProductIdentity(options.environment ?? process.env);
-	const run = options.run ?? runCommand;
-	const projectExists = options.projectExists ?? pagesProjectExists;
-	const deployEnvironment = environment.DEPLOY_ENV;
-	if (deployEnvironment !== 'preview' && deployEnvironment !== 'production') {
-		throw new Error('DEPLOY_ENV must be preview or production.');
-	}
-	const runtimeTarget = environment.RUNTIME_TARGET ?? 'all';
-	if (!['all', 'cloudflare', 'convex', 'validate'].includes(runtimeTarget)) {
-		throw new Error('RUNTIME_TARGET must be all, cloudflare, convex, or validate.');
-	}
-	const validateOnly = runtimeTarget === 'validate';
-	const provisionCloudflare =
-		runtimeTarget === 'all' || runtimeTarget === 'cloudflare' || validateOnly;
-	const provisionConvex = runtimeTarget === 'all' || runtimeTarget === 'convex' || validateOnly;
-	const projectName = provisionCloudflare ? requiredValue(environment, 'CLOUDFLARE_PROJECT_NAME') : '';
-	const convexUrl = provisionConvex ? requiredValue(environment, 'PUBLIC_CONVEX_URL') : '';
-	if (provisionConvex) requiredValue(environment, 'CONVEX_DEPLOY_KEY');
-	const convexDeployment = provisionConvex
-		? new URL(convexUrl).hostname.match(/^([a-z0-9-]+)\\.convex\\.cloud$/)?.[1]
-		: '';
-	if (provisionConvex && !convexDeployment) {
-		throw new Error('PUBLIC_CONVEX_URL must identify a Convex Cloud deployment.');
-	}
-	const cloudflareValues = [...requiredCloudflareEnvironment, ...optionalCloudflareEnvironment]
-		.map((name) => [name, environment[name]] as const)
-		.filter((entry): entry is readonly [string, string] => Boolean(entry[1]?.trim()));
-
-	if (provisionCloudflare) {
-		for (const name of requiredCloudflareEnvironment) requiredValue(environment, name);
-	}
-	if (provisionConvex) {
-		for (const name of requiredConvexEnvironment) requiredValue(environment, name);
-	}
-	// SAFETY: requiredConvexEnvironment is emitted from the same const arrays typed below.
-	const convexEnvironmentNames = requiredConvexEnvironment as readonly string[];
-	if (
-		provisionCloudflare ||
-		(provisionConvex && convexEnvironmentNames.includes('TRANSACTIONAL_EMAIL_FROM'))
-	) {
-		assertValidEmailSender(requiredValue(environment, 'TRANSACTIONAL_EMAIL_FROM'));
-	}
-	if (validateOnly) return;
-
-	for (const name of provisionConvex ? requiredConvexEnvironment : []) {
-		await run({
-			command: [process.execPath, 'convex', 'env', 'set', name],
-			input: requiredValue(environment, name),
-			label: \`Convex runtime value \${name}\`
-		});
-	}
-	if (provisionCloudflare && !(await projectExists(projectName))) {
-		await run({
-			command: [process.execPath, 'x', 'wrangler@4.110.0', 'pages', 'project', 'create', projectName, '--production-branch', 'main'],
-			input: '',
-			label: \`Cloudflare Pages project \${projectName}\`
-		});
-	}
-	for (const [name, value] of provisionCloudflare ? cloudflareValues : []) {
-		await run({
-			command: [process.execPath, 'x', 'wrangler@4.110.0', 'pages', 'secret', 'put', name, '--project-name', projectName],
-			input: value,
-			label: \`Cloudflare runtime value \${name}\`
-		});
-	}
-}
-
-if (import.meta.main) {
-	await provisionRuntime();
-	console.log(
-		process.env.RUNTIME_TARGET === 'validate'
-			? 'Runtime configuration validated without printing secret values.'
-			: 'Runtime configuration provisioned without printing secret values.'
-	);
-}
-`;
 }
 
 function convexReadinessQuery(manifest: ProductPlateManifest) {
@@ -625,16 +447,12 @@ export const check = query({
 }
 
 function runtimeHealthRoute(manifest: ProductPlateManifest) {
-	const requiredEnvironment = cloudflareRuntimeEnvironment(manifest);
+	const requiredEnvironment = workerSecretNames(manifest);
 	const runtimeEnvironment = requiredEnvironment
-		.map((name) =>
-			name.startsWith('PUBLIC_')
-				? `\t${JSON.stringify(name)}: publicEnv.${name}`
-				: `\t${JSON.stringify(name)}: env.${name}`
-		)
+		.map((name) => `\t${JSON.stringify(name)}: ${name}`)
 		.join(',\n');
-	return `import { env } from '$env/dynamic/private';
-import { env as publicEnv } from '$env/dynamic/public';
+	return `import { ${requiredEnvironment.join(', ')} } from '$app/env/private';
+import { PUBLIC_CONVEX_URL } from '$app/env/public';
 import { ConvexHttpClient } from 'convex/browser';
 import { makeFunctionReference } from 'convex/server';
 import { json } from '@sveltejs/kit';
@@ -654,7 +472,7 @@ export const GET: RequestHandler = async () => {
 		return json({ ready: false, profile }, { status: 503 });
 	}
 	try {
-		const client = new ConvexHttpClient(publicEnv.PUBLIC_CONVEX_URL);
+		const client = new ConvexHttpClient(PUBLIC_CONVEX_URL);
 		const backend = await client.query(readinessQuery, {});
 		if (!backend.ready) return json({ ready: false, profile }, { status: 503 });
 		return json({ ready: true, profile }, { headers: { 'cache-control': 'no-store' } });
@@ -667,139 +485,127 @@ export const GET: RequestHandler = async () => {
 }
 
 function generatedDeployWorkflow(manifest: ProductPlateManifest) {
-	const profileEnvironment =
-		manifest.profile === 'prelaunch'
-			? `  WAITLIST_FINGERPRINT_SECRET: \${{ secrets.WAITLIST_FINGERPRINT_SECRET }}
-  WAITLIST_EXPORT_SECRET: \${{ secrets.WAITLIST_EXPORT_SECRET }}
-`
-			: `  BETTER_AUTH_SECRET: \${{ secrets.BETTER_AUTH_SECRET }}
-  AUTUMN_SECRET_KEY: \${{ secrets.AUTUMN_SECRET_KEY }}
-  AUTH_REQUIRE_EMAIL_VERIFICATION: \${{ github.event_name == 'pull_request' && 'false' || 'true' }}
-  AUTH_MAGIC_LINK_ENABLED: 'false'
-${
-	manifest.profile === 'ai-saas'
-		? `  OPENROUTER_API_KEY: \${{ secrets.OPENROUTER_API_KEY }}
-`
-		: ''
-}`;
-	return `name: Convex and Cloudflare
+	const authenticated = manifest.providers.auth === 'better-auth';
+	const convexNames = convexRuntimeEnvironment(manifest);
+	const secretEnvironment = [
+		...new Set([
+			...workerSecretNames(manifest),
+			...convexNames.filter((name) => name.endsWith('_SECRET') || name.endsWith('_KEY'))
+		])
+	];
+	const variableLines = workerVariableNames
+		.filter((name) => name !== 'SITE_URL')
+		.map((name) => `          ${name}: \${{ vars.${name} }}`)
+		.join('\n');
+	const secretLines = secretEnvironment
+		.map((name) => `          ${name}: \${{ secrets.${name} }}`)
+		.join('\n');
+	const convexAuthEnvironment = authenticated
+		? `
+          AUTH_REQUIRE_EMAIL_VERIFICATION: \${{ github.event_name == 'pull_request' && 'false' || 'true' }}
+          AUTH_MAGIC_LINK_ENABLED: 'false'`
+		: '';
+	return `name: Deploy
 on:
   push: { branches: [main] }
   pull_request: { branches: [main] }
-concurrency:
-  group: product-plate-runtime
-  cancel-in-progress: false
 permissions:
   contents: read
-  deployments: write
-  pull-requests: write
-env:
-  DEPLOY_ENV: \${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
-  CONVEX_DEPLOY_KEY: \${{ secrets.CONVEX_DEPLOY_KEY }}
-  CLOUDFLARE_PROJECT_NAME: \${{ vars.CLOUDFLARE_PROJECT_NAME }}
-  CLOUDFLARE_API_TOKEN: \${{ secrets.CLOUDFLARE_API_TOKEN }}
-  CLOUDFLARE_ACCOUNT_ID: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-  SITE_URL: \${{ github.event_name == 'pull_request' && 'http://localhost:5173' || vars.SITE_URL }}
-  BETTER_AUTH_URL: \${{ github.event_name == 'pull_request' && 'http://localhost:5173' || vars.SITE_URL }}
-  RESEND_API_KEY: \${{ secrets.RESEND_API_KEY }}
-  TRANSACTIONAL_EMAIL_FROM: \${{ vars.TRANSACTIONAL_EMAIL_FROM }}
-${profileEnvironment}
-  PUBLIC_POSTHOG_KEY: \${{ vars.PUBLIC_POSTHOG_KEY }}
-  PUBLIC_POSTHOG_HOST: \${{ vars.PUBLIC_POSTHOG_HOST }}
-  PUBLIC_SENTRY_DSN: \${{ vars.PUBLIC_SENTRY_DSN }}
-  SUPPORT_EMAIL: \${{ vars.SUPPORT_EMAIL }}
+concurrency:
+  group: deploy-\${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: \${{ github.event_name == 'pull_request' }}
 jobs:
   deploy:
-    environment: \${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
+    name: Convex and Cloudflare Workers
     runs-on: ubuntu-latest
+    environment: \${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
+    env:
+      IS_PREVIEW: \${{ github.event_name == 'pull_request' }}
+      CONVEX_DEPLOY_KEY: \${{ secrets.CONVEX_DEPLOY_KEY }}
+      CLOUDFLARE_API_TOKEN: \${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_OUTPUT_FILE_PATH: \${{ runner.temp }}/wrangler-output.ndjson
+      GIT_SHA: \${{ github.sha }}
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
         with: { bun-version: 1.3.13 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
       - run: bun install --frozen-lockfile
-      - name: Verify selected deployment environment
+      - name: Check deploy credentials
         run: |
           test -n "$CONVEX_DEPLOY_KEY"
-          test -n "$CLOUDFLARE_PROJECT_NAME"
           test -n "$CLOUDFLARE_API_TOKEN"
           test -n "$CLOUDFLARE_ACCOUNT_ID"
-      - name: Strict production source preflight
+      - name: Strict production preflight
         if: github.event_name != 'pull_request'
         env:
-          RUNTIME_TARGET: validate
-          PUBLIC_CONVEX_URL: https://preflight.convex.cloud
-          PUBLIC_CONVEX_SITE_URL: https://preflight.convex.site
-        run: |
-          bun scripts/provision-runtime.ts
-          bun run doctor -- --strict
+          SITE_URL: \${{ vars.SITE_URL }}
+        run: bun run doctor -- --strict
+      # Convex runs the build with PUBLIC_CONVEX_URL set to the target deployment,
+      # then pushes backend functions only after the build succeeds.
       - name: Build, then deploy Convex
         run: |
-          if [ "\${{ github.event_name }}" = "pull_request" ]; then
-            bun convex deploy --cmd "bun scripts/build-for-convex.ts" --cmd-url-env-var-name PUBLIC_CONVEX_URL --preview-name "\${{ github.head_ref }}" --message "\${{ github.sha }}"
+          if [ "$IS_PREVIEW" = "true" ]; then
+            bun convex deploy --cmd "bun run build" --cmd-url-env-var-name PUBLIC_CONVEX_URL \\
+              --preview-name "\${{ github.head_ref }}" --message "$GIT_SHA"
           else
-            bun convex deploy --cmd "bun scripts/build-for-convex.ts" --cmd-url-env-var-name PUBLIC_CONVEX_URL --message "\${{ github.sha }}"
+            bun convex deploy --cmd "bun run build" --cmd-url-env-var-name PUBLIC_CONVEX_URL \\
+              --message "$GIT_SHA"
           fi
-      - name: Provision Convex production runtime configuration
-        if: github.event_name != 'pull_request'
-        env: { RUNTIME_TARGET: convex }
-        run: bun scripts/provision-runtime.ts
-      - name: Provision Cloudflare runtime configuration
-        env: { RUNTIME_TARGET: cloudflare }
-        run: bun scripts/provision-runtime.ts
-      - name: Deploy built artifact to Cloudflare Pages
-        id: cloudflare
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: \${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          wranglerVersion: 4.110.0
-          command: pages deploy .svelte-kit/cloudflare --project-name=\${{ vars.CLOUDFLARE_PROJECT_NAME }} --branch=main
-      - name: Provision Convex preview runtime for the deployed origin
-        if: github.event_name == 'pull_request'
+      - name: Deploy Worker
+        id: worker
         env:
-          RUNTIME_TARGET: convex
-          SITE_URL: \${{ github.event_name == 'pull_request' && steps.cloudflare.outputs.deployment-url || vars.SITE_URL }}
-          BETTER_AUTH_URL: \${{ github.event_name == 'pull_request' && steps.cloudflare.outputs.deployment-url || vars.SITE_URL }}
-        run: bun scripts/provision-runtime.ts
-      - name: Preview launch doctor
-        if: github.event_name == 'pull_request'
+          SITE_URL: \${{ vars.SITE_URL }}
+${secretLines}
+${variableLines}
+        run: |
+          if [ "$IS_PREVIEW" = "true" ]; then
+            bunx wrangler versions upload --preview-alias "pr-\${{ github.event.pull_request.number }}" \\
+              --message "$GIT_SHA"
+            url=$(jq -r 'select(.type == "version-upload") | .preview_alias_url // .preview_url' "$WRANGLER_OUTPUT_FILE_PATH")
+          else
+            test -n "$SITE_URL"
+            secrets="$RUNNER_TEMP/worker-secrets.json"
+            jq -n '${JSON.stringify(workerSecretNames(manifest))} | map({ key: ., value: env[.] }) | map(select(.value != null and .value != "")) | from_entries' > "$secrets"
+            vars=()
+            for name in ${workerVariableNames.join(' ')}; do
+              if [ -n "\${!name}" ]; then vars+=(--var "$name:\${!name}"); fi
+            done
+            bunx wrangler deploy "\${vars[@]}" --secrets-file "$secrets" --message "$GIT_SHA"
+            rm -f "$secrets"
+            url="$SITE_URL"
+          fi
+          test -n "$url" && test "$url" != "null"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+      - name: Set Convex runtime values
         env:
-          SITE_URL: \${{ steps.cloudflare.outputs.deployment-url }}
-          BETTER_AUTH_URL: \${{ steps.cloudflare.outputs.deployment-url }}
-        run: bun run doctor
+          SITE_URL: \${{ steps.worker.outputs.url }}
+          BETTER_AUTH_URL: \${{ steps.worker.outputs.url }}${convexAuthEnvironment}
+${secretLines}
+${variableLines}
+        run: |
+          PRODUCT_NAME=$(jq -r .product.name product-plate.json)
+          export PRODUCT_NAME
+          for name in ${convexNames.join(' ')}; do
+            test -n "\${!name}" || { echo "$name is required." >&2; exit 1; }
+            printf '%s' "\${!name}" | bun convex env set "$name"
+          done
       - name: Smoke deployed profile
         env:
-          DEPLOYED_URL: \${{ steps.cloudflare.outputs.deployment-url }}
+          DEPLOYED_URL: \${{ steps.worker.outputs.url }}
         run: bun scripts/smoke-deploy.ts
       - name: Deployment summary
         if: always()
         run: |
           {
             echo "## Deployment"
-            echo "- Frontend: \${{ steps.cloudflare.outputs.deployment-url }}"
-            echo "- Convex target: \${{ github.event_name == 'pull_request' && 'isolated preview' || 'production' }}"
-            echo "- Git SHA: \${{ github.sha }}"
-            echo "- Smoke: \${{ job.status }}"
-            echo "- Rollback: redeploy the previous Git SHA; keep Convex schema changes backward compatible through widen-migrate-narrow."
+            echo "- Frontend: \${{ steps.worker.outputs.url || 'not deployed' }}"
+            echo "- Convex: \${{ github.event_name == 'pull_request' && 'isolated preview' || 'production' }}"
+            echo "- Git SHA: $GIT_SHA"
+            echo "- Rollback: \`bunx wrangler rollback\`, and keep Convex schema changes backward compatible (widen, migrate, narrow)."
           } >> "$GITHUB_STEP_SUMMARY"
-`;
-}
-
-function buildForConvexScript() {
-	return `#!/usr/bin/env bun
-import { appendFile, mkdir } from 'node:fs/promises';
-const convexUrl = process.env.PUBLIC_CONVEX_URL;
-if (!convexUrl) throw new Error('PUBLIC_CONVEX_URL was not supplied by convex deploy.');
-const siteUrl = process.env.CONVEX_SITE_URL_OVERRIDE ?? convexUrl.replace(/\\.convex\\.cloud\\/?$/, '.convex.site');
-const processHandle = Bun.spawn(['bun', 'run', 'build'], {
-	stdin: 'inherit', stdout: 'inherit', stderr: 'inherit',
-	env: { ...process.env, PUBLIC_CONVEX_URL: convexUrl, PUBLIC_CONVEX_SITE_URL: siteUrl, CONVEX_SITE_URL: siteUrl }
-});
-const exitCode = await processHandle.exited;
-if (exitCode !== 0) process.exit(exitCode);
-await mkdir('.svelte-kit/cloudflare', { recursive: true });
-await Bun.write('.svelte-kit/cloudflare/.node-version', '22\\n');
-if (process.env.GITHUB_ENV) await appendFile(process.env.GITHUB_ENV, \`PUBLIC_CONVEX_URL=\${convexUrl}\\nPUBLIC_CONVEX_SITE_URL=\${siteUrl}\\n\`);
 `;
 }
 
@@ -946,15 +752,14 @@ ${aiProviderTest}
 	`;
 }
 
-async function stripPwaTypeReferences(destination: string) {
-	const appTypesPath = join(destination, 'src/app.d.ts');
-	if (!(await exists(appTypesPath))) return;
-	const content = await readFile(appTypesPath, 'utf8');
-	const next = content.replace(
-		/^\/\/\/ <reference types="vite-plugin-pwa\/(?:svelte|info)" \/>\r?\n/gm,
-		''
-	);
-	if (next !== content) await writeFile(appTypesPath, next.replace(/^\r?\n/, ''));
+/** The template's own analytics script host must not ship in generated apps. */
+async function removeTemplateAnalyticsHost(destination: string) {
+	const vitePath = join(destination, 'vite.config.ts');
+	const content = await readFile(vitePath, 'utf8');
+	const next = content.replace(", 'https://cool.rgo.pt'", '');
+	if (next === content)
+		throw new Error('vite.config.ts no longer lists the template analytics host.');
+	await writeFile(vitePath, next);
 }
 
 async function stripRepositoryOnlyDevenvCommands(destination: string, productName: string) {
@@ -992,35 +797,19 @@ async function rewriteGeneratedLintGuidance(destination: string) {
 	if (next !== content) await writeFile(oxlintPath, next);
 }
 
-async function preferCloudflareDeploymentUrl(destination: string) {
-	const hooksPath = join(destination, 'src/hooks.server.ts');
-	if (!(await exists(hooksPath))) return;
-	const content = await readFile(hooksPath, 'utf8');
-	const next = content.replace(
-		'env.SITE_URL ?? env.CF_PAGES_URL ?? origin',
-		'env.CF_PAGES_URL ?? env.SITE_URL ?? origin'
-	);
-	if (next !== content) await writeFile(hooksPath, next);
-}
-
 async function protectAiProviderConfiguration(destination: string) {
 	const chatPath = join(destination, 'src/routes/api/chat/+server.ts');
 	if (!(await exists(chatPath))) return;
 	const content = await readFile(chatPath, 'utf8');
-	const providerCheck = `\tif (!env.OPENROUTER_API_KEY) {
+	const providerCheck = `\tif (!OPENROUTER_API_KEY) {
 \t\treturn new Response('OPENROUTER_API_KEY is not configured.', { status: 503 });
 \t}
 \tif (!locals.token) return new Response('Unauthorized.', { status: 401 });`;
 	const protectedCheck = `\tif (!locals.token) return new Response('Unauthorized.', { status: 401 });
-\tif (!env.OPENROUTER_API_KEY) {
+\tif (!OPENROUTER_API_KEY) {
 \t\treturn new Response('OPENROUTER_API_KEY is not configured.', { status: 503 });
 \t}`;
-	const next = content
-		.replace(providerCheck, protectedCheck)
-		.replace(
-			"'HTTP-Referer': env.SITE_URL ?? 'http://localhost:5173'",
-			"'HTTP-Referer': env.CF_PAGES_URL ?? env.SITE_URL ?? 'http://localhost:5173'"
-		);
+	const next = content.replace(providerCheck, protectedCheck);
 	if (next !== content) await writeFile(chatPath, next);
 }
 
@@ -1036,22 +825,18 @@ export async function applyProfileTransforms(destination: string, manifest: Prod
 	await write(
 		destination,
 		'wrangler.jsonc',
-		`${JSON.stringify({ name: manifest.product.slug, pages_build_output_dir: '.svelte-kit/cloudflare', compatibility_date: '2025-01-01', compatibility_flags: ['nodejs_compat'], vars: { SITE_URL: manifest.product.productionUrl ?? `https://${manifest.product.slug}.pages.dev` } }, null, '\t')}\n`
+		`${JSON.stringify({ name: manifest.product.slug, compatibility_date: '2026-11-20', compatibility_flags: ['nodejs_compat'], keep_vars: true, preview_urls: true, observability: { enabled: true }, vars: { SITE_URL: manifest.product.productionUrl ?? `https://${manifest.product.slug}.pages.dev` } }, null, '\t')}\n`
 	);
 	await writeFile(join(destination, 'src/app.css'), generatedAppCss(manifest.theme));
 	await write(destination, '.github/workflows/quality.yml', generatedQualityWorkflow(manifest));
 	await write(destination, '.github/workflows/deploy.yml', generatedDeployWorkflow(manifest));
-	await write(destination, 'scripts/build-for-convex.ts', buildForConvexScript());
-	await write(destination, 'scripts/provision-runtime.ts', provisionRuntimeScript(manifest));
 	await write(destination, 'scripts/smoke-deploy.ts', smokeDeployScript(manifest));
 	await write(destination, 'src/convex/readiness.ts', convexReadinessQuery(manifest));
 	await write(destination, 'src/routes/api/health/+server.ts', runtimeHealthRoute(manifest));
 	await write(destination, 'e2e/profile.test.ts', profileE2e(manifest));
-	await write(destination, 'vite.config.ts', generatedViteConfig());
-	await stripPwaTypeReferences(destination);
+	await removeTemplateAnalyticsHost(destination);
 	await stripRepositoryOnlyDevenvCommands(destination, manifest.product.name);
 	await rewriteGeneratedLintGuidance(destination);
-	await preferCloudflareDeploymentUrl(destination);
 	if (manifest.profile === 'ai-saas') await protectAiProviderConfiguration(destination);
 
 	if (authenticated) {
@@ -1114,7 +899,7 @@ const importPattern = /(?:from\s*|import\s*\(|import\s*)['"]([^'"]+)['"]/g;
 async function resolveImport(source: string, specifier: string, destination: string) {
 	let base: string;
 	if (specifier.startsWith('#lib/')) base = join(destination, 'src/lib', specifier.slice(5));
-	else if (specifier.startsWith('$convex/'))
+	else if (specifier.startsWith('#convex/'))
 		base = join(destination, 'src/convex', specifier.slice(8));
 	else if (specifier.startsWith('.')) base = resolve(dirname(source), specifier);
 	else return null;
@@ -1142,7 +927,7 @@ export async function pruneUnreachableLibraryFiles(destination: string) {
 			file.endsWith('profile.test.ts') ||
 			file.includes(`${join('src', 'convex', '_generated')}/`)
 	);
-	for (const config of ['vite.config.ts', 'svelte.config.js']) {
+	for (const config of ['vite.config.ts']) {
 		const path = join(destination, config);
 		if (await exists(path)) roots.push(path);
 	}
@@ -1209,7 +994,6 @@ export async function pruneUnusedDependencies(destination: string) {
 		'.oxfmtrc.json',
 		'tsconfig.json',
 		'vite.config.ts',
-		'svelte.config.js',
 		'oxlint.config.ts',
 		'playwright.config.ts'
 	]) {
@@ -1240,6 +1024,7 @@ export async function pruneUnusedDependencies(destination: string) {
 		) {
 			used.add('@edge-runtime/vm');
 		}
+		if (/@vitest-environment\s+jsdom\b/.test(content)) used.add('jsdom');
 		usesNodeTypes ||= /['"]node:[^'"]+['"]/.test(content);
 		usesTypeScript ||= ['.ts', '.svelte'].includes(extname(file));
 	}
@@ -1270,6 +1055,44 @@ export async function pruneUnusedDependencies(destination: string) {
 		}
 	}
 	await writeFile(packagePath, `${JSON.stringify(packageJson, null, '\t')}\n`);
+}
+
+/**
+ * Keeps only the `src/env.ts` variables that the remaining code imports from
+ * `$app/env/*`, plus the Convex URL the root hooks need.
+ */
+export async function pruneEnvironmentVariables(destination: string) {
+	const envPath = join(destination, 'src/env.ts');
+	const used = new Set(['PUBLIC_CONVEX_URL']);
+	const importedNames = /import\s*\{([^}]*)\}\s*from\s*'\$app\/env\/(?:private|public)'/g;
+	for (const file of await allFiles(join(destination, 'src'))) {
+		if (file === envPath || !['.ts', '.js', '.svelte'].includes(extname(file))) continue;
+		for (const match of (await readFile(file, 'utf8')).matchAll(importedNames)) {
+			for (const name of match[1].split(',')) if (name.trim()) used.add(name.trim());
+		}
+	}
+	const content = await readFile(envPath, 'utf8');
+	const marker = 'export const variables = defineEnvVars({\n';
+	const start = content.indexOf(marker);
+	const end = content.lastIndexOf('\n});');
+	const kept: Array<string> = [];
+	let keep = true;
+	for (const line of content.slice(start + marker.length, end).split('\n')) {
+		const entry = /^\t([A-Z][A-Z0-9_]*):/.exec(line);
+		if (entry) keep = used.has(entry[1]);
+		if (keep) kept.push(line);
+	}
+	// The last kept entry must not end with a trailing comma.
+	kept[kept.length - 1] = kept[kept.length - 1].replace(/,$/, '');
+	const body = kept.join('\n');
+	let helpers = content.slice(0, start);
+	for (const block of helpers.match(/(?:\/\*\*[^\n]*\*\/\n)?function \w+\([\s\S]*?\n\}\n\n/g) ??
+		[]) {
+		const name = /function (\w+)\(/.exec(block)?.[1] ?? '';
+		const others = helpers.replace(block, '') + body;
+		if (!new RegExp(`\\b${name}\\b`).test(others)) helpers = helpers.replace(block, '');
+	}
+	await writeFile(envPath, `${helpers}${marker}${body}${content.slice(end)}`);
 }
 
 export async function stripGeneratedDemoCode(destination: string) {
@@ -1401,7 +1224,7 @@ export async function stripGeneratedDemoCode(destination: string) {
 	if (await exists(agentPanelPath)) {
 		let content = await readFile(agentPanelPath, 'utf8');
 		content = content.replace(
-			/\timport \{\n\t\tSuggestions,[\s\S]*?\t\} from '\$lib\/components\/ai\/index\.js';/,
+			/\timport \{\n\t\tSuggestions,[\s\S]*?\t\} from '#lib\/components\/ai\/index\.js';/,
 			[
 				"\timport Suggestions from './suggestions.svelte';",
 				"\timport Suggestion from './suggestion.svelte';",

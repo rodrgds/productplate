@@ -77,8 +77,6 @@ try {
 	const managedPaths = [
 		'.github/workflows/deploy.yml',
 		'.github/workflows/quality.yml',
-		'scripts/build-for-convex.ts',
-		'scripts/provision-runtime.ts',
 		'scripts/smoke-deploy.ts',
 		'src/convex/readiness.ts',
 		'src/routes/api/health/+server.ts'

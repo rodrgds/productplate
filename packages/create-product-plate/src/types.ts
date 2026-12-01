@@ -47,11 +47,12 @@ export interface ProductPlateManifest {
 		email: 'resend' | 'none';
 		analytics: 'posthog';
 		errors: 'sentry';
-		hosting: 'cloudflare-pages';
+		hosting: 'cloudflare-workers';
 	};
 }
 
-export const productPlateManifestSchema: z.ZodType<ProductPlateManifest> = z
+// Manifests written before Cloudflare Pages was dropped say 'cloudflare-pages'. They parse as Workers.
+export const productPlateManifestSchema: z.ZodType<ProductPlateManifest, unknown> = z
 	.object({
 		schemaVersion: z.literal(1),
 		generatorVersion: semanticVersionSchema,
@@ -75,7 +76,9 @@ export const productPlateManifestSchema: z.ZodType<ProductPlateManifest> = z
 				email: z.enum(['resend', 'none']),
 				analytics: z.literal('posthog'),
 				errors: z.literal('sentry'),
-				hosting: z.literal('cloudflare-pages')
+				hosting: z
+					.enum(['cloudflare-pages', 'cloudflare-workers'])
+					.transform(() => 'cloudflare-workers' as const)
 			})
 			.strict()
 	})
