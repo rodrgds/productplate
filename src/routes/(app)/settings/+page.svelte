@@ -10,6 +10,9 @@
 	import EmailSettings from './email-settings.svelte';
 	import FeedbackSettings from './feedback-settings.svelte';
 	import type { PageData } from './$types';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { resolve } from '$app/paths';
 
 	let { data }: { data: PageData } = $props();
 
@@ -17,6 +20,16 @@
 	let user = $derived(currentUserResponse.data);
 	const profileResponse = useQuery(api.userProfiles.getCurrent, {});
 	let profile = $derived(profileResponse.data);
+
+	const TABS = ['account', 'password', 'email', 'feedback'] as const;
+	let activeTab = $derived(
+		TABS.find((tab) => tab === page.url.searchParams.get('tab')) ?? 'account'
+	);
+
+	function selectTab(tab: string) {
+		const query = tab === 'account' ? '' : `?tab=${tab}`;
+		goto(`${resolve('settings')}${query}`, { replace: true, reset: false });
+	}
 </script>
 
 <svelte:head>
@@ -35,14 +48,9 @@
 
 <div class="flex flex-1 flex-col">
 	<div class="flex-1 space-y-6 p-6 md:p-10">
-		<div>
-			<h2 class="text-2xl font-bold tracking-tight">Settings</h2>
-			<p class="text-muted-foreground">Manage your account settings and preferences.</p>
-		</div>
+		<p class="text-muted-foreground">Manage your account settings and preferences.</p>
 
-		<Separator />
-
-		<Tabs.Root value="account" class="space-y-6">
+		<Tabs.Root value={activeTab} onValueChange={selectTab} class="space-y-6">
 			<Tabs.List>
 				<Tabs.Trigger value="account">Account</Tabs.Trigger>
 				<Tabs.Trigger value="password">Password</Tabs.Trigger>
