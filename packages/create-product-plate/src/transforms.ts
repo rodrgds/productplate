@@ -377,7 +377,7 @@ ${authEnvironment}jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with: { bun-version: 1.3.13 }
       - run: bun install --frozen-lockfile
@@ -522,13 +522,12 @@ jobs:
       CONVEX_DEPLOY_KEY: \${{ secrets.CONVEX_DEPLOY_KEY }}
       CLOUDFLARE_API_TOKEN: \${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      WRANGLER_OUTPUT_FILE_PATH: \${{ runner.temp }}/wrangler-output.ndjson
       GIT_SHA: \${{ github.sha }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with: { bun-version: 1.3.13 }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version: '22' }
       - run: bun install --frozen-lockfile
       - name: Check deploy credentials
@@ -544,10 +543,12 @@ jobs:
       # Convex runs the build with PUBLIC_CONVEX_URL set to the target deployment,
       # then pushes backend functions only after the build succeeds.
       - name: Build, then deploy Convex
+        env:
+          HEAD_REF: \${{ github.head_ref }}
         run: |
           if [ "$IS_PREVIEW" = "true" ]; then
             bun convex deploy --cmd "bun run build" --cmd-url-env-var-name PUBLIC_CONVEX_URL \\
-              --preview-name "\${{ github.head_ref }}" --message "$GIT_SHA"
+              --preview-name "$HEAD_REF" --message "$GIT_SHA"
           else
             bun convex deploy --cmd "bun run build" --cmd-url-env-var-name PUBLIC_CONVEX_URL \\
               --message "$GIT_SHA"
@@ -556,11 +557,13 @@ jobs:
         id: worker
         env:
           SITE_URL: \${{ vars.SITE_URL }}
+          PR_NUMBER: \${{ github.event.pull_request.number }}
 ${secretLines}
 ${variableLines}
         run: |
+          export WRANGLER_OUTPUT_FILE_PATH="$RUNNER_TEMP/wrangler-output.ndjson"
           if [ "$IS_PREVIEW" = "true" ]; then
-            bunx wrangler versions upload --preview-alias "pr-\${{ github.event.pull_request.number }}" \\
+            bunx wrangler versions upload --preview-alias "pr-$PR_NUMBER" \\
               --message "$GIT_SHA"
             url=$(jq -r 'select(.type == "version-upload") | .preview_alias_url // .preview_url' "$WRANGLER_OUTPUT_FILE_PATH")
           else

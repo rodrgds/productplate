@@ -25,7 +25,6 @@ jobs:
       CONVEX_DEPLOY_KEY: ${{ github.event_name == 'pull_request' && secrets.CONVEX_PREVIEW_DEPLOY_KEY || secrets.CONVEX_PRODUCTION_DEPLOY_KEY }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-output.ndjson
       GIT_SHA: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v7
@@ -60,10 +59,12 @@ jobs:
       # Convex runs the build with PUBLIC_CONVEX_URL set to the target deployment,
       # then pushes backend functions only after the build succeeds.
       - name: Build, then deploy Convex
+        env:
+          HEAD_REF: ${{ github.head_ref }}
         run: |
           if [ "$IS_PREVIEW" = "true" ]; then
             bun convex deploy --cmd "bun run build" --cmd-url-env-var-name PUBLIC_CONVEX_URL \
-              --preview-name "${{ github.head_ref }}" --message "$GIT_SHA"
+              --preview-name "$HEAD_REF" --message "$GIT_SHA"
           else
             bun convex deploy --cmd "bun run build" --cmd-url-env-var-name PUBLIC_CONVEX_URL \
               --message "$GIT_SHA"
@@ -74,9 +75,11 @@ jobs:
         env:
           SITE_URL: ${{ vars.SITE_URL }}
           DEMO_CREATION_SECRET: ${{ secrets.DEMO_CREATION_SECRET }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
+          export WRANGLER_OUTPUT_FILE_PATH="$RUNNER_TEMP/wrangler-output.ndjson"
           if [ "$IS_PREVIEW" = "true" ]; then
-            bunx wrangler versions upload --preview-alias "pr-${{ github.event.pull_request.number }}" \
+            bunx wrangler versions upload --preview-alias "pr-$PR_NUMBER" \
               --message "$GIT_SHA"
             url=$(jq -r 'select(.type == "version-upload") | .preview_alias_url // .preview_url' "$WRANGLER_OUTPUT_FILE_PATH")
           else
@@ -86,7 +89,9 @@ jobs:
             jq -n --arg demo "$DEMO_CREATION_SECRET" '{ DEMO_CREATION_SECRET: $demo }' > "$secrets"
             bunx wrangler deploy --var "SITE_URL:$SITE_URL" --secrets-file "$secrets" --message "$GIT_SHA"
             rm -f "$secrets"
-            url="$SITE_URL"
+            # Smoke the Worker that was just deployed, not whatever SITE_URL currently serves.
+            url=$(jq -r 'select(.type == "deploy") | .targets[0] // empty' "$WRANGLER_OUTPUT_FILE_PATH")
+            url="${url:-$SITE_URL}"
           fi
           test -n "$url" && test "$url" != "null"
           echo "url=$url" >> "$GITHUB_OUTPUT"
