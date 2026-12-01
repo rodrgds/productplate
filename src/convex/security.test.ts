@@ -7,7 +7,8 @@ import { api, components, internal } from './_generated/api';
 import schema from './schema';
 import betterAuthSchema from './betterAuth/schema';
 import type { Doc } from './_generated/dataModel';
-import { isRateLimitError } from './errors';
+import { ConvexError } from 'convex/values';
+import { getRateLimitMessage } from './errors';
 
 const modules = import.meta.glob(['./**/*.*s', '!./**/*.test.ts']);
 const betterAuthModules = import.meta.glob('./betterAuth/**/*.ts');
@@ -102,7 +103,8 @@ describe('authorization boundaries', { timeout: 30_000 }, () => {
 
 			const failure: unknown = await t.mutation(api.demo.reserveCreation, args).catch((e) => e);
 
-			expect(isRateLimitError(failure)).toBe(true);
+			if (!(failure instanceof ConvexError)) throw new Error('Expected a ConvexError.');
+			expect(getRateLimitMessage(failure)).toMatch(/limit reached/);
 		} finally {
 			vi.unstubAllEnvs();
 		}
