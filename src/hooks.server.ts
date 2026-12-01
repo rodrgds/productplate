@@ -8,13 +8,13 @@ import {
 } from '@sentry/sveltekit';
 import { sequence, type Handle, type HandleServerError } from '@sveltejs/kit/hooks';
 import { resolveConvexToken } from '#lib/server/convex-token.ts';
-import { scrubSentryEvent } from '#lib/sentry.ts';
+import { scrubSentryEvent, sentryDataCollection } from '#lib/sentry.ts';
 
 const cloudflareSentryHandle = initCloudflareSentryHandle({
 	dsn: PUBLIC_SENTRY_DSN,
 	enabled: Boolean(PUBLIC_SENTRY_DSN),
 	release: GIT_SHA,
-	sendDefaultPii: false,
+	dataCollection: sentryDataCollection,
 	beforeSend: (event) => scrubSentryEvent(event, { gitSha: GIT_SHA })
 });
 

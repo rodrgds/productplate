@@ -48,7 +48,7 @@
 </header>
 
 <div class="h-[calc(100vh-4rem)] bg-background">
-	<SvelteFlow {nodes} {edges} fitView colorMode={mode.current}>
+	<SvelteFlow {nodes} {edges} fitView forceColorMode={mode.current}>
 		<Controls />
 		<MiniMap />
 		<Background variant={BackgroundVariant.Dots} />

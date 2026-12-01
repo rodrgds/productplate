@@ -28,9 +28,9 @@
 	"dependencies": {
 		"@clack/prompts": "^1.7.0",
 		"commander": "^15.0.0",
-		"oxfmt": "0.64.0",
-		"svelte": "5.56.5",
-		"zod": "^4.4.3"
+		"oxfmt": "0.81.0",
+		"svelte": "5.59.2",
+		"zod": "^4.6.7"
 	},
 	"devDependencies": {
 		"@types/bun": "latest",
