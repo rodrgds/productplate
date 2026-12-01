@@ -1,16 +1,20 @@
 <script lang="ts">
 	import 'maplibre-gl/dist/maplibre-gl.css';
 
-	import { setWorkerUrl } from 'maplibre-gl';
+	import {
+		Map as MapLibreMap,
+		Marker,
+		NavigationControl,
+		ScaleControl,
+		setWorkerUrl
+	} from 'maplibre-gl';
 	import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 	import { mode } from 'mode-watcher';
-	import { MapLibre, Marker, NavigationControl, ScaleControl } from 'svelte-maplibre-gl';
+	import { untrack } from 'svelte';
+	import type { Attachment } from 'svelte/attachments';
 	import { APP_NAME } from '#lib/constants.js';
 	import { Separator } from '#lib/components/ui/separator/index.js';
 	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
-
-	// MapLibre looks for its worker next to its own module, which bundling moves. Point it at the emitted file.
-	setWorkerUrl(maplibreWorkerUrl);
 
 	interface DemoMarker {
 		id: string;
@@ -30,8 +34,42 @@
 	const lightMapStyle = 'https://tiles.openfreemap.org/styles/positron';
 	const darkMapStyle = 'https://tiles.openfreemap.org/styles/dark';
 
-	let mapStyle = $derived(mode.current === 'dark' ? darkMapStyle : lightMapStyle);
-	let mapTheme = $derived(mode.current === 'dark' ? 'dark' : 'light');
+	const mapStyle = $derived(mode.current === 'dark' ? darkMapStyle : lightMapStyle);
+	const mapTheme = $derived(mode.current === 'dark' ? 'dark' : 'light');
+	let map = $state.raw<MapLibreMap>();
+
+	// Creates the map when its container mounts and removes it when the container goes away.
+	const worldMap: Attachment<HTMLElement> = (container) => {
+		// MapLibre looks for its worker next to its own module, which bundling moves.
+		setWorkerUrl(maplibreWorkerUrl);
+		const instance = new MapLibreMap({
+			container,
+			style: untrack(() => mapStyle),
+			center: [0, 35],
+			zoom: 1.75,
+			minZoom: 1.15,
+			maxZoom: 12,
+			attributionControl: { compact: true }
+		});
+		instance.addControl(new NavigationControl(), 'top-right');
+		instance.addControl(new ScaleControl(), 'bottom-left');
+		for (const marker of demoMarkers) {
+			const dot = document.createElement('span');
+			dot.className = 'map-dot';
+			dot.setAttribute('role', 'img');
+			dot.setAttribute('aria-label', `${marker.label} marker`);
+			new Marker({ element: dot, anchor: 'center' }).setLngLat(marker.coordinates).addTo(instance);
+		}
+		map = instance;
+		return () => {
+			instance.remove();
+			map = undefined;
+		};
+	};
+
+	$effect(() => {
+		map?.setStyle(mapStyle);
+	});
 </script>
 
 <svelte:head>
@@ -50,26 +88,7 @@
 
 <div class="flex min-h-0 flex-1 bg-muted/20 p-0 lg:p-4">
 	<section class="map-frame" data-map-theme={mapTheme} aria-label="Workspace map">
-		<MapLibre
-			class="app-map"
-			style={mapStyle}
-			center={[0, 35]}
-			zoom={1.75}
-			minZoom={1.15}
-			maxZoom={12}
-			attributionControl={{ compact: true }}
-			autoloadGlobalCss={false}
-		>
-			<NavigationControl position="top-right" />
-			<ScaleControl position="bottom-left" />
-			{#each demoMarkers as marker (marker.id)}
-				<Marker lnglat={marker.coordinates} anchor="center">
-					{#snippet content()}
-						<span class="map-dot" role="img" aria-label={`${marker.label} marker`}></span>
-					{/snippet}
-				</Marker>
-			{/each}
-		</MapLibre>
+		<div class="app-map" {@attach worldMap}></div>
 	</section>
 </div>
 
@@ -118,7 +137,7 @@
 		filter: none;
 	}
 
-	.map-dot {
+	.map-frame :global(.map-dot) {
 		display: block;
 		width: 0.9rem;
 		height: 0.9rem;
