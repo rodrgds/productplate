@@ -16,6 +16,7 @@
 	import { Toaster } from '#lib/components/ui/sonner/index.js';
 	import { soundPreferences } from '#lib/sound-preferences.svelte.js';
 	import AnalyticsConsent from '#lib/components/analytics-consent.svelte';
+	import { colorSchemeScript } from '#lib/color-scheme.ts';
 	createSvelteAuthClient({ authClient });
 
 	let { children } = $props();
@@ -24,6 +25,8 @@
 </script>
 
 <svelte:head>
+	<!-- eslint-disable-next-line svelte/no-at-html-tags -- static script, allowed by CSP hash -->
+	{@html `<script>${colorSchemeScript}</` + 'script>'}
 	<meta name="keywords" content={APP_KEYWORDS.join(', ')} />
 	<meta name="application-name" content={APP_NAME} />
 	<meta name="theme-color" content={APP_THEME_COLOR} />
@@ -42,7 +45,7 @@
 	<meta name="twitter:image:alt" content="Product Plate SvelteKit product starter" />
 </svelte:head>
 
-<ModeWatcher />
+<ModeWatcher disableHeadScriptInjection />
 <ThemeRuntime />
 <Toaster richColors />
 <AnalyticsConsent />
