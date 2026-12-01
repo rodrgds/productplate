@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Dice5Icon from '@lucide/svelte/icons/dice-5';
 	import RotateCcwIcon from '@lucide/svelte/icons/rotate-ccw';
-	import { resetMode, setMode, userPrefersMode } from 'mode-watcher';
+	import { toast } from 'svelte-sonner';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
@@ -9,13 +9,18 @@
 	import {
 		accentColorMeta,
 		accentColors,
+		accentColorsByHue,
 		baseColorMeta,
 		baseColors,
+		baseColorsByHue,
 		chartColorMeta,
 		chartColors,
+		chartColorsByHue,
 		defaultThemePreset,
+		encodeThemePreset,
 		fontMeta,
 		fonts,
+		getChartStops,
 		menuAccents,
 		menuColors,
 		parseThemePreset,
@@ -36,11 +41,10 @@
 	let { config = $bindable(), presetCode }: Props = $props();
 
 	const headingFonts = ['inherit', ...fonts] as const;
-	const modeOptions = [
-		{ value: 'light', label: 'Light' },
-		{ value: 'dark', label: 'Dark' },
-		{ value: 'system', label: 'System' }
-	] as const;
+	// SAFETY: the entries cover every chart color, one per key.
+	const chartStops = Object.fromEntries(
+		chartColors.map((color) => [color, getChartStops(color)])
+	) as Record<(typeof chartColors)[number], string[]>;
 	const radiusOptions = radii.map((radius) => ({ value: radius, label: radiusMeta[radius].name }));
 	const menuAccentOptions = [
 		{ value: 'subtle', label: 'Subtle' },
@@ -68,33 +72,41 @@
 		return font === 'inherit' ? 'Same as body' : fontMeta[font].name;
 	}
 
-	function updateMode(value: (typeof modeOptions)[number]['value']) {
-		if (value === 'system') resetMode();
-		else setMode(value);
-	}
-
 	function randomItem<Values extends readonly string[]>(values: Values): Values[number] {
 		return values[Math.floor(Math.random() * values.length)]!;
 	}
 
+	function replaceWithUndo(next: ThemePreset, message: string) {
+		const previous = $state.snapshot(config);
+		if (encodeThemePreset(previous) === encodeThemePreset(next)) return;
+
+		config = next;
+		toast(message, {
+			action: { label: 'Undo', onClick: () => (config = previous) }
+		});
+	}
+
 	function randomize() {
-		config = {
-			style: randomItem(themeStyles),
-			baseColor: randomItem(baseColors),
-			accentColor: randomItem(accentColors),
-			chartColor: randomItem(chartColors),
-			radius: randomItem(radii),
-			font: randomItem(fonts),
-			headingFont: randomItem(headingFonts),
-			menuAccent: randomItem(menuAccents),
-			menuColor: randomItem(menuColors)
-		};
+		replaceWithUndo(
+			{
+				style: randomItem(themeStyles),
+				baseColor: randomItem(baseColors),
+				accentColor: randomItem(accentColors),
+				chartColor: randomItem(chartColors),
+				radius: randomItem(radii),
+				font: randomItem(fonts),
+				headingFont: randomItem(headingFonts),
+				menuAccent: randomItem(menuAccents),
+				menuColor: randomItem(menuColors)
+			},
+			'Theme randomized.'
+		);
 	}
 
 	function reset() {
-		config = { ...defaultThemePreset };
 		presetInput = '';
 		presetError = '';
+		replaceWithUndo({ ...defaultThemePreset }, 'Theme reset to the default.');
 	}
 
 	function applyPreset(event: SubmitEvent) {
@@ -131,31 +143,27 @@
 				</Select.Content>
 			</Select.Root>
 		</div>
-		<SegmentedControl
-			label="Site mode"
-			options={modeOptions}
-			bind:value={() => userPrefersMode.current, updateMode}
-		/>
 	</div>
 
 	<div class="group-block">
 		<h2>Color</h2>
 		<SwatchPicker
 			label="Base"
-			options={baseColors}
+			options={baseColorsByHue}
 			meta={baseColorMeta}
 			bind:value={config.baseColor}
 		/>
 		<SwatchPicker
 			label="Accent"
-			options={accentColors}
+			options={accentColorsByHue}
 			meta={accentColorMeta}
 			bind:value={config.accentColor}
 		/>
 		<SwatchPicker
 			label="Charts"
-			options={chartColors}
+			options={chartColorsByHue}
 			meta={chartColorMeta}
+			stops={chartStops}
 			bind:value={config.chartColor}
 		/>
 	</div>
@@ -231,6 +239,11 @@
 			</div>
 			{#if presetError}
 				<p id="preset-code-error" role="alert" class="text-sm text-destructive">{presetError}</p>
+			{:else}
+				<p class="text-sm text-muted-foreground">
+					This theme is <code class="font-mono text-foreground">{presetCode}</code>. Copy link
+					shares it as a URL.
+				</p>
 			{/if}
 		</form>
 		<div class="flex gap-2">

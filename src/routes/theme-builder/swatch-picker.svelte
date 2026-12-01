@@ -3,11 +3,21 @@
 		label: string;
 		options: readonly Value[];
 		meta: Record<Value, { name: string; color: string }>;
+		/** Draws each option as its actual color stops instead of one dot. */
+		stops?: Record<Value, readonly string[]>;
 		value: Value;
 	}
 
-	let { label, options, meta, value = $bindable() }: Props = $props();
+	let { label, options, meta, stops, value = $bindable() }: Props = $props();
 	const id = $props.id();
+
+	function stopsBackground(colors: readonly string[]) {
+		const width = 100 / colors.length;
+		const segments = colors.map(
+			(color, index) => `${color} ${index * width}% ${(index + 1) * width}%`
+		);
+		return `linear-gradient(to right, ${segments.join(', ')})`;
+	}
 </script>
 
 <div class="flex flex-col gap-2">
@@ -15,7 +25,7 @@
 		<span {id} class="text-sm font-medium">{label}</span>
 		<span class="text-sm text-muted-foreground">{meta[value].name}</span>
 	</div>
-	<div role="group" aria-labelledby={id} class="swatches">
+	<div role="group" aria-labelledby={id} class={['swatches', stops && 'wide']}>
 		{#each options as option (option)}
 			<button
 				type="button"
@@ -25,7 +35,7 @@
 				aria-pressed={value === option}
 				onclick={() => (value = option)}
 			>
-				<span style:background={meta[option].color}></span>
+				<span style:background={stops ? stopsBackground(stops[option]) : meta[option].color}></span>
 			</button>
 		{/each}
 	</div>
@@ -35,6 +45,10 @@
 	.swatches {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
+	}
+
+	.swatches.wide {
+		grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr));
 	}
 
 	.swatch {
@@ -52,6 +66,16 @@
 		transition: transform 120ms ease;
 	}
 
+	.wide .swatch {
+		aspect-ratio: auto;
+		min-height: 2.75rem;
+	}
+
+	.wide .swatch span {
+		width: 2.75rem;
+		height: 1.25rem;
+	}
+
 	.swatch:hover span {
 		transform: scale(1.1);
 	}
@@ -67,9 +91,27 @@
 			0 0 0 4px var(--foreground);
 	}
 
+	@media (prefers-reduced-motion: reduce) {
+		.swatch span {
+			transition: none;
+		}
+	}
+
 	@media (min-width: 64rem) {
 		.swatches {
 			grid-template-columns: repeat(auto-fill, minmax(2.25rem, 1fr));
+		}
+
+		.swatches.wide {
+			grid-template-columns: repeat(auto-fill, minmax(3.25rem, 1fr));
+		}
+
+		.wide .swatch {
+			min-height: 2.25rem;
+		}
+
+		.wide .swatch span {
+			width: 2.5rem;
 		}
 	}
 </style>
