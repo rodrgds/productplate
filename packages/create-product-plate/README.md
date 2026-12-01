@@ -10,7 +10,7 @@ Run the interactive initializer in a terminal:
 bun create product-plate my-app
 ```
 
-The prompts choose one product profile, product copy, a theme, dependency installation, and Git setup. Press `Ctrl+C` at any prompt to cancel without generating a partial project.
+The prompts ask whether people sign in. If they do, they also ask whether people work in teams and whether to include the AI assistant. Then they ask for product copy, a theme, dependency installation, and Git setup. Press `Ctrl+C` at any prompt to cancel without generating a partial project.
 
 For scripts and CI, pass `--yes`. Only the destination is required:
 
@@ -20,7 +20,7 @@ bun create product-plate my-app --yes
 
 `--yes` never reads stdin. It uses these defaults:
 
-- profile: `prelaunch`
+- features: accounts on, teams off, AI assistant off (`solo-saas`)
 - name: the destination directory name
 - description: `<name> application.`
 - theme: `neutral`
@@ -31,7 +31,7 @@ Every default can be overridden:
 
 ```sh
 bun create product-plate my-app \
-  --profile=solo-saas \
+  --accounts --teams --ai \
   --name="My Product" \
   --description="A focused product." \
   --theme=claude \
@@ -40,7 +40,17 @@ bun create product-plate my-app \
   --yes
 ```
 
-Supported profiles are `prelaunch`, `solo-saas`, `team-saas`, and `ai-saas`. Supported themes are `product-plate`, `claude`, `zen`, and `neutral`.
+Feature flags are `--accounts` or `--no-accounts`, `--teams` or `--no-teams`, and `--ai` or `--no-ai`. `--teams` and `--ai` need accounts and fail without them. Each combination maps to a tested profile:
+
+| Accounts | Teams | AI  | Profile        |
+| -------- | ----- | --- | -------------- |
+| no       | no    | no  | `prelaunch`    |
+| yes      | no    | no  | `solo-saas`    |
+| yes      | yes   | no  | `team-saas`    |
+| yes      | no    | yes | `ai-saas`      |
+| yes      | yes   | yes | `team-ai-saas` |
+
+`--profile <name>` is an alias for one row and cannot be combined with the feature flags. Supported themes are `product-plate`, `claude`, `zen`, and `neutral`.
 
 Run `bun create product-plate --help` for every option. `--template-version <semver>` selects a published release. `--template-path <path>` is intended for repository development and profile verification.
 

@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import { resolveProfile } from './profiles.ts';
+import { featuresForProfile, resolveProfile } from './profiles.ts';
 import { productPlateManifestSchema, type DoctorCheck, type DoctorResult } from './types.ts';
 
 interface DoctorOptions {
@@ -182,7 +182,7 @@ export async function runDoctor(options: DoctorOptions): Promise<DoctorResult> {
 				: 'Set AUTH_REQUIRE_EMAIL_VERIFICATION=true for production.'
 		});
 	}
-	if (manifest.profile === 'ai-saas')
+	if (featuresForProfile(manifest.profile).ai)
 		checks.push(envCheck(env, 'OPENROUTER_API_KEY', options.strict));
 	checks.push(envCheck(env, 'PUBLIC_POSTHOG_KEY', options.strict));
 	checks.push(envCheck(env, 'PUBLIC_SENTRY_DSN', options.strict));
@@ -380,7 +380,8 @@ export async function runDoctor(options: DoctorOptions): Promise<DoctorResult> {
 				prelaunch: '/',
 				'solo-saas': '/dashboard',
 				'team-saas': '/workspace',
-				'ai-saas': '/assistant'
+				'ai-saas': '/assistant',
+				'team-ai-saas': '/workspace'
 			} as const;
 			checks.push(
 				await liveCheck(
