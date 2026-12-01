@@ -1,5 +1,3 @@
-/// <reference types="vitest" />
-
 import tailwindcss from '@tailwindcss/vite';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { SvelteKitPWA } from '@vite-pwa/sveltekit';
@@ -82,9 +80,8 @@ export default defineConfig({
 		})
 	],
 	test: {
-		environment: 'jsdom',
+		environment: 'node',
 		testTimeout: 10_000,
-		setupFiles: ['./src/test/setup.ts'],
 		include: ['src/**/*.{test,spec}.{ts,svelte.ts}']
 	}
 });
