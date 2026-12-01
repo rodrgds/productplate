@@ -71,18 +71,30 @@ test('current landing component categories render bounded variants', async ({ pa
 	}
 });
 
-test('mobile landing navigation remains interactive', async ({ page }) => {
+test('mobile landing navigation opens above the sticky header', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto('/');
 
+	const sheetTitle = page.locator('[data-slot="sheet-title"]');
 	// A click before hydration does nothing, so retry until the sheet opens.
 	await expect(async () => {
 		await page.getByRole('button', { name: /open navigation/i }).click();
-		await expect(page.locator('[data-slot="sheet-title"]')).toHaveText('Product Plate', {
-			timeout: 1_000
-		});
+		await expect(sheetTitle).toHaveText('Product Plate', { timeout: 1_000 });
 	}).toPass({ timeout: 15_000 });
 	await expect(page.getByRole('link', { name: /Components/i }).last()).toBeVisible();
+
+	await expect
+		.poll(() =>
+			sheetTitle.evaluate((node) => {
+				const rect = node.getBoundingClientRect();
+				const topmost = document.elementFromPoint(
+					rect.left + rect.width / 2,
+					rect.top + rect.height / 2
+				);
+				return topmost === node || node.contains(topmost);
+			})
+		)
+		.toBe(true);
 });
 
 test('theme builder restyles the site only after opting in, and the header resets it', async ({

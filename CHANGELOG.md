@@ -44,6 +44,7 @@ Product Plate follows semantic versioning while it is useful for template consum
 - Removing a workspace member or revoking an invite asks for confirmation, role changes are staged, and errors show inline.
 - App errors show readable messages instead of raw Convex prefixes.
 - Settings tabs deep-link, and the feedback form uses the shadcn select.
+- Sign-in, sign-up and password reset can submit only after the page loads its scripts, and fall back to POST. Before, an early submit put the password in the URL and dropped the reset token.
 
 ## [1.1.0] - 2026-08-09
 

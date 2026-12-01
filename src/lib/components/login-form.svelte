@@ -5,7 +5,7 @@
 	import { browser } from '$app/env';
 	import { authClient } from '#lib/auth-client.js';
 	import { resolve } from '$app/paths';
-	import { getContext } from 'svelte';
+	import { getContext, onMount } from 'svelte';
 	import * as Form from '#lib/components/ui/form/index.js';
 	import { formFieldProxy, superForm } from 'sveltekit-superforms';
 	import { zodClient } from 'sveltekit-superforms/adapters/zod4';
@@ -25,6 +25,11 @@
 
 	let isSignUp = $derived(mode === 'signup');
 	let isLoading = $state(false);
+	// The form submits through JavaScript, so it stays disabled until hydration.
+	let hydrated = $state(false);
+	onMount(() => {
+		hydrated = true;
+	});
 	let error = $state<string | null>(null);
 	let oauthError = $derived(getOAuthErrorMessage(page.url.searchParams.get('error')));
 	// The mode prop never changes for a mounted form, so reading it once here is safe.
@@ -159,7 +164,7 @@
 		</Card.Description>
 	</Card.Header>
 	<Card.Content>
-		<form onsubmit={handleSubmit} class="space-y-4">
+		<form method="post" onsubmit={handleSubmit} class="space-y-4">
 			{#if error || oauthError}
 				<div
 					class="rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive"
@@ -233,7 +238,11 @@
 				<Form.FieldErrors />
 			</Form.Field>
 
-			<Button type="submit" class="min-h-11 w-full gap-2" disabled={isLoading || hasErrors}>
+			<Button
+				type="submit"
+				class="min-h-11 w-full gap-2"
+				disabled={!hydrated || isLoading || hasErrors}
+			>
 				{#if isLoading}
 					<Loader2 class="size-4 animate-spin" />
 				{/if}

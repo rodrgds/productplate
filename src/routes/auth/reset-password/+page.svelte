@@ -5,11 +5,17 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { authClient } from '#lib/auth-client.js';
 	import { resolve } from '$app/paths';
+	import { onMount } from 'svelte';
 	import { Loader2, ArrowLeft, CheckCircle2 } from '@lucide/svelte';
 
 	let password = $state('');
 	let confirmPassword = $state('');
 	let isLoading = $state(false);
+	// The form submits through JavaScript, so it stays disabled until hydration.
+	let hydrated = $state(false);
+	onMount(() => {
+		hydrated = true;
+	});
 	let message = $state<string | null>(null);
 	let error = $state<string | null>(null);
 
@@ -67,7 +73,7 @@
 			</Card.Description>
 		</Card.Header>
 		<Card.Content>
-			<form onsubmit={handleSubmit} class="space-y-4">
+			<form method="post" onsubmit={handleSubmit} class="space-y-4">
 				{#if error}
 					<div
 						class="rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive"
@@ -113,7 +119,7 @@
 						placeholder="Repeat password"
 					/>
 				</div>
-				<Button type="submit" class="w-full gap-2" disabled={isLoading}>
+				<Button type="submit" class="w-full gap-2" disabled={!hydrated || isLoading}>
 					{#if isLoading}
 						<Loader2 class="size-4 animate-spin" />
 					{/if}

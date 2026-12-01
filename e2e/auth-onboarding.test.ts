@@ -1,6 +1,10 @@
 import { expect, test } from '@playwright/test';
 
 test('email signup and later sign-in reach the protected dashboard', async ({ page, context }) => {
+	test.skip(
+		Boolean(process.env.PLAYWRIGHT_BASE_URL),
+		'Creates a permanent account. Deployed builds prove auth through the disposable demo.'
+	);
 	const stamp = Date.now();
 	const email = `productplate-e2e-${stamp}@example.com`;
 
@@ -40,4 +44,27 @@ test('email signup and later sign-in reach the protected dashboard', async ({ pa
 	await page.goto('/onboarding');
 	await page.waitForURL('**/dashboard');
 	await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+});
+
+test.describe('before scripts load', () => {
+	test.use({ javaScriptEnabled: false });
+
+	test('submitting sign-up keeps the password out of the URL', async ({ page }) => {
+		await page.goto('/auth/sign-up');
+		await page.getByLabel('Name').fill('Early Visitor');
+		await page.getByLabel('Email').fill('early-visitor@example.com');
+		await page.getByLabel('Password').fill('typed-before-hydration');
+		await page.getByLabel('Password').press('Enter');
+
+		expect(page.url()).not.toContain('typed-before-hydration');
+	});
+
+	test('submitting a password reset keeps the reset token', async ({ page }) => {
+		await page.goto('/auth/reset-password?token=reset-token');
+		await page.getByLabel('New password', { exact: true }).fill('typed-before-hydration');
+		await page.getByLabel('Confirm new password').fill('typed-before-hydration');
+		await page.getByLabel('Confirm new password').press('Enter');
+
+		expect(new URL(page.url()).searchParams.get('token')).toBe('reset-token');
+	});
 });
