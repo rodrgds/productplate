@@ -25,6 +25,9 @@ Product Plate follows semantic versioning while it is useful for template consum
 - The first page after sign-up, after an OAuth callback, or after the Convex JWT expired redirected signed-in users to sign-in.
 - The CSP blocked three inline head scripts, so the page stayed hidden until hydration and dark mode flashed light first.
 - `bun audit` reports no vulnerabilities, with ten targeted overrides instead of eighteen pins.
+- The demo and chat routes no longer show raw Convex errors. Rate limits are structured errors that map to HTTP 429.
+- The editor no longer crashes on duplicate ProseMirror packages, and the map runs on MapLibre 6 through a Svelte attachment instead of `svelte-maplibre-gl`, with keyless OpenFreeMap tiles.
+- Light-mode contrast on the landing page and pricing cards meets WCAG AA, and the mobile pricing matrix no longer nests buttons.
 
 ## [1.1.0] - 2026-08-09
 
