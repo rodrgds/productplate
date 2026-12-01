@@ -1,9 +1,8 @@
 <script lang="ts">
-	import { env } from '$env/dynamic/public';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { getBrowserTelemetry } from '$lib/telemetry-browser';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { getBrowserTelemetry } from '#lib/telemetry-browser.ts';
 
 	let status = $state<'idle' | 'submitting' | 'accepted' | 'error'>('idle');
 	let message = $state('');
@@ -34,10 +33,10 @@
 
 			status = 'accepted';
 			message = 'You are on the list.';
-			getBrowserTelemetry(env.PUBLIC_POSTHOG_KEY, env.PUBLIC_POSTHOG_HOST).capture(
-				'waitlist_subscribed',
-				{ path: location.pathname, source: 'landing' }
-			);
+			getBrowserTelemetry().capture('waitlist_subscribed', {
+				path: location.pathname,
+				source: 'landing'
+			});
 			form.reset();
 		} catch {
 			status = 'error';

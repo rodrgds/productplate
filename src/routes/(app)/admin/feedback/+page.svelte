@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { api } from '$convex/_generated/api.js';
-	import type { Id } from '$convex/_generated/dataModel.js';
-	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
+	import { api } from '#convex/_generated/api.js';
+	import type { Id } from '#convex/_generated/dataModel.js';
+	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
 	import { useConvexClient, useQuery } from 'convex-svelte';
 
 	type FeedbackStatus = 'open' | 'in_progress' | 'closed';

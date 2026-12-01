@@ -47,8 +47,8 @@
 </script>
 
 <script lang="ts">
-	import * as InputGroup from '$lib/components/ui/input-group/index.js';
-	import { cn } from '$lib/utils.js';
+	import * as InputGroup from '#lib/components/ui/input-group/index.js';
+	import { cn } from '#lib/utils.js';
 	import { nanoid } from 'nanoid';
 	import { setContext } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';

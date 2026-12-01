@@ -5,7 +5,7 @@
 		APP_OG_IMAGE_URL,
 		APP_TWITTER_CARD,
 		APP_URL
-	} from '$lib/constants';
+	} from '#lib/constants.ts';
 
 	/** JSON-LD data: nested records of JSON scalars, arrays, and other records. */
 	type JsonLdValue = string | number | boolean | null | JsonLdObject | JsonLdValue[];

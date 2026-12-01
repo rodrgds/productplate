@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Streamdown, createMathPlugin, createMermaidPlugin } from 'streamdown-svelte';
-	import { cn } from '$lib/utils.js';
+	import { cn } from '#lib/utils.js';
 	let {
 		class: className,
 		content,

@@ -1,4 +1,4 @@
-import { APP_URL } from '$lib/constants';
+import { APP_URL } from '#lib/constants.ts';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = () =>

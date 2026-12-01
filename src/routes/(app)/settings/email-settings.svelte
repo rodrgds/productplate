@@ -1,18 +1,18 @@
 <script lang="ts">
-	import { authClient } from '$lib/auth-client.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import * as Card from '$lib/components/ui/card/index.js';
-	import * as Alert from '$lib/components/ui/alert/index.js';
-	import { Badge } from '$lib/components/ui/badge/index.js';
+	import { authClient } from '#lib/auth-client.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import * as Alert from '#lib/components/ui/alert/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { toast } from 'svelte-sonner';
 	import { Info, CircleCheck } from '@lucide/svelte';
-	import * as Form from '$lib/components/ui/form/index.js';
-	import { Label } from '$lib/components/ui/label/index.js';
+	import * as Form from '#lib/components/ui/form/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
 	import { formFieldProxy, superForm } from 'sveltekit-superforms';
 	import { zodClient } from 'sveltekit-superforms/adapters/zod4';
-	import { emailFormSchema, type EmailForm } from '$lib/forms/schemas.js';
-	import { soundPreferences } from '$lib/sound-preferences.svelte.js';
+	import { emailFormSchema, type EmailForm } from '#lib/forms/schemas.js';
+	import { soundPreferences } from '#lib/sound-preferences.svelte.js';
 
 	interface Props {
 		user: {

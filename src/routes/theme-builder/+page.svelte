@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import CheckIcon from '@lucide/svelte/icons/check';
@@ -11,9 +11,9 @@
 	import SunIcon from '@lucide/svelte/icons/sun';
 	import { mode, resetMode, setMode, userPrefersMode } from 'mode-watcher';
 	import { onMount } from 'svelte';
-	import LandingNav from '$lib/components/landing/landing-nav.svelte';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { APP_NAME, APP_URL } from '$lib/constants.js';
+	import LandingNav from '#lib/components/landing/landing-nav.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { APP_NAME, APP_URL } from '#lib/constants.js';
 	import {
 		accentColorMeta,
 		accentColors,
@@ -38,7 +38,7 @@
 		themeStyleMeta,
 		themeStyles,
 		type ThemePreset
-	} from '$lib/theme-builder.js';
+	} from '#lib/theme-builder.js';
 
 	const headingFonts = ['inherit', ...fonts] as const;
 
@@ -80,8 +80,9 @@
 	let previewStyle = $derived(
 		`${getPreviewStyle(config, previewScheme)}; color-scheme: ${previewScheme}; font-family: var(--pp-theme-font);`
 	);
+
 	let shareUrl = $derived(
-		browser ? `${location.origin}${resolve('/theme-builder')}?preset=${presetCode}` : ''
+		browser ? `${location.origin}${resolve('theme-builder')}?preset=${presetCode}` : ''
 	);
 
 	function setConfig<Key extends keyof ThemePreset>(key: Key, value: ThemePreset[Key]) {

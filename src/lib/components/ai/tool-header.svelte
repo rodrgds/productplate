@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { ToolUIPart, DynamicToolUIPart } from 'ai';
-	import * as Collapsible from '$lib/components/ui/collapsible/index.js';
-	import { Badge } from '$lib/components/ui/badge/index.js';
+	import * as Collapsible from '#lib/components/ui/collapsible/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
 	import {
 		CheckCircleIcon,
 		ChevronDownIcon,
@@ -10,7 +10,7 @@
 		WrenchIcon,
 		XCircleIcon
 	} from '@lucide/svelte';
-	import { cn } from '$lib/utils.js';
+	import { cn } from '#lib/utils.js';
 	import { statusLabels } from './tool.svelte';
 
 	let {

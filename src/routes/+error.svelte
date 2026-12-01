@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import AppLogo from '$lib/components/app-logo.svelte';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { APP_NAME } from '$lib/constants.js';
+	import AppLogo from '#lib/components/app-logo.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { APP_NAME } from '#lib/constants.js';
 
 	let copied = $state(false);
 	let requestId = $derived(page.error?.requestId);
@@ -49,7 +49,7 @@
 					variant="outline">Contact support</Button
 				>
 			{:else}
-				<Button href={resolve('/docs')} variant="outline">Open docs</Button>
+				<Button href={resolve('docs')} variant="outline">Open docs</Button>
 			{/if}
 		</div>
 	</div>

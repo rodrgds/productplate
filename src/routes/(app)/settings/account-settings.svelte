@@ -1,22 +1,22 @@
 <script lang="ts">
-	import { authClient } from '$lib/auth-client.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Separator } from '$lib/components/ui/separator/index.js';
-	import * as Card from '$lib/components/ui/card/index.js';
+	import { authClient } from '#lib/auth-client.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Separator } from '#lib/components/ui/separator/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
 	import { toast } from 'svelte-sonner';
-	import { api } from '$convex/_generated/api.js';
+	import { api } from '#convex/_generated/api.js';
 	import { useConvexClient } from 'convex-svelte';
 	import { Upload, Camera, Trash2 } from '@lucide/svelte';
-	import * as Form from '$lib/components/ui/form/index.js';
+	import * as Form from '#lib/components/ui/form/index.js';
 	import { formFieldProxy, superForm } from 'sveltekit-superforms';
 	import { zodClient } from 'sveltekit-superforms/adapters/zod4';
-	import { accountFormSchema, type AccountForm } from '$lib/forms/schemas.js';
-	import ProfileImageEditor from '$lib/components/profile-image-editor.svelte';
+	import { accountFormSchema, type AccountForm } from '#lib/forms/schemas.js';
+	import ProfileImageEditor from '#lib/components/profile-image-editor.svelte';
 	import { ExternalLink } from '@lucide/svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { soundPreferences } from '$lib/sound-preferences.svelte.js';
+	import { soundPreferences } from '#lib/sound-preferences.svelte.js';
 
 	interface Props {
 		user: {
@@ -173,10 +173,10 @@
 						Click the avatar to upload a new image. The editor crops it to a circle before upload.
 					</p>
 					<div class="flex gap-2 pt-2">
-						<Button type="button" variant="outline" size="sm" onclick={() => (isEditorOpen = true)}>
-							<Upload class="mr-2 size-3.5" />
-							Change picture
-						</Button>
+						<Button type="button" variant="outline" size="sm" onclick={() => (isEditorOpen = true)}
+							><Upload class="mr-2 size-3.5" /> Change picture</Button
+						>
+
 						{#if $image}
 							<Button
 								type="button"
@@ -233,7 +233,7 @@
 						type="button"
 						variant="outline"
 						size="sm"
-						onclick={() => goto(resolve(`/profile/${user.id}`))}
+						onclick={() => goto(resolve(`profile/${user.id}`))}
 					>
 						<ExternalLink class="mr-2 size-3.5" />
 						View profile

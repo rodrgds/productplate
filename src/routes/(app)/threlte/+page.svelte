@@ -5,13 +5,13 @@
 	import CircleDotIcon from '@lucide/svelte/icons/circle-dot';
 	import GaugeIcon from '@lucide/svelte/icons/gauge';
 	import RotateCcwIcon from '@lucide/svelte/icons/rotate-ccw';
-	import { APP_NAME } from '$lib/constants.js';
+	import { APP_NAME } from '#lib/constants.js';
 	import { Canvas, T } from '@threlte/core';
 	import { OrbitControls } from '@threlte/extras';
-	import { Separator } from '$lib/components/ui/separator/index.js';
-	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
-	import { Badge } from '$lib/components/ui/badge';
-	import { Button } from '$lib/components/ui/button';
+	import { Separator } from '#lib/components/ui/separator/index.js';
+	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
 	import SpinningModel from './spinning-model.svelte';
 
 	type SceneMode = 'knot' | 'stack' | 'field';

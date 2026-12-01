@@ -1,5 +1,5 @@
 <script lang="ts">
-	import * as Popover from '$lib/components/ui/popover/index.js';
+	import * as Popover from '#lib/components/ui/popover/index.js';
 	import { setContext } from 'svelte';
 	import type { ComponentProps } from 'svelte';
 	import { contextKeys } from './ai-contexts.js';

@@ -32,8 +32,8 @@
 </script>
 
 <script lang="ts">
-	import { Alert } from '$lib/components/ui/alert/index.js';
-	import { cn } from '$lib/utils.js';
+	import { Alert } from '#lib/components/ui/alert/index.js';
+	import { cn } from '#lib/utils.js';
 	import { setContext } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
 

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { HTMLAttributes } from 'svelte/elements';
-	import { cn } from '$lib/utils.js';
+	import { cn } from '#lib/utils.js';
 	import { setContext } from 'svelte';
 	import type { AttachmentVariant } from './attachment-utils.js';
 	import { attachmentsKey } from './attachment-utils.js';

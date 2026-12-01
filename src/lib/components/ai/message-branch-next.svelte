@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button } from '$lib/components/ui/button/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import { ChevronRightIcon } from '@lucide/svelte';
 	import { useMessageBranch } from './message-branch.svelte';
 	import type { ComponentProps } from 'svelte';

@@ -41,8 +41,6 @@ function getTrustedOrigins(siteUrl: string) {
 				'http://127.0.0.1:5173',
 				'http://127.0.0.1:4173',
 				'http://127.0.0.1:4174',
-				'https://productplate.pages.dev',
-				getRuntimeEnv('CF_PAGES_URL'),
 				getRuntimeEnv('BETTER_AUTH_URL'),
 				siteUrl
 			]

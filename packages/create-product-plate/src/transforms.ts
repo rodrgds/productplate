@@ -34,11 +34,11 @@ export const APP_ORIENTATION = 'portrait' as const;
 function rootLayout(authenticated: boolean) {
 	return `<script lang="ts">
 	import '../app.css';
-	import favicon from '$lib/assets/favicon.svg';
+	import favicon from '#lib/assets/favicon.svg';
 	import { ModeWatcher } from 'mode-watcher';
-	import AnalyticsConsent from '$lib/components/analytics-consent.svelte';
-	import { APP_KEYWORDS, APP_NAME, APP_OG_IMAGE_URL, APP_THEME_COLOR, APP_TWITTER_CARD } from '$lib/constants';
-${authenticated ? "\timport { createSvelteAuthClient } from '@mmailaender/convex-better-auth-svelte/svelte';\n\timport { authClient } from '$lib/auth-client';\n\tcreateSvelteAuthClient({ authClient });\n" : ''}
+	import AnalyticsConsent from '#lib/components/analytics-consent.svelte';
+	import { APP_KEYWORDS, APP_NAME, APP_OG_IMAGE_URL, APP_THEME_COLOR, APP_TWITTER_CARD } from '#lib/constants.ts';
+${authenticated ? "\timport { createSvelteAuthClient } from '@mmailaender/convex-better-auth-svelte/svelte';\n\timport { authClient } from '#lib/auth-client';\n\tcreateSvelteAuthClient({ authClient });\n" : ''}
 	let { children } = $props();
 </script>
 
@@ -63,11 +63,11 @@ function landingPage(manifest: ProductPlateManifest) {
 	return `<script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import AppLogo from '$lib/components/app-logo.svelte';
-	import Seo from '$lib/components/seo.svelte';
-${authenticated ? "\timport { env } from '$env/dynamic/public';\n\timport { getBrowserTelemetry } from '$lib/telemetry-browser';\n" : ''}
-${authenticated ? '' : "\timport WaitlistForm from '$lib/components/waitlist-form.svelte';\n"}
-	import { APP_DESCRIPTION, APP_NAME, APP_URL } from '$lib/constants';
+	import AppLogo from '#lib/components/app-logo.svelte';
+	import Seo from '#lib/components/seo.svelte';
+${authenticated ? "\timport { env } from '$env/dynamic/public';\n\timport { getBrowserTelemetry } from '#lib/telemetry-browser';\n" : ''}
+${authenticated ? '' : "\timport WaitlistForm from '#lib/components/waitlist-form.svelte';\n"}
+	import { APP_DESCRIPTION, APP_NAME, APP_URL } from '#lib/constants.ts';
 	const schema = {
 		'@context': 'https://schema.org',
 		'@graph': [
@@ -105,7 +105,7 @@ function dashboardPage() {
 	return `<script lang="ts">
 	import { api } from '$convex/_generated/api.js';
 	import { useQuery } from 'convex-svelte';
-	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
+	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
 	const profile = useQuery(api.userProfiles.getCurrent, {});
 </script>
 
@@ -142,8 +142,8 @@ export const load: LayoutServerLoad = async ({ locals, url }) => {
 function appLayout() {
 	return `<script lang="ts">
 	import type { Snippet } from 'svelte';
-	import AppSidebar from '$lib/components/app-sidebar.svelte';
-	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
+	import AppSidebar from '#lib/components/app-sidebar.svelte';
+	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
 	let { children }: { children: Snippet } = $props();
 </script>
 <svelte:head><meta name="robots" content="noindex,nofollow" /></svelte:head>
@@ -168,15 +168,15 @@ function appSidebar(manifest: ProductPlateManifest) {
 	import { env } from '$env/dynamic/public';
 	import { api } from '$convex/_generated/api.js';
 	import { useQuery } from 'convex-svelte';
-	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
+	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
 	import { ${icons} } from '@lucide/svelte';
 	import NavMain from './nav-main.svelte';
 	import NavSecondary from './nav-secondary.svelte';
 	import NavAdmin from './nav-admin.svelte';
 	import NavUser from './nav-user.svelte';
 	import AppLogo from './app-logo.svelte';
-	import { APP_NAME } from '$lib/constants';
-	import { getBrowserTelemetry } from '$lib/telemetry-browser';
+	import { APP_NAME } from '#lib/constants.ts';
+	import { getBrowserTelemetry } from '#lib/telemetry-browser.ts';
 	const currentUser = useQuery(api.auth.getCurrentUser, {});
 	let user = $derived(currentUser.data);
 	let identifiedUserId: string | undefined;
@@ -206,7 +206,7 @@ import { env } from '$env/dynamic/private';
 import { env as publicEnv } from '$env/dynamic/public';
 import { handleErrorWithSentry, initCloudflareSentryHandle, sentryHandle, setTag } from '@sentry/sveltekit';
 import { sequence } from '@sveltejs/kit/hooks';
-import { scrubSentryEvent } from '$lib/sentry';
+import { scrubSentryEvent } from '#lib/sentry.ts';
 
 const cloudflareSentryHandle = initCloudflareSentryHandle({ dsn: publicEnv.PUBLIC_SENTRY_DSN, enabled: Boolean(publicEnv.PUBLIC_SENTRY_DSN), release: env.GIT_SHA, sendDefaultPii: false, beforeSend: (event) => scrubSentryEvent(event, { gitSha: env.GIT_SHA }) });
 
@@ -237,7 +237,7 @@ function publicPageShell() {
 	return `<script lang="ts">
 	import { resolve } from '$app/paths';
 	import type { Snippet } from 'svelte';
-	import { APP_NAME } from '$lib/constants';
+	import { APP_NAME } from '#lib/constants.ts';
 	interface Props { children: Snippet; title?: string; eyebrow?: string; description?: string; }
 	let { children, title, eyebrow, description }: Props = $props();
 </script>
@@ -253,7 +253,7 @@ function errorPage() {
 	return `<script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { APP_NAME } from '$lib/constants';
+	import { APP_NAME } from '#lib/constants.ts';
 	let copied = $state(false);
 	let requestId = $derived(page.error?.requestId);
 	async function copy() { if (requestId) { await navigator.clipboard.writeText(requestId); copied = true; } }
@@ -1113,7 +1113,7 @@ const importPattern = /(?:from\s*|import\s*\(|import\s*)['"]([^'"]+)['"]/g;
 
 async function resolveImport(source: string, specifier: string, destination: string) {
 	let base: string;
-	if (specifier.startsWith('$lib/')) base = join(destination, 'src/lib', specifier.slice(5));
+	if (specifier.startsWith('#lib/')) base = join(destination, 'src/lib', specifier.slice(5));
 	else if (specifier.startsWith('$convex/'))
 		base = join(destination, 'src/convex', specifier.slice(8));
 	else if (specifier.startsWith('.')) base = resolve(dirname(source), specifier);
@@ -1389,7 +1389,7 @@ export async function stripGeneratedDemoCode(destination: string) {
 	if (await exists(workspacePath)) {
 		let content = await readFile(workspacePath, 'utf8');
 		content = content
-			.replace("\timport { isDemoAccountEmail } from '$lib/demo-account.js';\n", '')
+			.replace("\timport { isDemoAccountEmail } from '#lib/demo-account.js';\n", '')
 			.replace(
 				/\n\tlet isDemo = \$derived\(isDemoAccountEmail\(clientCurrentUser\?\.email\)\);/,
 				''

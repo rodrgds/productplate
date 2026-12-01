@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { useWebcam } from '@uppy/svelte';
 	import { untrack } from 'svelte';
-	import { Button } from '$lib/components/ui/button/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import { Trash2, Check, Camera } from '@lucide/svelte';
 
 	const webcam = useWebcam();

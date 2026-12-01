@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { Badge } from '$lib/components/ui/badge';
-	import * as Avatar from '$lib/components/ui/avatar';
-	import * as Table from '$lib/components/ui/table';
+	import { Badge } from '#lib/components/ui/badge/index.ts';
+	import * as Avatar from '#lib/components/ui/avatar/index.ts';
+	import * as Table from '#lib/components/ui/table/index.ts';
 
 	const customers = [
 		{ initials: 'AR', name: 'Avery Reed', plan: 'Pro', status: 'Active', value: '$1,240' },

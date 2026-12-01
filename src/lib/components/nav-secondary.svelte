@@ -1,8 +1,8 @@
 <script lang="ts">
-	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
-	import { resolveAppPath } from '$lib/utils.js';
+	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
+	import { resolveAppPath } from '#lib/utils.js';
 	import { page } from '$app/state';
-	import type { WithoutChildren } from '$lib/utils.js';
+	import type { WithoutChildren } from '#lib/utils.js';
 	import type { ComponentProps } from 'svelte';
 	import type { LucideIcon } from '@lucide/svelte';
 
