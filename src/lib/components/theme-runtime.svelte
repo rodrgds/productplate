@@ -1,19 +1,16 @@
 <script lang="ts">
 	import { browser } from '$app/env';
 	import {
-		createInitialThemePresetExpression,
 		defaultThemePreset,
 		encodeThemePreset,
 		getThemeRuntimeCss,
 		parseThemePreset,
-		revealInitialTheme,
 		themePresetChangeEvent,
 		themePresetStorageKey,
 		themeRuntimeStyleElementId
 	} from '#lib/theme-builder.js';
 
 	const defaultPresetCode = encodeThemePreset(defaultThemePreset);
-	const initialThemePresetScript = `<script>${createInitialThemePresetExpression()}<` + '/script>';
 
 	function writeTheme(code: string | null | undefined) {
 		if (!browser) return;
@@ -43,7 +40,6 @@
 		if (!browser) return;
 
 		writeTheme(localStorage.getItem(themePresetStorageKey));
-		void revealInitialTheme();
 
 		const handleThemeChange = (event: Event) => {
 			if (!('detail' in event)) return;
@@ -64,8 +60,3 @@
 		};
 	});
 </script>
-
-<svelte:head>
-	<!-- svelte-ignore hydration_html_changed -->
-	{@html initialThemePresetScript}
-</svelte:head>

@@ -82,7 +82,6 @@ export const menuColors = ['default', 'inverted', 'translucent'] as const;
 export const themePresetStorageKey = 'product-plate-theme-preset';
 export const themePresetChangeEvent = 'product-plate-theme-preset-change';
 export const themeRuntimeStyleElementId = 'product-plate-theme-runtime';
-export const themePendingAttribute = 'data-product-plate-theme-pending';
 
 export interface ThemePreset {
 	style: (typeof themeStyles)[number];
@@ -705,108 +704,6 @@ h3,
 .theme-heading {
 \tfont-family: var(--pp-theme-heading-font);
 }`;
-}
-
-export function setInitialThemePreset({
-	storageKey = themePresetStorageKey,
-	styleElementId = themeRuntimeStyleElementId,
-	defaultPresetCode = encodeThemePreset(defaultThemePreset),
-	runtime = themeBootstrapRuntime
-}: {
-	storageKey?: string;
-	styleElementId?: string;
-	defaultPresetCode?: string;
-	runtime?: ThemeBootstrapRuntime;
-} = {}) {
-	if (!globalThis.document) return;
-
-	const rootElement = document.documentElement;
-	const base62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
-
-	function fromSerializedBase62(value: string) {
-		let result = 0;
-		for (const character of value) {
-			const index = base62.indexOf(character);
-			if (index === -1) return -1;
-			result = result * 62 + index;
-		}
-		return result;
-	}
-
-	function decodeSerializedPreset(code: string) {
-		if (!code.startsWith('p')) return null;
-		const bits = fromSerializedBase62(code.slice(1));
-		if (bits < 0) return null;
-		// Keys and values both come from fieldDefinitions; the spread result is a full preset.
-		const decoded: Record<string, string> = {};
-		let offset = 0;
-
-		for (const field of runtime.fieldDefinitions) {
-			const index = Math.floor(bits / 2 ** offset) % 2 ** field.bits;
-			decoded[field.key] = field.values[index] ?? field.values[0];
-			offset += field.bits;
-		}
-
-		// SAFETY: decoded only carries keys and values taken from the ThemePreset field definitions.
-		return { ...runtime.defaultThemePreset, ...decoded } as ThemePreset;
-	}
-
-	let storedPresetCode: string | null = null;
-
-	try {
-		storedPresetCode = localStorage.getItem(storageKey);
-	} catch {
-		storedPresetCode = null;
-	}
-
-	const normalizedPresetCode = storedPresetCode?.trim().replace(/^--preset\s+/, '');
-	const parsedPreset = normalizedPresetCode ? decodeSerializedPreset(normalizedPresetCode) : null;
-	const preset = parsedPreset ?? runtime.defaultThemePreset;
-	const appliedPresetCode = parsedPreset ? normalizedPresetCode : defaultPresetCode;
-	// SAFETY: getElementById returns null for missing ids; the null case is handled below.
-	let styleElement = document.getElementById(styleElementId) as HTMLStyleElement | null;
-
-	if (!styleElement) {
-		styleElement = document.createElement('style');
-		styleElement.id = styleElementId;
-		document.head.appendChild(styleElement);
-	}
-
-	styleElement.textContent = createThemeRuntimeCss(preset, runtime);
-	rootElement.dataset.productPlatePreset = appliedPresetCode;
-}
-
-export async function revealInitialTheme({
-	fontsReady,
-	rootElement
-}: {
-	fontsReady?: Promise<unknown>;
-	rootElement?: HTMLElement | null;
-} = {}) {
-	const targetRoot = rootElement ?? globalThis.document?.documentElement ?? null;
-	if (!targetRoot) return;
-
-	const ready = fontsReady ?? globalThis.document?.fonts?.ready ?? Promise.resolve();
-
-	try {
-		await ready;
-	} finally {
-		targetRoot.removeAttribute(themePendingAttribute);
-	}
-}
-
-export function createInitialThemePresetExpression() {
-	return `(() => {
-const createThemeCss = ${createThemeCss.toString()};
-const createThemeRuntimeCss = ${createThemeRuntimeCss.toString()};
-const setInitialThemePreset = ${setInitialThemePreset.toString()};
-setInitialThemePreset(${JSON.stringify({
-		storageKey: themePresetStorageKey,
-		styleElementId: themeRuntimeStyleElementId,
-		defaultPresetCode: encodeThemePreset(defaultThemePreset),
-		runtime: themeBootstrapRuntime
-	})});
-})();`;
 }
 
 export function getPreviewStyle(config: ThemePreset, scheme: 'light' | 'dark' = 'light') {
