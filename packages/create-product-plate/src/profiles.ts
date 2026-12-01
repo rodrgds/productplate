@@ -148,7 +148,7 @@ const definitions = {
 			email: 'resend',
 			analytics: 'posthog',
 			errors: 'sentry',
-			hosting: 'cloudflare-pages'
+			hosting: 'cloudflare-workers'
 		}
 	},
 	'solo-saas': {
@@ -183,7 +183,7 @@ const definitions = {
 			email: 'resend',
 			analytics: 'posthog',
 			errors: 'sentry',
-			hosting: 'cloudflare-pages'
+			hosting: 'cloudflare-workers'
 		}
 	},
 	'team-saas': {
@@ -224,7 +224,7 @@ const definitions = {
 			email: 'resend',
 			analytics: 'posthog',
 			errors: 'sentry',
-			hosting: 'cloudflare-pages'
+			hosting: 'cloudflare-workers'
 		}
 	},
 	'ai-saas': {
@@ -256,7 +256,7 @@ const definitions = {
 			email: 'resend',
 			analytics: 'posthog',
 			errors: 'sentry',
-			hosting: 'cloudflare-pages'
+			hosting: 'cloudflare-workers'
 		}
 	}
 } satisfies Record<ProductProfile, ProfileDefinition>;

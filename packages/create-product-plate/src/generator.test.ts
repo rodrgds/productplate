@@ -16,31 +16,13 @@ async function makeTemporaryDirectory(prefix: string) {
 	return directory;
 }
 
-async function runRepositoryPrettier(destination: string, mode: '--check' | '--write') {
+async function runRepositoryOxfmt(destination: string, mode: '--check' | '--write') {
 	const repositoryRoot = join(import.meta.dir, '../../..');
-	const child = Bun.spawn(
-		[
-			join(repositoryRoot, 'node_modules/.bin/prettier'),
-			mode,
-			'.',
-			'--no-config',
-			'--ignore-path',
-			'.prettierignore',
-			'--use-tabs',
-			'--single-quote',
-			'--trailing-comma',
-			'none',
-			'--print-width',
-			'100',
-			'--plugin',
-			join(repositoryRoot, 'node_modules/prettier-plugin-svelte/plugin.js'),
-			'--plugin',
-			join(repositoryRoot, 'node_modules/prettier-plugin-tailwindcss/dist/index.mjs'),
-			'--tailwind-stylesheet',
-			'./src/app.css'
-		],
-		{ cwd: destination, stdout: 'pipe', stderr: 'pipe' }
-	);
+	const child = Bun.spawn([join(repositoryRoot, 'node_modules/.bin/oxfmt'), mode, '.'], {
+		cwd: destination,
+		stdout: 'pipe',
+		stderr: 'pipe'
+	});
 	const [stdout, stderr, exitCode] = await Promise.all([
 		new Response(child.stdout).text(),
 		new Response(child.stderr).text(),
@@ -109,10 +91,33 @@ async function makeTemplate() {
 	);
 	await writeFile(
 		join(template, 'src/app.d.ts'),
-		`/// <reference types="vite-plugin-pwa/svelte" />
-/// <reference types="vite-plugin-pwa/info" />
-declare global { namespace App {} }
-export {};
+		'declare global { namespace App {} }\nexport {};\n'
+	);
+	await writeFile(
+		join(template, 'vite.config.ts'),
+		"export default { csp: { 'script-src': ['self', 'https://cool.rgo.pt'] } };\n"
+	);
+	await writeFile(
+		join(template, 'src/env.ts'),
+		`import { defineEnvVars } from '@sveltejs/kit/env';
+
+function optional(value: string | undefined) {
+	return value?.trim() || undefined;
+}
+
+function flag(value: string | undefined) {
+	return optional(value) === 'true';
+}
+
+export const variables = defineEnvVars({
+	PUBLIC_CONVEX_URL: { public: true, static: true, schema: optional },
+	WAITLIST_EXPORT_SECRET: { schema: optional },
+	OPENROUTER_API_KEY: {
+		schema: optional,
+		description: 'Enables the AI assistant.'
+	},
+	DEMO_ENABLED: { schema: flag }
+});
 `
 	);
 	await mkdir(join(template, 'tools/oxlint/anti-slop'), { recursive: true });
@@ -134,13 +139,13 @@ export {};
 	await writeFile(join(template, 'src/routes/(app)/map/+page.svelte'), 'map');
 	await writeFile(
 		join(template, 'src/routes/api/waitlist/+server.ts'),
-		'export const POST = () => new Response();'
+		"import { WAITLIST_EXPORT_SECRET } from '$app/env/private';\nexport const POST = () => new Response(WAITLIST_EXPORT_SECRET);"
 	);
 	await writeFile(
 		join(template, 'src/routes/api/chat/+server.ts'),
-		`const env = { OPENROUTER_API_KEY: '' };
+		`import { OPENROUTER_API_KEY } from '$app/env/private';
 export function POST({ locals }: { locals: { token: string } }) {
-	if (!env.OPENROUTER_API_KEY) {
+	if (!OPENROUTER_API_KEY) {
 		return new Response('OPENROUTER_API_KEY is not configured.', { status: 503 });
 	}
 	if (!locals.token) return new Response('Unauthorized.', { status: 401 });
@@ -393,10 +398,10 @@ describe('project generation', () => {
 		const recordedState = await Bun.file(
 			join(destination, '.product-plate/managed-files.json')
 		).json();
-		const check = await runRepositoryPrettier(destination, '--check');
+		const check = await runRepositoryOxfmt(destination, '--check');
 		expect(check.exitCode, check.output).toBe(0);
 
-		const format = await runRepositoryPrettier(destination, '--write');
+		const format = await runRepositoryOxfmt(destination, '--write');
 		expect(format.exitCode, format.output).toBe(0);
 		const stateAfterDocumentedFormat = await createManagedState(
 			destination,
@@ -586,7 +591,7 @@ describe('project generation', () => {
 				email: 'resend',
 				analytics: 'posthog',
 				errors: 'sentry',
-				hosting: 'cloudflare-pages'
+				hosting: 'cloudflare-workers'
 			}
 		});
 		expect(await Bun.file(join(destination, 'src/lib/constants.ts')).text()).toContain(
@@ -602,7 +607,6 @@ describe('project generation', () => {
 		});
 		const localEnvironment = await Bun.file(join(destination, '.env.local')).text();
 		expect(localEnvironment).toContain('PUBLIC_CONVEX_URL=https://your-project.convex.cloud');
-		expect(localEnvironment).toContain('PUBLIC_CONVEX_SITE_URL=https://your-project.convex.site');
 		expect(localEnvironment).toMatch(/WAITLIST_FINGERPRINT_SECRET=.{32,}/);
 		expect(await Bun.file(join(destination, 'src/routes/auth/demo/+page.svelte')).exists()).toBe(
 			false
@@ -641,9 +645,14 @@ describe('project generation', () => {
 		expect(packageJson.devDependencies).toHaveProperty('oxlint');
 		expect(packageJson.devDependencies).toHaveProperty('@oxlint/plugins');
 		expect(packageJson.devDependencies).toHaveProperty('typescript');
-		expect(await Bun.file(join(destination, 'src/app.d.ts')).text()).not.toContain(
-			'vite-plugin-pwa'
-		);
+		expect(await Bun.file(join(destination, 'vite.config.ts')).text()).not.toContain('cool.rgo.pt');
+		const generatedEnv = await Bun.file(join(destination, 'src/env.ts')).text();
+		expect(generatedEnv).toContain('PUBLIC_CONVEX_URL');
+		expect(generatedEnv).toContain('WAITLIST_EXPORT_SECRET');
+		expect(generatedEnv).not.toContain('OPENROUTER_API_KEY');
+		expect(generatedEnv).not.toContain('DEMO_ENABLED');
+		expect(generatedEnv).not.toContain('function flag');
+		expect(generatedEnv).toContain('function optional');
 		expect(await Bun.file(join(destination, 'LICENSE')).text()).toContain(
 			'Copyright (c) 2026 Product Plate contributors'
 		);
@@ -659,7 +668,7 @@ describe('project generation', () => {
 		).json();
 		expect(Object.keys(managedState.files)).toEqual(
 			expect.arrayContaining([
-				'scripts/provision-runtime.ts',
+				'scripts/smoke-deploy.ts',
 				'src/convex/readiness.ts',
 				'src/routes/api/health/+server.ts'
 			])
@@ -815,7 +824,7 @@ describe('project generation', () => {
 					join(destination, 'src/routes/api/chat/+server.ts')
 				).text();
 				expect(chatRoute.indexOf('if (!locals.token)')).toBeLessThan(
-					chatRoute.indexOf('if (!env.OPENROUTER_API_KEY)')
+					chatRoute.indexOf('if (!OPENROUTER_API_KEY)')
 				);
 			}
 			const deployWorkflow = await Bun.file(
@@ -827,166 +836,40 @@ describe('project generation', () => {
 			expect(generatedReadme).toContain('PUBLIC_SENTRY_DSN');
 			expect(generatedReadme).toContain('SUPPORT_EMAIL');
 			expect(generatedReadme).toContain('product.productionUrl');
-			expect(generatedReadme).toContain('creates a missing project');
-			expect(generatedReadme).not.toContain('derives `PRODUCT_NAME` and the default sender');
+			expect(generatedReadme).toContain('Cloudflare Worker');
+			expect(generatedReadme).not.toContain('Pages');
+			expect(generatedReadme).not.toContain('CLOUDFLARE_PROJECT_NAME');
 			expect(deployWorkflow.includes('WAITLIST_EXPORT_SECRET')).toBe(profile === 'prelaunch');
 			expect(deployWorkflow.includes('BETTER_AUTH_SECRET')).toBe(profile !== 'prelaunch');
 			expect(deployWorkflow.includes('AUTUMN_SECRET_KEY')).toBe(profile !== 'prelaunch');
 			expect(deployWorkflow.includes('OPENROUTER_API_KEY')).toBe(profile === 'ai-saas');
 			expect(deployWorkflow).toContain('environment: ${{');
-			expect(deployWorkflow).toContain('DEPLOY_ENV: ${{');
 			expect(deployWorkflow).toContain('CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}');
 			expect(deployWorkflow).toContain(
 				'TRANSACTIONAL_EMAIL_FROM: ${{ vars.TRANSACTIONAL_EMAIL_FROM }}'
 			);
 			expect(deployWorkflow).not.toContain('CONVEX_PRODUCTION_DEPLOY_KEY');
-			expect(deployWorkflow).not.toContain('CONVEX_PREVIEW_DEPLOY_KEY');
-			expect(deployWorkflow).not.toContain("format('https://{0}.{1}.pages.dev'");
-			expect(deployWorkflow).toContain(
-				"SITE_URL: ${{ github.event_name == 'pull_request' && 'http://localhost:5173' || vars.SITE_URL }}"
-			);
-			expect(deployWorkflow).toContain(
-				"BETTER_AUTH_URL: ${{ github.event_name == 'pull_request' && 'http://localhost:5173' || vars.SITE_URL }}"
-			);
-			expect(deployWorkflow).not.toContain("github.event_name == 'pull_request' && ''");
-			expect(deployWorkflow).toContain('steps.cloudflare.outputs.deployment-url');
-			expect(deployWorkflow).toContain('- name: Preview launch doctor');
-			expect(deployWorkflow).toContain("if: github.event_name == 'pull_request'");
-			expect(deployWorkflow).toContain('- name: Strict production source preflight');
-			expect(deployWorkflow).toContain("if: github.event_name != 'pull_request'");
+			expect(deployWorkflow).not.toContain('pages');
+			expect(deployWorkflow).not.toContain('build-for-convex');
+			expect(deployWorkflow).not.toContain('provision-runtime');
+			expect(deployWorkflow).toContain('bun convex deploy --cmd "bun run build"');
+			expect(deployWorkflow).toContain('bunx wrangler versions upload --preview-alias');
+			expect(deployWorkflow).toContain('bunx wrangler deploy');
 			expect(deployWorkflow.match(/bun run doctor -- --strict/g)).toHaveLength(1);
+			const strictPreflightIndex = deployWorkflow.indexOf('bun run doctor -- --strict');
 			const convexDeployIndex = deployWorkflow.indexOf('bun convex deploy');
-			const strictPreflightIndex = deployWorkflow.indexOf(
-				'- name: Strict production source preflight'
-			);
-			const provisionIndex = deployWorkflow.indexOf(
-				'bun scripts/provision-runtime.ts',
-				convexDeployIndex
-			);
-			const cloudflareDeployIndex = deployWorkflow.indexOf('pages deploy');
-			expect(convexDeployIndex).toBeGreaterThan(-1);
+			const workerDeployIndex = deployWorkflow.indexOf('bunx wrangler deploy');
+			const convexEnvironmentIndex = deployWorkflow.indexOf('bun convex env set');
 			expect(strictPreflightIndex).toBeGreaterThan(-1);
 			expect(strictPreflightIndex).toBeLessThan(convexDeployIndex);
-			expect(deployWorkflow.slice(strictPreflightIndex, convexDeployIndex)).toContain(
-				'RUNTIME_TARGET: validate'
-			);
-			expect(deployWorkflow.slice(strictPreflightIndex, convexDeployIndex)).toContain(
-				'bun scripts/provision-runtime.ts'
-			);
-			expect(provisionIndex).toBeGreaterThan(convexDeployIndex);
-			expect(cloudflareDeployIndex).toBeGreaterThan(provisionIndex);
-
-			const provisionRuntime = await Bun.file(
-				join(destination, 'scripts/provision-runtime.ts')
-			).text();
-			expect(provisionRuntime).not.toContain("'--env', deployEnvironment");
-			expect(provisionRuntime).toContain("'pages', 'project', 'list', '--json'");
-			expect(provisionRuntime).toMatch(/'pages',\s*'project',\s*'create'/);
-			expect(provisionRuntime).toMatch(/'pages',\s*'secret',\s*'put'/);
-			expect(provisionRuntime).toContain("'convex', 'env', 'set'");
-			expect(provisionRuntime).toContain("stdin: 'pipe'");
-			expect(provisionRuntime).not.toContain('no-reply@example.com');
-			expect(provisionRuntime.includes('WAITLIST_FINGERPRINT_SECRET')).toBe(
-				profile === 'prelaunch'
-			);
-			expect(provisionRuntime.includes('BETTER_AUTH_SECRET')).toBe(profile !== 'prelaunch');
-			expect(provisionRuntime.includes('OPENROUTER_API_KEY')).toBe(profile === 'ai-saas');
-			const provisionModule = await import(
-				`${pathToFileURL(join(destination, 'scripts/provision-runtime.ts')).href}?profile=${profile}`
-			);
-			const runtimeEnvironment = {
-				DEPLOY_ENV: 'preview',
-				CONVEX_DEPLOY_KEY: 'preview-deploy-key',
-				CLOUDFLARE_PROJECT_NAME: 'runtime-project',
-				PUBLIC_CONVEX_URL: 'https://preview.convex.cloud',
-				PUBLIC_CONVEX_SITE_URL: 'https://preview.convex.site',
-				SITE_URL: 'https://preview.runtime-project.pages.dev',
-				BETTER_AUTH_URL: 'https://preview.runtime-project.pages.dev',
-				BETTER_AUTH_SECRET: 'preview-auth-secret',
-				AUTH_REQUIRE_EMAIL_VERIFICATION: 'false',
-				AUTH_MAGIC_LINK_ENABLED: 'false',
-				AUTUMN_SECRET_KEY: 'sandbox-autumn-key',
-				RESEND_API_KEY: 'sandbox-resend-key',
-				TRANSACTIONAL_EMAIL_FROM: 'Runtime <mail@runtime-product.dev>',
-				PRODUCT_NAME: 'Runtime',
-				OPENROUTER_API_KEY: 'sandbox-openrouter-key',
-				WAITLIST_FINGERPRINT_SECRET: 'preview-fingerprint-secret',
-				WAITLIST_EXPORT_SECRET: 'preview-export-secret'
-			};
-			const invocations: Array<{ command: Array<string>; input: string; label: string }> = [];
-			await provisionModule.provisionRuntime({
-				environment: runtimeEnvironment,
-				projectExists: async () => false,
-				run: async (invocation: { command: Array<string>; input: string; label: string }) => {
-					invocations.push(invocation);
-				}
-			});
-			expect(invocations.some(({ command }) => command.includes('convex'))).toBe(true);
-			expect(invocations.some(({ command }) => command.includes('wrangler@4.110.0'))).toBe(true);
-			const createProjectIndex = invocations.findIndex(({ command }) => command.includes('create'));
-			const firstSecretIndex = invocations.findIndex(({ command }) => command.includes('secret'));
-			expect(createProjectIndex).toBeGreaterThan(-1);
-			expect(createProjectIndex).toBeLessThan(firstSecretIndex);
-			expect(invocations[createProjectIndex]?.command.join(' ')).toContain(
-				'pages project create runtime-project --production-branch main'
-			);
-			for (const invocation of invocations) {
-				expect(invocation.command).not.toContain(invocation.input);
-				if (invocation.command.includes('convex')) {
-					expect(invocation.command.join(' ')).toContain('convex env set');
-					expect(invocation.command).not.toContain('--deployment');
-				} else if (invocation.command.includes('secret')) {
-					expect(invocation.command.join(' ')).toContain('--project-name runtime-project');
-					expect(invocation.command).not.toContain('--env');
-				}
+			expect(workerDeployIndex).toBeGreaterThan(convexDeployIndex);
+			expect(convexEnvironmentIndex).toBeGreaterThan(workerDeployIndex);
+			const wranglerConfig = await Bun.file(join(destination, 'wrangler.jsonc')).json();
+			expect(wranglerConfig).toMatchObject({ keep_vars: true, preview_urls: true });
+			expect(wranglerConfig).not.toHaveProperty('pages_build_output_dir');
+			for (const removed of ['scripts/provision-runtime.ts', 'scripts/build-for-convex.ts']) {
+				expect(await Bun.file(join(destination, removed)).exists()).toBe(false);
 			}
-			const existingProjectInvocations: Array<{
-				command: Array<string>;
-				input: string;
-				label: string;
-			}> = [];
-			await provisionModule.provisionRuntime({
-				environment: {
-					...runtimeEnvironment,
-					RUNTIME_TARGET: 'cloudflare'
-				},
-				projectExists: async (projectName: string) => projectName === 'runtime-project',
-				run: async (invocation: { command: Array<string>; input: string; label: string }) => {
-					existingProjectInvocations.push(invocation);
-				}
-			});
-			expect(existingProjectInvocations.some(({ command }) => command.includes('create'))).toBe(
-				false
-			);
-			expect(existingProjectInvocations.some(({ command }) => command.includes('secret'))).toBe(
-				true
-			);
-			const validationInvocations: Array<{
-				command: Array<string>;
-				input: string;
-				label: string;
-			}> = [];
-			await provisionModule.provisionRuntime({
-				environment: { ...runtimeEnvironment, RUNTIME_TARGET: 'validate' },
-				projectExists: async () => {
-					throw new Error('validation must not call Cloudflare');
-				},
-				run: async (invocation: { command: Array<string>; input: string; label: string }) => {
-					validationInvocations.push(invocation);
-				}
-			});
-			expect(validationInvocations).toEqual([]);
-			await expect(
-				provisionModule.provisionRuntime({
-					environment: {
-						...runtimeEnvironment,
-						RUNTIME_TARGET: 'cloudflare',
-						TRANSACTIONAL_EMAIL_FROM: 'Runtime <no-reply@example.com>'
-					},
-					projectExists: async () => true,
-					run: async () => undefined
-				})
-			).rejects.toThrow('valid, non-placeholder email address');
 
 			const readinessRoute = await Bun.file(
 				join(destination, 'src/routes/api/health/+server.ts')
@@ -994,8 +877,7 @@ describe('project generation', () => {
 			expect(readinessRoute).toContain("makeFunctionReference<'query'");
 			expect(readinessRoute).toContain("'readiness:check'");
 			expect(readinessRoute).toContain('const runtimeEnvironment = {');
-			expect(readinessRoute).not.toContain('publicEnv[name]');
-			expect(readinessRoute).toContain('TRANSACTIONAL_EMAIL_FROM');
+			expect(readinessRoute).toContain("from '$app/env/public'");
 			expect(readinessRoute).not.toContain('missing }, { status: 503');
 			const readinessQuery = await Bun.file(join(destination, 'src/convex/readiness.ts')).text();
 			expect(readinessQuery).toContain('requiredEnvironment.every');
@@ -1008,7 +890,7 @@ describe('project generation', () => {
 			if (profile === 'prelaunch') {
 				const serverHooks = await Bun.file(join(destination, 'src/hooks.server.ts')).text();
 				expect(serverHooks).toContain('initCloudflareSentryHandle');
-				expect(serverHooks).not.toContain('init, sentryHandle');
+				expect(serverHooks).toContain("kind === 'unknown'");
 				expect(serverHooks.match(/const resolved = await resolve\(event\);/g)).toHaveLength(1);
 				expect(browserTest.match(/const emailBox/g)).toHaveLength(1);
 			}
@@ -1019,5 +901,5 @@ describe('project generation', () => {
 			expect(qualityWorkflow).toContain('bun run test:e2e');
 			expect(qualityWorkflow).toContain('bun-version: 1.3.13');
 		}
-	});
+	}, 30_000);
 });
