@@ -125,6 +125,8 @@ Set these on the GitHub `preview` and `production` environments:
 - Secrets: `CONVEX_PREVIEW_DEPLOY_KEY`, `CONVEX_PRODUCTION_DEPLOY_KEY`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `DEMO_CREATION_SECRET`.
 - Variables: `SITE_URL`, `PUBLIC_CONVEX_URL`.
 
+PR previews are off until you set the repository variable `PREVIEW_DEPLOYS=true`.
+
 ## Project map
 
 ```text
