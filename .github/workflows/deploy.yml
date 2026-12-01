@@ -17,6 +17,9 @@ concurrency:
 jobs:
   deploy:
     name: Convex and Cloudflare Workers
+    # PR previews need the preview environment's secrets. Turn them on with the
+    # repository variable PREVIEW_DEPLOYS=true once those secrets exist.
+    if: github.event_name != 'pull_request' || vars.PREVIEW_DEPLOYS == 'true'
     runs-on: ubuntu-latest
     environment:
       name: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
@@ -95,6 +98,14 @@ jobs:
           fi
           test -n "$url" && test "$url" != "null"
           echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Point production auth at SITE_URL
+        if: github.event_name != 'pull_request'
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          printf '%s' "$SITE_URL" | bun convex env set SITE_URL
+          printf '%s' "$SITE_URL" | bun convex env set BETTER_AUTH_URL
 
       - name: Point preview auth at the preview Worker
         if: github.event_name == 'pull_request'
