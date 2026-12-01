@@ -1,6 +1,6 @@
-import { APP_URL } from '$lib/constants';
-import { getPublishedBlogPosts } from '$lib/content/blog';
-import { SITEMAP_EXCLUDED_ROUTE_PATTERNS } from '$lib/content/sitemap';
+import { APP_URL } from '#lib/constants.ts';
+import { getPublishedBlogPosts } from '#lib/content/blog.ts';
+import { SITEMAP_EXCLUDED_ROUTE_PATTERNS } from '#lib/content/sitemap.ts';
 import { response } from 'super-sitemap/sveltekit';
 import type { RequestHandler } from './$types';
 

@@ -1,11 +1,13 @@
 import { error } from '@sveltejs/kit';
 import { resolve } from '$app/paths';
-import { createDemoAccountCredentials } from '$lib/demo-account.js';
+import { createDemoAccountCredentials } from '#lib/demo-account.js';
 import type { RequestHandler } from './$types';
-import { env as privateEnv } from '$env/dynamic/private';
-import { PUBLIC_CONVEX_URL } from '$env/static/public';
-import { api } from '$convex/_generated/api.js';
+import { DEMO_ENABLED, DEMO_CREATION_SECRET } from '$app/env/private';
+import { PUBLIC_CONVEX_URL } from '$app/env/public';
+import { api } from '#convex/_generated/api.js';
+import { getRateLimitMessage } from '#convex/errors.ts';
 import { ConvexHttpClient } from 'convex/browser';
+import { ConvexError } from 'convex/values';
 
 const authJsonHeaders = {
 	accept: 'application/json',
@@ -46,7 +48,6 @@ interface AuthSignUpBody {
 	email: string;
 	password: string;
 }
-
 interface AuthSignInBody {
 	email: string;
 	password: string;
@@ -64,7 +65,7 @@ async function postAuth(
 		headers: {
 			...authJsonHeaders,
 			origin: url.origin,
-			referer: new URL(resolve('/auth/demo'), url).toString()
+			referer: new URL(resolve('auth/demo'), url).toString()
 		},
 		body: JSON.stringify(body),
 		redirect: 'manual'
@@ -76,9 +77,7 @@ function isSuccessfulAuthResponse(response: Response) {
 }
 
 function redirectWithAuthCookies(response: Response) {
-	const headers = new Headers({
-		location: resolve('/dashboard')
-	});
+	const headers = new Headers({ location: resolve('dashboard') });
 
 	for (const cookie of getSetCookieHeaders(response.headers)) {
 		headers.append('set-cookie', cookie);
@@ -96,8 +95,8 @@ async function sha256(value: string) {
 }
 
 export const POST: RequestHandler = async ({ fetch, getClientAddress, request, url }) => {
-	if (privateEnv.DEMO_ENABLED === 'false') error(404, 'The public demo is disabled.');
-	if (!privateEnv.DEMO_CREATION_SECRET || !PUBLIC_CONVEX_URL) {
+	if (!DEMO_ENABLED) error(404, 'The public demo is disabled.');
+	if (!DEMO_CREATION_SECRET || !PUBLIC_CONVEX_URL) {
 		error(503, 'Demo account creation is not configured.');
 	}
 
@@ -109,16 +108,15 @@ export const POST: RequestHandler = async ({ fetch, getClientAddress, request, u
 			clientAddress = 'unknown';
 		}
 	}
-	const fingerprint = await sha256(`${privateEnv.DEMO_CREATION_SECRET}:${clientAddress}`);
+	const fingerprint = await sha256(`${DEMO_CREATION_SECRET}:${clientAddress}`);
 	const convex = new ConvexHttpClient(PUBLIC_CONVEX_URL);
 	try {
-		await convex.mutation(api.demo.reserveCreation, {
-			secret: privateEnv.DEMO_CREATION_SECRET,
-			fingerprint
-		});
+		await convex.mutation(api.demo.reserveCreation, { secret: DEMO_CREATION_SECRET, fingerprint });
 	} catch (cause) {
-		const message = cause instanceof Error ? cause.message : 'Demo creation is unavailable.';
-		error(message.includes('limit') ? 429 : 503, message);
+		const limitMessage = cause instanceof ConvexError ? getRateLimitMessage(cause) : undefined;
+		if (limitMessage) error(429, limitMessage);
+		console.error('demo.reserve_failed', cause);
+		error(503, 'The demo is unavailable right now. Try again later.');
 	}
 
 	const demoAccount = createDemoAccountCredentials();

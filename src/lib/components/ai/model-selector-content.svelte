@@ -1,7 +1,7 @@
 <script lang="ts">
-	import * as Dialog from '$lib/components/ui/dialog/index.js';
-	import * as Command from '$lib/components/ui/command/index.js';
-	import { cn } from '$lib/utils.js';
+	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import * as Command from '#lib/components/ui/command/index.js';
+	import { cn } from '#lib/utils.js';
 	import type { HTMLAttributes } from 'svelte/elements';
 	import type { Snippet, ComponentProps } from 'svelte';
 

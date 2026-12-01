@@ -2,9 +2,9 @@
 	import CheckIcon from '@lucide/svelte/icons/check';
 	import Code2Icon from '@lucide/svelte/icons/code-2';
 	import { resolve } from '$app/paths';
-	import { Button } from '$lib/components/ui/button';
-	import * as Card from '$lib/components/ui/card';
-	import { Badge } from '$lib/components/ui/badge';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import * as Card from '#lib/components/ui/card/index.ts';
+	import { Badge } from '#lib/components/ui/badge/index.ts';
 
 	const included = [
 		'SvelteKit 2 and Svelte 5',
@@ -50,11 +50,11 @@
 					</ul>
 				</Card.Content>
 				<Card.Footer class="flex flex-wrap gap-3">
-					<Button href={resolve('/auth/sign-up')} size="lg">Start building</Button>
-					<Button href="https://github.com/rodrgds/productplate" variant="outline" size="lg">
-						<Code2Icon data-icon="inline-start" />
-						View source
-					</Button>
+					<Button href={resolve('auth/sign-up')} size="lg">Start building</Button>
+
+					<Button href="https://github.com/rodrgds/productplate" variant="outline" size="lg"
+						><Code2Icon data-icon="inline-start" /> View source</Button
+					>
 				</Card.Footer>
 			</Card.Root>
 		</div>

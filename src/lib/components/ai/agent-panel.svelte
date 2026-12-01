@@ -2,7 +2,7 @@
 	import { Chat } from '@ai-sdk/svelte';
 	import { DefaultChatTransport } from 'ai';
 	import { Bot, Send, Square, Sparkles, User, ArrowDown, Lightbulb, Wrench } from '@lucide/svelte';
-	import { Button } from '$lib/components/ui/button/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import { tick } from 'svelte';
 	import MarkdownMessage from './markdown-message.svelte';
 	import {
@@ -17,7 +17,7 @@
 		ToolInput,
 		ToolOutput,
 		Shimmer
-	} from '$lib/components/ai/index.js';
+	} from '#lib/components/ai/index.js';
 
 	let input = $state('');
 	let scrollContainer = $state<HTMLDivElement | null>(null);

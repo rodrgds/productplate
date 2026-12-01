@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { api } from '$convex/_generated/api.js';
+	import { api } from '#convex/_generated/api.js';
 	import { useQuery } from 'convex-svelte';
-	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
+	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
 	import {
 		Settings,
 		Users,
@@ -23,12 +23,11 @@
 	import NavUser from './nav-user.svelte';
 	import TeamSwitcher from './team-switcher.svelte';
 	import type { ComponentProps } from 'svelte';
-	import { APP_NAME } from '$lib/constants.js';
-	import AppLogo from '$lib/components/app-logo.svelte';
-	import type { Doc } from '$convex/_generated/dataModel.js';
-	import { isDemoAccountEmail } from '$lib/demo-account.js';
-	import { env } from '$env/dynamic/public';
-	import { getBrowserTelemetry } from '$lib/telemetry-browser';
+	import { APP_NAME } from '#lib/constants.js';
+	import AppLogo from '#lib/components/app-logo.svelte';
+	import type { Doc } from '#convex/_generated/dataModel.js';
+	import { isDemoAccountEmail } from '#lib/demo-account.js';
+	import { getBrowserTelemetry } from '#lib/telemetry-browser.ts';
 
 	interface WorkspaceOptionSource {
 		organization: Doc<'organizations'>;
@@ -42,7 +41,7 @@
 	$effect(() => {
 		if (user?._id && user._id !== identifiedUserId) {
 			identifiedUserId = user._id;
-			getBrowserTelemetry(env.PUBLIC_POSTHOG_KEY, env.PUBLIC_POSTHOG_HOST).identify(user._id);
+			getBrowserTelemetry().identify(user._id);
 		}
 	});
 	let workspaceOptions = $derived(
@@ -63,26 +62,10 @@
 	const isDemo = $derived(isDemoAccountEmail(user?.email));
 
 	const navMainData = [
-		{
-			title: 'Dashboard',
-			url: '/dashboard',
-			icon: LayoutDashboard
-		},
-		{
-			title: 'Billing',
-			url: '/billing',
-			icon: CreditCard
-		},
-		{
-			title: 'Workspace',
-			url: '/workspace',
-			icon: Building2
-		},
-		{
-			title: 'Developer',
-			url: '/developer',
-			icon: Code2
-		},
+		{ title: 'Dashboard', url: '/dashboard', icon: LayoutDashboard },
+		{ title: 'Billing', url: '/billing', icon: CreditCard },
+		{ title: 'Workspace', url: '/workspace', icon: Building2 },
+		{ title: 'Developer', url: '/developer', icon: Code2 },
 		{
 			title: 'Assistant',
 			url: '/assistant',
@@ -117,11 +100,7 @@
 			: navMainData,
 		navSecondary: [{ title: 'Settings', url: '/settings', icon: Settings }],
 		admin: [
-			{
-				name: 'Users',
-				url: '/admin/users',
-				icon: Users
-			},
+			{ name: 'Users', url: '/admin/users', icon: Users },
 			{
 				name: 'Organizations',
 				url: '/admin/organizations',

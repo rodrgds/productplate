@@ -2,7 +2,7 @@
 
 ## Core Technologies
 
-- Frontend: SvelteKit ^2.30 with Svelte 5.
+- Frontend: SvelteKit 3 with Svelte 5 and Vite 8, deployed to Cloudflare Workers.
 - Backend: Convex (database, serverless functions, real-time).
 - Styling: Tailwind CSS v4 with shadcn-svelte components.
 - Package Manager: bun.
@@ -14,6 +14,10 @@
 - Backend Development: Convex backend logic lives in the `src/convex/` directory.
 - File-based Routing: Use SvelteKit's file-based routing system in `src/routes/`.
 - Shared Code: Place reusable code in `src/lib/`.
+- Imports: use `#lib/...` and `#convex/...` subpath imports (package.json `imports`), not `$lib` or relative paths across folders.
+- Environment: declare every variable in `src/env.ts` and import it from `$app/env/public` or `$app/env/private`. `PUBLIC_CONVEX_URL` and `GIT_SHA` are inlined at build time. Convex functions read their own variables, set with `bunx convex env set`.
+- CSP: inline scripts are blocked. A script that must run before paint goes in a static string, rendered with `{@html}` and allowed by hash in `vite.config.ts` (see `src/lib/color-scheme.ts`).
+- Auth on the server: `src/hooks.server.ts` resolves the Convex JWT through `#lib/server/convex-token.ts`, which exchanges the Better Auth session when the JWT cookie is missing or expired. Server loads use `locals.token`.
 - Use `git mv` instead of creating a new file and deleting the old one or just `mv` if moving existing files that have been committed already.
 - Do not commit changes on your own. An explicit user request to commit authorizes it despite this default; otherwise humans commit after approval.
 - Before making edits in files involving Svelte 5 or Convex, make sure you read the svelte/overview.md and convex.md documentation or you have it in your context.
@@ -21,7 +25,7 @@
 - Use TDD by default whenever the task has a testable behavior surface: write or update a focused failing test first, implement the smallest useful change, then run the relevant test command before finishing. Skip TDD only for wiring/docs-only changes, throwaway prototypes, or when the user explicitly asks not to.
 - For new product forks, start with `START_HERE.md`. The agent should ask product basics first, recommend what to keep/remove, activate one stack, then update docs.
 - The public `/auth/demo` route creates a fresh disposable demo account for each hosted-preview visitor. Kickstart agents should delete `src/routes/auth/demo`, `src/lib/demo-account.ts`, and demo-account CTAs once the real product path exists.
-- `_template_options/` contains inactive scaffolds for alternate billing and data choices. Do not import from it in active app code. Copy the selected scaffold into the app, then delete unused options.
+- `_template_options/` contains inactive scaffolds for alternate billing and marketing choices. Convex is the only data layer. Do not import from it in active app code. Copy the selected scaffold into the app, then delete unused options.
 - Public docs, blog, changelog, legal pages, component gallery, theme builder, workspace, developer, and admin screens are starter surfaces. Keep, rewrite, or remove them based on the selected product loop instead of leaving Product Plate copy in place.
 
 ## Recurring Workflow Playbook
@@ -113,9 +117,16 @@ Refer to the following documents for detailed information on specific topics. Th
 - `docs/svelte/remote_functions.md`: In-depth guide to SvelteKit's remote functions (`query`, `form`, `command`).
 - `docs/svelte/reactivity_deep_dive.md`: Advanced look at Svelte 5's reactivity model, signals, and effects.
 
+<!-- convex-ai-start -->
+
 This project uses [Convex](https://convex.dev) as its backend.
 
 When working on Convex code, **always read
 `src/convex/_generated/ai/guidelines.md` first** for important guidelines on
 how to correctly use Convex APIs and patterns. The file contains rules that
 override what you may have learned about Convex from training data.
+
+Convex agent skills for common tasks can be installed by running
+`bunx convex ai-files install`.
+
+<!-- convex-ai-end -->

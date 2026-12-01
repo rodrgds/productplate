@@ -1,13 +1,13 @@
 <script lang="ts">
 	import Code2Icon from '@lucide/svelte/icons/code-2';
 	import { resolve } from '$app/paths';
-	import AppLogo from '$lib/components/app-logo.svelte';
+	import AppLogo from '#lib/components/app-logo.svelte';
 
 	const links = [
 		{ title: 'Features', href: '#features' },
 		{ title: 'Routes', href: '#routes' },
 		{ title: 'Open source', href: '#open-source' },
-		{ title: 'Sign in', href: resolve('/auth/sign-in') }
+		{ title: 'Sign in', href: resolve('auth/sign-in') }
 	] as const;
 	const home = resolve('/');
 </script>

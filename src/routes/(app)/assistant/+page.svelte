@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { APP_NAME } from '$lib/constants.js';
-	import LazyAgentPanel from '$lib/components/ai/lazy-agent-panel.svelte';
-	import { Separator } from '$lib/components/ui/separator/index.js';
-	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
+	import { APP_NAME } from '#lib/constants.js';
+	import LazyAgentPanel from '#lib/components/ai/lazy-agent-panel.svelte';
+	import { Separator } from '#lib/components/ui/separator/index.js';
+	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
 </script>
 
 <svelte:head>

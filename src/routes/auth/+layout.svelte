@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { setContext } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { APP_NAME, APP_YEAR, APP_LEGAL_NAME, APP_TAGLINE } from '$lib/constants.js';
-	import AppLogo from '$lib/components/app-logo.svelte';
+	import { APP_NAME, APP_YEAR, APP_LEGAL_NAME, APP_TAGLINE } from '#lib/constants.js';
+	import AppLogo from '#lib/components/app-logo.svelte';
 
 	let email = $state('');
 	const { children } = $props();

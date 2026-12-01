@@ -13,18 +13,12 @@ import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { execPath } from 'node:process';
 import { createHash, randomBytes } from 'node:crypto';
-import { existsSync } from 'node:fs';
-import {
-	format as formatWithPrettier,
-	getFileInfo,
-	type Options as PrettierOptions
-} from 'prettier';
-import * as sveltePrettierPlugin from 'prettier-plugin-svelte';
-import * as tailwindPrettierPlugin from 'prettier-plugin-tailwindcss';
+import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { resolveProfile } from './profiles.ts';
 import {
 	applyProfileTransforms,
+	pruneEnvironmentVariables,
 	pruneUnusedDependencies,
 	pruneUnreachableLibraryFiles,
 	stripGeneratedDemoCode
@@ -148,43 +142,22 @@ async function assertTemplateHasNoSymlinks(templatePath: string) {
 	await visit(templatePath);
 }
 
+/** Formats with the same oxfmt version and `.oxfmtrc.json` that the generated lint script checks. */
 async function formatGeneratedProject(destination: string) {
-	const ignorePaths = [
-		join(destination, '.gitignore'),
-		join(destination, '.prettierignore')
-	].filter((path) => existsSync(path));
-	const plugins = [sveltePrettierPlugin, tailwindPrettierPlugin];
-	const tailwindStylesheet = join(destination, 'src/app.css');
-	const visit = async (directory: string) => {
-		for (const entry of await readdir(directory, { withFileTypes: true })) {
-			const target = join(directory, entry.name);
-			if (entry.isDirectory()) {
-				await visit(target);
-				continue;
-			}
-			const fileInfo = await getFileInfo(target, {
-				ignorePath: ignorePaths,
-				plugins,
-				withNodeModules: false
-			});
-			if (fileInfo.ignored || !fileInfo.inferredParser) continue;
-			// Match the shipped .oxfmtrc.json contract so generated files survive
-			// both the generator pass and any later prettier-based proof run.
-			const options: PrettierOptions & { tailwindStylesheet: string } = {
-				filepath: target,
-				plugins,
-				tailwindStylesheet,
-				useTabs: true,
-				singleQuote: true,
-				trailingComma: 'none',
-				printWidth: 100
-			};
-			const contents = await readFile(target, 'utf8');
-			const formatted = await formatWithPrettier(contents, options);
-			if (formatted !== contents) await writeFile(target, formatted);
-		}
-	};
-	await visit(destination);
+	const oxfmt = join(
+		dirname(fileURLToPath(import.meta.resolve('oxfmt/package.json'))),
+		'bin/oxfmt'
+	);
+	const child = Bun.spawn([execPath, oxfmt, '--write', '.'], {
+		cwd: destination,
+		stdout: 'ignore',
+		stderr: 'pipe'
+	});
+	const [errorOutput, exitCode] = await Promise.all([
+		new Response(child.stderr).text(),
+		child.exited
+	]);
+	if (exitCode !== 0) throw new Error(`Generated source formatting failed: ${errorOutput.trim()}`);
 }
 
 function assertSeparateTemplateAndDestination(templatePath: string, destination: string) {
@@ -414,22 +387,20 @@ function replaceProductName(contents: string, extension: string, productName: st
 }
 
 function generatedDeploymentGuide(manifest: ProductPlateManifest) {
-	const profileSecrets =
-		manifest.profile === 'prelaunch'
-			? ['WAITLIST_FINGERPRINT_SECRET', 'WAITLIST_EXPORT_SECRET']
-			: [
-					'BETTER_AUTH_SECRET',
-					'AUTUMN_SECRET_KEY',
-					...(manifest.profile === 'ai-saas' ? ['OPENROUTER_API_KEY'] : [])
-				];
 	const secrets = [
 		'CONVEX_DEPLOY_KEY',
 		'CLOUDFLARE_API_TOKEN',
 		'CLOUDFLARE_ACCOUNT_ID',
 		'RESEND_API_KEY',
-		...profileSecrets
+		...(manifest.profile === 'prelaunch'
+			? ['WAITLIST_FINGERPRINT_SECRET', 'WAITLIST_EXPORT_SECRET']
+			: [
+					'BETTER_AUTH_SECRET',
+					'AUTUMN_SECRET_KEY',
+					...(manifest.profile === 'ai-saas' ? ['OPENROUTER_API_KEY'] : [])
+				])
 	];
-	return `\n\n## Deployment configuration\n\nCreate protected GitHub environments named \`preview\` and \`production\`. Add these secrets to each environment with environment-specific values: ${secrets.map((name) => `\`${name}\``).join(', ')}. The preview environment's \`CONVEX_DEPLOY_KEY\` must be a Convex preview deploy key; production must use its production deploy key. In each environment, add \`CLOUDFLARE_PROJECT_NAME\`, \`PUBLIC_POSTHOG_KEY\`, \`PUBLIC_SENTRY_DSN\`, \`SUPPORT_EMAIL\`, and a real sender such as \`Product <mail@your-domain.com>\` in \`TRANSACTIONAL_EMAIL_FROM\`. Set \`PUBLIC_POSTHOG_HOST\` too when the project does not use PostHog's default host. In production only, set \`SITE_URL\` and set \`product.productionUrl\` in \`product-plate.json\` to the same final HTTPS origin. Preview auth uses the URL returned by Cloudflare. The strict production doctor treats the final URL and provider values as launch requirements. Use a different Cloudflare Pages project name in each GitHub environment so preview and production runtime secrets cannot overlap; the workflow creates a missing project with \`main\` as its production branch.\n\nThe generated workflow provisions encrypted Cloudflare Pages bindings and Convex deployment variables before it reports success. It derives only \`PRODUCT_NAME\` from \`product-plate.json\`, serializes preview and production Pages updates, and checks \`/api/health\` plus the selected profile's real API route after deployment. Missing, invalid, and reserved example-domain sender addresses fail before runtime configuration changes.\n`;
+	return `\n\n## Deployment configuration\n\nThe app deploys as a Cloudflare Worker with static assets. Create protected GitHub environments named \`preview\` and \`production\`. Add these secrets to each environment with environment-specific values: ${secrets.map((name) => `\`${name}\``).join(', ')}. The preview environment's \`CONVEX_DEPLOY_KEY\` must be a Convex preview deploy key; production must use its production deploy key. In each environment, add \`PUBLIC_POSTHOG_KEY\`, \`PUBLIC_SENTRY_DSN\`, \`SUPPORT_EMAIL\`, and a real sender such as \`Product <mail@your-domain.com>\` in \`TRANSACTIONAL_EMAIL_FROM\`. Set \`PUBLIC_POSTHOG_HOST\` too when the project does not use PostHog's default host. In production only, set \`SITE_URL\` and set \`product.productionUrl\` in \`product-plate.json\` to the same final HTTPS origin. Preview auth uses the URL Cloudflare returns for the preview alias. The strict production doctor treats the final URL and provider values as launch requirements.\n\nThe generated workflow builds the app with the target Convex URL, deploys Convex, then runs \`wrangler deploy\` (production) or \`wrangler versions upload --preview-alias\` (pull requests). Production also sets the Worker secrets and variables. Dashboard values survive deploys because \`wrangler.jsonc\` sets \`keep_vars\`. The workflow then sets the Convex runtime values and checks \`/api/health\` plus the selected profile's real API route.\n`;
 }
 
 async function rewriteTextFiles(
@@ -660,8 +631,6 @@ async function writeManagedState(
 		[
 			'.github/workflows/deploy.yml',
 			'.github/workflows/quality.yml',
-			'scripts/build-for-convex.ts',
-			'scripts/provision-runtime.ts',
 			'scripts/smoke-deploy.ts',
 			'src/convex/readiness.ts',
 			'src/routes/api/health/+server.ts'
@@ -734,7 +703,7 @@ export async function generateProject(
 		});
 		await removePaths(destination, definition.removePaths);
 		await rewriteTextFiles(destination, manifest.product.name, [
-			[/productplate\.pages\.dev/g, `${productSlug}.pages.dev`],
+			[/productplate\.pages\.dev/g, `${productSlug}.example.com`],
 			[/productplate/g, productSlug]
 		]);
 		await rewritePackageJson(
@@ -750,6 +719,7 @@ export async function generateProject(
 		await applyProfileTransforms(destination, manifest);
 		if (manifest.providers.auth === 'better-auth') await stripGeneratedDemoCode(destination);
 		await pruneUnreachableLibraryFiles(destination);
+		await pruneEnvironmentVariables(destination);
 		await pruneUnusedDependencies(destination);
 		await writeGeneratedConfiguration(destination, manifest);
 		await formatGeneratedProject(destination);

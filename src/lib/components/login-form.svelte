@@ -1,20 +1,19 @@
 <script lang="ts">
-	import { Button } from '$lib/components/ui/button/index.js';
-	import * as Card from '$lib/components/ui/card/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { browser } from '$app/environment';
-	import { authClient } from '$lib/auth-client.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { browser } from '$app/env';
+	import { authClient } from '#lib/auth-client.js';
 	import { resolve } from '$app/paths';
 	import { getContext } from 'svelte';
-	import * as Form from '$lib/components/ui/form/index.js';
+	import * as Form from '#lib/components/ui/form/index.js';
 	import { formFieldProxy, superForm } from 'sveltekit-superforms';
-	import { zodClient } from 'sveltekit-superforms/adapters';
-	import { authSignInFormSchema, authSignUpFormSchema, type AuthForm } from '$lib/forms/schemas.js';
+	import { zodClient } from 'sveltekit-superforms/adapters/zod4';
+	import { authSignInFormSchema, authSignUpFormSchema, type AuthForm } from '#lib/forms/schemas.js';
 	import { Loader2 } from '@lucide/svelte';
 	import { page } from '$app/state';
-	import { getOAuthErrorMessage } from '$lib/auth-errors.js';
-	import { env } from '$env/dynamic/public';
-	import { getBrowserTelemetry } from '$lib/telemetry-browser';
+	import { getOAuthErrorMessage } from '#lib/auth-errors.js';
+	import { getBrowserTelemetry } from '#lib/telemetry-browser.ts';
 
 	interface Props {
 		mode?: 'signin' | 'signup';
@@ -86,16 +85,16 @@
 						name: formValues.name,
 						email: formValues.email,
 						password: formValues.password,
-						callbackURL: resolve('/onboarding')
+						callbackURL: resolve('onboarding')
 					},
 					{
 						onSuccess: () => {
 							if (browser) {
-								getBrowserTelemetry(env.PUBLIC_POSTHOG_KEY, env.PUBLIC_POSTHOG_HOST).capture(
-									'signup_completed',
-									{ path: location.pathname, source: 'email' }
-								);
-								window.location.assign(resolve('/onboarding'));
+								getBrowserTelemetry().capture('signup_completed', {
+									path: location.pathname,
+									source: 'email'
+								});
+								window.location.assign(resolve('onboarding'));
 							}
 						},
 						onError: (ctx: { error: { message?: string } }) => {
@@ -116,7 +115,7 @@
 					{
 						onSuccess: () => {
 							if (browser) {
-								window.location.assign(resolve('/dashboard'));
+								window.location.assign(resolve('dashboard'));
 							}
 						},
 						onError: (ctx: { error: { message?: string } }) => {
@@ -138,8 +137,8 @@
 		try {
 			await authClient.signIn.social({
 				provider: 'google',
-				callbackURL: resolve('/dashboard'),
-				errorCallbackURL: resolve('/auth/sign-in')
+				callbackURL: resolve('dashboard'),
+				errorCallbackURL: resolve('auth/sign-in')
 			});
 		} catch (err) {
 			error = 'Google sign-in failed. Try again.';
@@ -214,7 +213,7 @@
 							<Form.Label class="text-sm font-medium">Password</Form.Label>
 							{#if !isSignUp}
 								<a
-									href={resolve('/auth/forgot-password')}
+									href={resolve('auth/forgot-password')}
 									class="text-sm text-muted-foreground hover:text-primary"
 								>
 									Forgot password?
@@ -261,7 +260,7 @@
 					<path
 						d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"
 						fill="currentColor"
-					/>
+					></path>
 				</svg>
 				Google
 			</Button>
@@ -270,12 +269,14 @@
 		<div class="mt-6 text-center text-sm text-muted-foreground">
 			{#if isSignUp}
 				Already have an account?
-				<a href={resolve('/auth/sign-in')} class="font-medium text-foreground hover:text-primary"
+
+				<a href={resolve('auth/sign-in')} class="font-medium text-foreground hover:text-primary"
 					>Sign in</a
 				>
 			{:else}
 				Don't have an account?
-				<a href={resolve('/auth/sign-up')} class="font-medium text-foreground hover:text-primary"
+
+				<a href={resolve('auth/sign-up')} class="font-medium text-foreground hover:text-primary"
 					>Create one</a
 				>
 			{/if}

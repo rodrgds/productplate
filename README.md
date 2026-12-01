@@ -1,234 +1,143 @@
 <p align="center">
-  <img src="./static/og.png?v=2026-08-09-workbench" alt="Product Plate landing page and live product workbench" width="100%" />
+  <img src="./static/og.png?v=2026-08-09-workbench" alt="Product Plate landing page and product workbench" width="100%" />
 </p>
 
 <h1 align="center">Product Plate</h1>
 
 <p align="center">
-  <strong>SvelteKit starter, ready to become your product.</strong>
+  A SvelteKit and Convex starter that is ready to become your product.
 </p>
 
 <p align="center">
-  Auth, billing, realtime data, AI, product UI, tests, and deployment, plus a practical prompt that helps your coding agent turn the starter into a focused product.
+  <a href="https://www.npmjs.com/package/create-product-plate"><img src="https://shieldcn.dev/npm/v/create-product-plate.svg?variant=outline" alt="npm version" /></a>
+  <a href="https://github.com/rodrgds/productplate/actions"><img src="https://shieldcn.dev/github/ci/rodrgds/productplate.svg?variant=outline" alt="CI status" /></a>
+  <a href="./LICENSE"><img src="https://shieldcn.dev/github/license/rodrgds/productplate.svg?variant=outline" alt="MIT license" /></a>
+  <a href="https://github.com/rodrgds/productplate/stargazers"><img src="https://shieldcn.dev/github/stars/rodrgds/productplate.svg?variant=outline" alt="GitHub stars" /></a>
+  <br />
+  <img src="https://shieldcn.dev/badge/SvelteKit-3-ff3e00.svg?logo=svelte&variant=secondary" alt="SvelteKit 3" />
+  <img src="https://shieldcn.dev/badge/Svelte-5-ff3e00.svg?logo=svelte&variant=secondary" alt="Svelte 5" />
+  <img src="https://shieldcn.dev/badge/Convex-realtime-ee342f.svg?logo=convex&variant=secondary" alt="Convex" />
+  <img src="https://shieldcn.dev/badge/Tailwind%20CSS-4-06b6d4.svg?logo=tailwindcss&variant=secondary" alt="Tailwind CSS 4" />
+  <img src="https://shieldcn.dev/badge/Bun-1.3-000000.svg?logo=bun&variant=secondary" alt="Bun" />
+  <img src="https://shieldcn.dev/badge/Cloudflare-Workers-f38020.svg?logo=cloudflareworkers&variant=secondary" alt="Cloudflare Workers" />
 </p>
 
 <p align="center">
-  <a href="https://productplate.pages.dev/auth/demo">Live demo</a>
+  <a href="https://productplate.pages.dev/auth/demo"><strong>Live demo</strong></a>
   ·
-  <a href="./docs/tutorial.md">Create tutorial</a>
+  <a href="./docs/tutorial.md">Tutorial</a>
   ·
   <a href="https://github.com/rodrgds/productplate/discussions">Discussions</a>
-  ·
-  <a href="./LICENSE">MIT license</a>
 </p>
 
 ```sh
 bun create product-plate my-app
 ```
 
-## Why this exists
+## What you get
 
-Most starters save setup time, then leave you with a showcase app to dismantle.
+Auth, billing, realtime data, AI, tests and deployment that already work together, so you start on your product instead of on setup.
 
-Product Plate gives you two paths:
+- **SvelteKit 3 and Svelte 5** with TypeScript, Tailwind CSS 4 and shadcn-svelte.
+- **Convex** for the database, server functions, file storage and realtime updates.
+- **Better Auth** with email and password, Google sign-in, password reset, onboarding and admin roles.
+- **Autumn** billing on Stripe: checkout, plans, entitlements and the customer portal.
+- **AI SDK 7** chat with streaming, Markdown and tool calls.
+- **Cloudflare Workers** deploys with isolated Convex previews for every pull request.
+- **Vitest and Playwright**, typed and validated environment variables, request IDs and a strict Content Security Policy.
 
-- `bun create product-plate` generates a lean app from one fixed product profile.
-- This repository remains the maintained full demo and integration source for contributors and founders who want to inspect every pattern.
+## Create an app
 
-Generated apps contain the selected product routes, backend modules, dependencies, environment contract, tests, and navigation. The empty blog remains an explicit publish-or-remove launch decision in the generated guide. The generated `product-plate.json` records the profile and capabilities for launch checks and safe infrastructure upgrades.
+The CLI asks for a profile, a name and a theme, then writes a lean app that contains only what that profile needs.
 
-| Profile     | Product shape                                                                                                          |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `prelaunch` | Landing page, real waitlist, SEO, legal placeholders, email, and Convex.                                               |
-| `solo-saas` | Personal SaaS with auth, onboarding, billing, settings, support, and operator users.                                   |
-| `team-saas` | Solo SaaS plus visible organizations, roles, members, invites, notifications, audit history, and organization billing. |
-| `ai-saas`   | Solo SaaS plus AI chat, model configuration, rate limits, usage, entitlements, and usage-aware billing.                |
+```sh
+bun create product-plate my-app
+cd my-app
+bunx convex dev    # creates your Convex deployment and .env.local
+bun run dev        # http://localhost:5173
+```
 
-## See the product
+| Profile     | What it builds                                                                   |
+| ----------- | -------------------------------------------------------------------------------- |
+| `prelaunch` | Landing page, waitlist, SEO, legal pages and email.                              |
+| `solo-saas` | Auth, onboarding, billing, settings, support and admin.                          |
+| `team-saas` | `solo-saas` plus organizations, roles, invites, notifications and audit history. |
+| `ai-saas`   | `solo-saas` plus AI chat, model settings, rate limits and usage-based billing.   |
 
-The hosted demo creates a fresh disposable account and opens the authenticated app:
+Skip the prompts in scripts and CI:
 
-- [Open the live demo](https://productplate.pages.dev/auth/demo)
+```sh
+bun create product-plate my-app --profile solo-saas --name "My Product" --theme neutral --yes
+```
+
+Inside a generated app, `bun run doctor` checks provider setup and `bun run verify:launch` checks production readiness. `bunx product-plate upgrade` pulls in infrastructure updates later. The [tutorial](./docs/tutorial.md) walks from create to production.
+
+## Run this repository
+
+This repository is the full demo: every integration, plus showcase routes for a rich text editor, flow graph, map and 3D scene. Clone it to explore those patterns or to contribute.
+
+```sh
+git clone https://github.com/rodrgds/productplate.git
+cd productplate
+bun install
+bunx convex dev
+bun run dev
+```
+
+[`START_HERE.md`](./START_HERE.md) is a prompt for your coding agent. It asks about your product, then keeps what fits and removes the rest.
 
 <p align="center">
   <img src="./static/screenshots/dashboard.png?v=2026-08-09-workbench" alt="Product Plate dashboard" width="100%" />
 </p>
 
-<p align="center">
-  <img src="./static/screenshots/onboarding-filled.png?v=2026-08-09-workbench" alt="Product Plate onboarding" width="49%" />
-  <img src="./static/screenshots/editor.png?v=2026-08-09-workbench" alt="Product Plate editor" width="49%" />
-</p>
+## Configuration
 
-<p align="center">
-  <img src="./static/screenshots/flow.png?v=2026-08-09-workbench" alt="Product Plate workflow editor" width="49%" />
-  <img src="./static/screenshots/map.png?v=2026-08-09-workbench" alt="Product Plate map workspace" width="49%" />
-</p>
+Copy [`.env.example`](./.env.example) to `.env.local`. `bunx convex dev` fills in `CONVEX_DEPLOYMENT` and `PUBLIC_CONVEX_URL`. Every variable the app reads is declared, validated and documented in [`src/env.ts`](./src/env.ts).
 
-<p align="center">
-  <img src="./static/screenshots/threlte.png?v=2026-08-09-workbench" alt="Product Plate 3D workspace" width="49%" />
-  <img src="./static/screenshots/assistant.png?v=2026-08-09-workbench" alt="Product Plate AI assistant" width="49%" />
-</p>
-
-## What is included
-
-- **App:** SvelteKit 2, Svelte 5, TypeScript, Tailwind CSS v4, shadcn-svelte.
-- **Backend:** Convex functions, realtime data, storage, organizations, notifications, API keys, and generated types.
-- **Accounts:** Better Auth, email/password, Google OAuth wiring, reset flows, onboarding, profiles, protected routes, and admin roles.
-- **Billing:** Autumn checkout, subscription state, and customer portal patterns.
-- **AI:** Vercel AI SDK route, streaming assistant UI, Markdown, suggestions, and tool calls.
-- **Product UI:** dashboard, profile/settings, workspace invites, developer API keys, admin, editor, graph, map, 3D, uploads.
-- **Public UI:** landing page, docs, blog, changelog, legal templates, component gallery, and theme builder.
-- **Delivery:** Bun, Vitest, Playwright, opt-in PWA support, request IDs, security headers, GitHub Actions, Cloudflare Pages.
-
-## Start here
+Auth, email and billing run inside Convex, so their secrets live in the Convex deployment:
 
 ```sh
-bun create product-plate my-app
-cd my-app
-bun convex dev
-bun run dev
+bunx convex env set SITE_URL http://localhost:5173
+bunx convex env set BETTER_AUTH_SECRET "$(openssl rand -base64 32)"
 ```
 
-The interactive command asks for a profile, product identity, and theme. CI and scripted creation can be explicit:
-
-```sh
-bun create product-plate my-app \
-  --profile solo-saas \
-  --name "My Product" \
-  --description "Short product description" \
-  --theme neutral \
-  --yes
-```
-
-Run `bun run doctor` while configuring providers and `bun run verify:launch` before production. The normal path needs Bun only; Devenv remains optional.
-
-See [the create-to-production tutorial](./docs/tutorial.md) for product kickstart, preview deployment, and production setup.
-
-### Inspect or contribute to the full demo
-
-Clone this repository only when you want every maintained integration and showcase or intend to contribute:
-
-```sh
-git clone https://github.com/rodrgds/productplate.git
-cd productplate
-bun install --frozen-lockfile
-bun convex dev
-bun run dev
-```
-
-[`START_HERE.md`](./START_HERE.md) remains the guided product-kickstart prompt for direct full-demo forks. Generated apps receive a shorter profile-specific version.
-
-### Optional reproducible environment
-
-Product Plate uses Bun 1.3.13 from its pinned nixpkgs in devenv. With direnv installed, allow the environment once, then run the named commands directly:
-
-```sh
-direnv allow
-setup
-convex-dev
-dev
-```
-
-Without direnv, enter the same pinned environment for each command:
-
-```sh
-devenv shell -- setup
-devenv shell -- convex-dev
-devenv shell -- dev
-```
-
-`setup` performs a frozen install and creates `.env.local` from `.env.example` only when `.env.local` is missing. It never overwrites existing local configuration. The install is staged beside the repository and moves `node_modules` into the project, keeping dependency state on the durable `/workspace` filesystem rather than `/tmp`.
-
-Open `http://localhost:5173`.
-
-For local auth, set the same URL in Convex:
-
-```sh
-bun convex env set SITE_URL http://localhost:5173
-```
-
-## Environment
-
-Minimum local variables:
-
-```env
-CONVEX_DEPLOYMENT=
-PUBLIC_CONVEX_URL=
-PUBLIC_CONVEX_SITE_URL=
-SITE_URL=http://localhost:5173
-BETTER_AUTH_URL=http://localhost:5173
-BETTER_AUTH_SECRET=
-```
-
-Optional integrations:
-
-```env
-GOOGLE_CLIENT_ID=
-GOOGLE_CLIENT_SECRET=
-RESEND_API_KEY=
-OPENROUTER_API_KEY=
-CHAT_MODEL=openrouter/free
-AUTUMN_SECRET_KEY=
-ENABLE_PWA=false
-```
-
-PWA generation is off by default. Set `ENABLE_PWA=true` only after choosing a cache policy for
-your product; the starter's opt-in worker caches install assets and public marketing images, not
-authenticated pages or API responses.
-
-Use [`.env.example`](./.env.example) for local configuration and [`.env.server.example`](./.env.server.example) for production-only secrets.
-
-The devenv Bun wrapper asks Node to parse `.env` and `.env.local` as data, then invokes the pinned Bun binary with `--no-env-file`. Dotenv files are never sourced or evaluated as shell code, and their contents are not embedded in the Nix store. Raw Bun setup also uses `--no-env-file` in a clean environment.
+Google sign-in, Resend email, OpenRouter AI, Autumn billing, PostHog and Sentry are optional. Each one turns on when its keys are set.
 
 ## Commands
 
-Run these names directly inside direnv or as `devenv shell -- <command>` outside it. No Git hook rewrites or stages files; run `verify` explicitly before handoff or commit. Use `verify-full` on a release-capable machine when the resource-heavy production build is required.
+| Command                   | What it does                                   |
+| ------------------------- | ---------------------------------------------- |
+| `bun run dev`             | Start SvelteKit on Cloudflare's local runtime  |
+| `bunx convex dev`         | Push Convex functions as you edit them         |
+| `bun run verify`          | Lint, typecheck and run unit tests             |
+| `bun run test:e2e`        | Build, then run the Playwright suite           |
+| `bun run build`           | Build the Worker into `.svelte-kit/cloudflare` |
+| `bun run verify:profiles` | Generate and check every CLI profile           |
 
-For generator work, `bun run verify:profiles` checks all four generated profiles sequentially.
-Pass profile names after `--` to narrow the run, such as
-`bun run verify:profiles -- solo-saas`.
+[Devenv](https://devenv.sh) users can run `direnv allow` once and use the same commands as `verify`, `dev` and `convex-dev`.
 
-| Command           | Purpose                                        |
-| ----------------- | ---------------------------------------------- |
-| `install`         | Install exactly from `bun.lock`                |
-| `setup`           | Frozen install; create `.env.local` if missing |
-| `dev`             | Start SvelteKit                                |
-| `convex-dev`      | Start Convex                                   |
-| `check`           | Typecheck Svelte and TypeScript                |
-| `format-check`    | Check formatting with oxfmt                    |
-| `lint`            | Check formatting, then lint with oxlint        |
-| `test-unit`       | Run Vitest                                     |
-| `test:e2e`        | Run Playwright                                 |
-| `build`           | Build for production                           |
-| `verify`          | Run lint, checks, and unit tests               |
-| `verify-full`     | Run `verify`, audit dependencies, then build   |
-| `verify-profiles` | Generate and verify every release profile      |
+## Deploy
+
+[`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml) deploys Convex and the Cloudflare Worker together. Pull requests get an isolated Convex preview and a Worker preview URL. Pushes to `main` go to production.
+
+Set these on the GitHub `preview` and `production` environments:
+
+- Secrets: `CONVEX_PREVIEW_DEPLOY_KEY`, `CONVEX_PRODUCTION_DEPLOY_KEY`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `DEMO_CREATION_SECRET`.
+- Variables: `SITE_URL`, `PUBLIC_CONVEX_URL`.
+
+PR previews are off until you set the repository variable `PREVIEW_DEPLOYS=true`.
 
 ## Project map
 
 ```text
-src/routes/                 Public, auth, API, and product routes
-src/routes/(app)/           Authenticated app shell and product examples
-src/routes/docs/            Public setup and architecture docs page
-src/routes/theme-builder/   Theme-token builder for kickstart styling
-src/lib/components/ui/      shadcn-svelte primitives
-src/lib/components/ai/      Streaming assistant and tool components
-src/lib/components/landing/ Reusable marketing component gallery
-static/screenshots/         Product screenshots used by the site and README
-src/hooks.server.ts         Request IDs, security headers, optional request logs
-src/convex/                 Schema, auth, billing, orgs, developer APIs, storage, crons
-_template_options/          Inactive provider, database, and marketing scaffolds
-docs/                       Integration, theme, template-option, observability/security guidance
+src/routes/          Public pages, auth, API routes and the app under (app)/
+src/lib/             Components, forms, email, telemetry and shared helpers
+src/convex/          Schema, auth, billing, organizations, storage and crons
+src/env.ts           Every environment variable, validated
+packages/            The create-product-plate CLI
+_template_options/   Inactive billing and marketing scaffolds
 ```
-
-## Deployment
-
-Direct full-demo forks of this repository use the checked-in Convex and Cloudflare Pages workflow. Pull requests use `CONVEX_PREVIEW_DEPLOY_KEY` to create an isolated branch deployment. `main` uses `CONVEX_PRODUCTION_DEPLOY_KEY`, builds through `bun convex deploy --cmd`, activates the backward-compatible backend, uploads the exact Cloudflare artifact, and then runs a smoke test against the public URL.
-
-Configure Cloudflare credentials, `CLOUDFLARE_PROJECT_NAME`, the final `SITE_URL`, and provider secrets in the GitHub environment. The workflow summary records the frontend URL, Convex target, Git SHA, smoke status, and rollback instruction. Preview and production deploy keys must never be the same.
-
-CLI-generated apps instead use one environment-scoped `CONVEX_DEPLOY_KEY`, a separate Pages project for preview and production, an explicit transactional email sender, runtime provisioning, and deployed readiness checks. Follow [the generated-app deployment guide](./docs/tutorial.md#4-open-a-preview).
 
 ## License
 
-MIT. Use it for personal, commercial, closed-source, or open-source products.
+[MIT](./LICENSE). Use it for anything, commercial or not.

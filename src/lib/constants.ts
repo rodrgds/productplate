@@ -1,7 +1,5 @@
 export const APP_NAME = 'Product Plate';
 
-export const APP_SHORT_NAME = 'Product Plate';
-
 export const APP_LEGAL_NAME = 'Product Plate';
 
 export const APP_YEAR = 2026;
@@ -29,7 +27,7 @@ export const APP_KEYWORDS = [
 	'Tailwind CSS v4',
 	'shadcn-svelte',
 	'AI SDK',
-	'Cloudflare Pages',
+	'Cloudflare Workers',
 	'Bun'
 ] as const;
 
@@ -42,9 +40,3 @@ export const APP_TWITTER_CARD = 'summary_large_image';
 export const DEFAULT_LOGO_PATH = '/favicon.svg';
 
 export const APP_THEME_COLOR = '#181817';
-
-export const APP_BACKGROUND_COLOR = '#181817';
-
-export const APP_DISPLAY = 'standalone' as const;
-
-export const APP_ORIENTATION = 'portrait' as const;

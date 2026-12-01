@@ -6,6 +6,29 @@ Product Plate follows semantic versioning while it is useful for template consum
 
 ## Unreleased
 
+### Breaking
+
+- SvelteKit 3, Vite 8 and TypeScript 6. Config moved from `svelte.config.js` into `vite.config.ts`, `$lib` became `#lib`, and environment variables are declared in `src/env.ts`.
+- Deploys target Cloudflare Workers instead of Pages, because `@sveltejs/adapter-cloudflare` 9 dropped Pages. Generated apps record `hosting: "cloudflare-workers"`, and `product-plate upgrade` rewrites older manifests.
+- The opt-in PWA and its `ENABLE_PWA` flag are gone.
+- The Drizzle data scaffold is gone. Convex is the only data layer.
+
+### Changed
+
+- Better Auth 1.7, @convex-dev/better-auth 0.13, AI SDK 7, superforms 3 on zod 4, Sentry 11, Uppy 6, @xyflow/svelte 2, MapLibre 6, Vitest 5, oxlint 1.96 and oxfmt 0.81.
+- Sentry opts out of every default data collection setting.
+- The theme builder has compact controls and a smaller preview, and the landing page and component gallery are shorter.
+- Unit tests run in node by default and finish in about a fifth of the time.
+
+### Fixed
+
+- The first page after sign-up, after an OAuth callback, or after the Convex JWT expired redirected signed-in users to sign-in.
+- The CSP blocked three inline head scripts, so the page stayed hidden until hydration and dark mode flashed light first.
+- `bun audit` reports no vulnerabilities, with ten targeted overrides instead of eighteen pins.
+- The demo and chat routes no longer show raw Convex errors. Rate limits are structured errors that map to HTTP 429.
+- The editor no longer crashes on duplicate ProseMirror packages, and the map runs on MapLibre 6 through a Svelte attachment instead of `svelte-maplibre-gl`, with keyless OpenFreeMap tiles.
+- Light-mode contrast on the landing page and pricing cards meets WCAG AA, and the mobile pricing matrix no longer nests buttons.
+
 ## [1.1.0] - 2026-08-09
 
 ### Added

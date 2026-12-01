@@ -1,15 +1,15 @@
 <script lang="ts">
-	import { APP_NAME } from '$lib/constants.js';
+	import { APP_NAME } from '#lib/constants.js';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { api } from '$convex/_generated/api.js';
-	import { authClient } from '$lib/auth-client.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import * as Card from '$lib/components/ui/card/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { onboardingFormSchema } from '$lib/forms/schemas.js';
+	import { api } from '#convex/_generated/api.js';
+	import { authClient } from '#lib/auth-client.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { onboardingFormSchema } from '#lib/forms/schemas.js';
 	import { useConvexClient } from 'convex-svelte';
-	import * as Form from '$lib/components/ui/form/index.js';
+	import * as Form from '#lib/components/ui/form/index.js';
 	import {
 		PartyPopper,
 		UserRoundPen,
@@ -21,10 +21,9 @@
 	import { confetti } from '@neoconfetti/svelte';
 	import { onDestroy } from 'svelte';
 	import { formFieldProxy, superForm } from 'sveltekit-superforms';
-	import { zodClient } from 'sveltekit-superforms/adapters';
-	import type { OnboardingForm } from '$lib/forms/schemas.js';
-	import { env } from '$env/dynamic/public';
-	import { getBrowserTelemetry } from '$lib/telemetry-browser';
+	import { zodClient } from 'sveltekit-superforms/adapters/zod4';
+	import type { OnboardingForm } from '#lib/forms/schemas.js';
+	import { getBrowserTelemetry } from '#lib/telemetry-browser.ts';
 
 	const convex = useConvexClient();
 	let isSubmitting = $state(false);
@@ -56,13 +55,11 @@
 						name: validatedForm.data.displayName
 					});
 					await convex.mutation(api.organizations.completeOnboarding, validatedForm.data);
-					getBrowserTelemetry(env.PUBLIC_POSTHOG_KEY, env.PUBLIC_POSTHOG_HOST).capture(
-						'onboarding_completed',
-						{ path: location.pathname }
-					);
+					getBrowserTelemetry().capture('onboarding_completed', { path: location.pathname });
 					completed = true;
+
 					redirectTimer = setTimeout(() => {
-						goto(resolve('/dashboard'));
+						goto(resolve('dashboard'));
 					}, 2000);
 				} catch (err) {
 					error = err instanceof Error ? err.message : 'Unable to complete onboarding.';

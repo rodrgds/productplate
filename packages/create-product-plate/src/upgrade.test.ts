@@ -341,7 +341,7 @@ describe('managed upgrades', () => {
 				email: 'resend',
 				analytics: 'posthog',
 				errors: 'sentry',
-				hosting: 'cloudflare-pages'
+				hosting: 'cloudflare-workers'
 			}
 		};
 		await writeFile(join(cwd, 'product-plate.json'), JSON.stringify(productManifest));
@@ -437,7 +437,9 @@ describe('managed upgrades', () => {
 		expect(await readFile(join(cwd, 'managed.txt'), 'utf8')).toBe('solo content\n');
 		expect(await Bun.file(join(cwd, 'product-plate.json')).json()).toMatchObject({
 			templateVersion: '1.1.0',
-			profile: 'solo-saas'
+			profile: 'solo-saas',
+			// The fixture manifest predates Workers hosting and migrates during the upgrade.
+			providers: { hosting: 'cloudflare-workers' }
 		});
 	});
 

@@ -4,15 +4,8 @@ on: [push, pull_request]
 
 env:
   NODE_OPTIONS: --max_old_space_size=6144
-  # Required environment variables for type checking
-  # PUBLIC_* vars - required for client code
+  # Inlined at build time. CI never talks to this deployment.
   PUBLIC_CONVEX_URL: 'https://agreeable-otter-123.convex.cloud'
-  PUBLIC_CONVEX_SITE_URL: 'https://agreeable-otter-123.convex.site'
-  # SITE_URL - imported in hooks.server.ts and admin/+layout.server.ts
-  SITE_URL: 'https://fake-site-url.com'
-  # Better Auth rejects its package default during production-mode builds.
-  # This CI-only value is never deployed or used by a real environment.
-  BETTER_AUTH_SECRET: 'ci-build-only-secret-not-used-at-runtime'
 
 jobs:
   lint_and_test:
@@ -20,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -28,7 +21,7 @@ jobs:
           bun-version: 1.3.13
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
 

@@ -17,6 +17,7 @@ import type * as crons from "../crons.js";
 import type * as demo from "../demo.js";
 import type * as developer from "../developer.js";
 import type * as emails from "../emails.js";
+import type * as errors from "../errors.js";
 import type * as feedback from "../feedback.js";
 import type * as http from "../http.js";
 import type * as lifecycle from "../lifecycle.js";
@@ -43,6 +44,7 @@ declare const fullApi: ApiFromModules<{
   demo: typeof demo;
   developer: typeof developer;
   emails: typeof emails;
+  errors: typeof errors;
   feedback: typeof feedback;
   http: typeof http;
   lifecycle: typeof lifecycle;

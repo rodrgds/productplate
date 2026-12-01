@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { APP_NAME } from '$lib/constants.js';
+	import { APP_NAME } from '#lib/constants.js';
 	import { Background, BackgroundVariant, Controls, MiniMap, SvelteFlow } from '@xyflow/svelte';
 	import '@xyflow/svelte/dist/style.css';
-	import { Separator } from '$lib/components/ui/separator/index.js';
-	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
+	import { Separator } from '#lib/components/ui/separator/index.js';
+	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
 	import type { Edge, Node } from '@xyflow/svelte';
 	import { mode } from 'mode-watcher';
 
@@ -48,9 +48,15 @@
 </header>
 
 <div class="h-[calc(100vh-4rem)] bg-background">
-	<SvelteFlow {nodes} {edges} fitView colorMode={mode.current}>
+	<SvelteFlow
+		{nodes}
+		{edges}
+		fitView
+		fitViewOptions={{ minZoom: 0.75 }}
+		forceColorMode={mode.current}
+	>
 		<Controls />
-		<MiniMap />
+		<MiniMap class="max-md:hidden" />
 		<Background variant={BackgroundVariant.Dots} />
 	</SvelteFlow>
 </div>

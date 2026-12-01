@@ -1,11 +1,12 @@
 <script lang="ts">
-	import { LayoutGroup, MotionConfig, motion } from '@humanspeak/svelte-motion';
 	import BotIcon from '@lucide/svelte/icons/bot';
 	import CreditCardIcon from '@lucide/svelte/icons/credit-card';
 	import DatabaseZapIcon from '@lucide/svelte/icons/database-zap';
 	import LockKeyholeIcon from '@lucide/svelte/icons/lock-keyhole';
 	import type { Component } from 'svelte';
+	import { cubicOut } from 'svelte/easing';
 	import { prefersReducedMotion } from 'svelte/motion';
+	import { crossfade } from 'svelte/transition';
 
 	interface TabItem {
 		value: string;
@@ -61,81 +62,78 @@
 	const activeValue = $derived(selectedValue ?? tabs[0]?.value ?? '');
 	const activeTab = $derived(tabs.find((tab) => tab.value === activeValue) ?? tabs[0]);
 	const activeRows = $derived(activeTab?.rows ?? []);
-	const reduceMotion = $derived(prefersReducedMotion.current);
-	const tabTransition = $derived(
-		reduceMotion
-			? { duration: 0 }
-			: { type: 'spring' as const, stiffness: 560, damping: 42, mass: 0.42 }
-	);
+
+	// The active pill slides between tabs by crossfading one element into the next.
+	const [send, receive] = crossfade({
+		duration: () => (prefersReducedMotion.current ? 0 : 220),
+		easing: cubicOut
+	});
 </script>
 
 <section class="py-16 sm:py-20">
 	<div class="mx-auto max-w-7xl px-6">
 		{#if activeTab}
-			<MotionConfig transition={tabTransition}>
-				<LayoutGroup id="landing-feature-tabs">
-					<div class="grid gap-6 lg:grid-cols-[15rem_1fr]">
-						<div
-							role="tablist"
-							aria-label="Feature examples"
-							class="inline-flex h-fit flex-wrap items-center gap-1 rounded-xl border bg-card p-1 lg:grid lg:w-full"
-						>
-							{#each tabs as tab (tab.value)}
-								<div class="relative">
-									{#if activeValue === tab.value}
-										<motion.span
-											layoutId="landing-feature-active-tab"
-											class="absolute inset-0 rounded-lg bg-primary"
-										></motion.span>
-									{/if}
-									<button
-										type="button"
-										role="tab"
-										aria-selected={activeValue === tab.value}
-										aria-controls={`landing-tabpanel-${tab.value}`}
-										id={`landing-tab-${tab.value}`}
-										class={[
-											'relative z-10 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-transparent px-4 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
-											activeValue === tab.value
-												? 'text-primary-foreground'
-												: 'text-muted-foreground hover:text-foreground'
-										].join(' ')}
-										onclick={() => (selectedValue = tab.value)}
-									>
-										<tab.icon class="size-4" />
-										<span>{tab.label}</span>
-									</button>
-								</div>
-							{/each}
+			<div class="grid gap-6 lg:grid-cols-[15rem_1fr]">
+				<div
+					role="tablist"
+					aria-label="Feature examples"
+					class="inline-flex h-fit flex-wrap items-center gap-1 rounded-xl border bg-card p-1 lg:grid lg:w-full"
+				>
+					{#each tabs as tab (tab.value)}
+						<div class="relative">
+							{#if activeValue === tab.value}
+								<span
+									class="absolute inset-0 rounded-lg bg-primary"
+									in:receive={{ key: 'active-tab' }}
+									out:send={{ key: 'active-tab' }}
+								></span>
+							{/if}
+							<button
+								type="button"
+								role="tab"
+								aria-selected={activeValue === tab.value}
+								aria-controls={`landing-tabpanel-${tab.value}`}
+								id={`landing-tab-${tab.value}`}
+								class={[
+									'relative z-10 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-transparent px-4 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
+									activeValue === tab.value
+										? 'text-primary-foreground'
+										: 'text-muted-foreground hover:text-foreground'
+								]}
+								onclick={() => (selectedValue = tab.value)}
+							>
+								<tab.icon class="size-4" />
+								<span>{tab.label}</span>
+							</button>
 						</div>
+					{/each}
+				</div>
 
-						<div
-							id={`landing-tabpanel-${activeTab.value}`}
-							role="tabpanel"
-							aria-labelledby={`landing-tab-${activeTab.value}`}
-							class="feature-panel"
-						>
-							<div class="feature-eyebrow">
-								<span class="feature-icon">
-									<activeTab.icon class="size-5" />
-								</span>
-								<div class="feature-title">
-									<h3>{activeTab.title}</h3>
-									<p>{activeTab.description}</p>
-								</div>
-							</div>
-							<div class="feature-checklist">
-								{#each activeRows as row (row)}
-									<div>
-										<span></span>
-										{row}
-									</div>
-								{/each}
-							</div>
+				<div
+					id={`landing-tabpanel-${activeTab.value}`}
+					role="tabpanel"
+					aria-labelledby={`landing-tab-${activeTab.value}`}
+					class="feature-panel"
+				>
+					<div class="feature-eyebrow">
+						<span class="feature-icon">
+							<activeTab.icon class="size-5" />
+						</span>
+						<div class="feature-title">
+							<h3>{activeTab.title}</h3>
+							<p>{activeTab.description}</p>
 						</div>
 					</div>
-				</LayoutGroup>
-			</MotionConfig>
+					<div class="feature-checklist">
+						{#each activeRows as row (row)}
+							<div>
+								<span></span>
+								{row}
+							</div>
+						{/each}
+					</div>
+				</div>
+			</div>
 		{/if}
 	</div>
 </section>

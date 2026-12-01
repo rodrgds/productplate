@@ -2,7 +2,7 @@ import { action, type ActionCtx } from './_generated/server';
 import { v } from 'convex/values';
 import { internal } from './_generated/api';
 import { Autumn, type AutumnError } from 'autumn-js';
-import { z } from 'zod/v3';
+import { z } from 'zod';
 
 if (!process.env.SITE_URL && process.env.BETTER_AUTH_URL) {
 	process.env.SITE_URL = process.env.BETTER_AUTH_URL;
@@ -214,11 +214,7 @@ const actionUrlValidator = v.object({
 	url: v.union(v.string(), v.null())
 });
 
-const checkoutResponseSchema = z
-	.object({
-		data: z.object({ url: z.string() }).passthrough()
-	})
-	.passthrough();
+const checkoutResponseSchema = z.object({ data: z.object({ url: z.string() }) });
 
 // Autumn returns the redirect URL inside a data envelope; anything else means no URL.
 function extractActionUrl(envelope: { data?: unknown }): string | null {

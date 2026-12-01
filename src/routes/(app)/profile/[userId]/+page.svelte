@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { Avatar, AvatarImage, AvatarFallback } from '$lib/components/ui/avatar/index.js';
-	import { Badge } from '$lib/components/ui/badge/index.js';
-	import { Separator } from '$lib/components/ui/separator/index.js';
+	import { Avatar, AvatarImage, AvatarFallback } from '#lib/components/ui/avatar/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Separator } from '#lib/components/ui/separator/index.js';
 	import { BriefcaseIcon, FileTextIcon } from '@lucide/svelte';
-	import { APP_NAME } from '$lib/constants.js';
+	import { APP_NAME } from '#lib/constants.js';
 
 	let { data } = $props();
 	const profile = $derived(data.profile);

@@ -1,75 +1,54 @@
-import type { Handle, HandleServerError } from '@sveltejs/kit';
-import { createAuth } from '$convex/auth.js';
-import { getToken } from '@mmailaender/convex-better-auth-svelte/sveltekit';
-import { env } from '$env/dynamic/private';
-import { env as publicEnv } from '$env/dynamic/public';
+import { GIT_SHA, OBSERVABILITY_LOG_REQUESTS } from '$app/env/private';
+import { PUBLIC_SENTRY_DSN } from '$app/env/public';
 import {
 	handleErrorWithSentry,
 	initCloudflareSentryHandle,
 	sentryHandle,
 	setTag
 } from '@sentry/sveltekit';
-import { sequence } from '@sveltejs/kit/hooks';
-import { scrubSentryEvent } from '$lib/sentry';
-
-function trimTrailingSlash(value: string) {
-	return value.endsWith('/') ? value.slice(0, -1) : value;
-}
-
-function syncRuntimeAuthEnvironment(origin?: string) {
-	try {
-		const siteUrl = env.CF_PAGES_URL ?? env.SITE_URL ?? origin;
-		// process.env is unavailable on Cloudflare Workers.
-		const runtimeEnv = globalThis.process?.env;
-		if (runtimeEnv) {
-			if (siteUrl) runtimeEnv.SITE_URL = trimTrailingSlash(siteUrl);
-			if (env.BETTER_AUTH_SECRET) runtimeEnv.BETTER_AUTH_SECRET = env.BETTER_AUTH_SECRET;
-		}
-	} catch {
-		// Environment sync must never break request handling.
-	}
-}
-
-syncRuntimeAuthEnvironment();
+import { sequence, type Handle, type HandleServerError } from '@sveltejs/kit/hooks';
+import { resolveConvexToken } from '#lib/server/convex-token.ts';
+import { scrubSentryEvent, sentryDataCollection } from '#lib/sentry.ts';
 
 const cloudflareSentryHandle = initCloudflareSentryHandle({
-	dsn: publicEnv.PUBLIC_SENTRY_DSN,
-	enabled: Boolean(publicEnv.PUBLIC_SENTRY_DSN),
-	release: env.GIT_SHA,
-	sendDefaultPii: false,
-	beforeSend: (event) => scrubSentryEvent(event, { gitSha: env.GIT_SHA })
+	dsn: PUBLIC_SENTRY_DSN,
+	enabled: Boolean(PUBLIC_SENTRY_DSN),
+	release: GIT_SHA,
+	dataCollection: sentryDataCollection,
+	beforeSend: (event) => scrubSentryEvent(event, { gitSha: GIT_SHA })
 });
+
+const securityHeaders = {
+	'x-content-type-options': 'nosniff',
+	'x-frame-options': 'DENY',
+	'referrer-policy': 'strict-origin-when-cross-origin',
+	'permissions-policy': 'camera=(self), microphone=(self), geolocation=()'
+} as const;
 
 const appHandle: Handle = async ({ event, resolve }) => {
 	const startedAt = Date.now();
 	const requestId = event.request.headers.get('x-request-id') ?? crypto.randomUUID();
-	syncRuntimeAuthEnvironment(event.url.origin);
 	event.locals.requestId = requestId;
+	event.locals.token = await resolveConvexToken(event);
 	setTag('request_id', requestId);
-	if (env.GIT_SHA) setTag('git_sha', env.GIT_SHA);
-	event.locals.token = await getToken(createAuth, event.cookies);
+	if (GIT_SHA) setTag('git_sha', GIT_SHA);
 
-	const resolvedResponse = await resolve(event);
-	const response = new Response(resolvedResponse.body, resolvedResponse);
-	const durationMs = Date.now() - startedAt;
+	const resolved = await resolve(event);
+	const response = new Response(resolved.body, resolved);
 
 	response.headers.set('x-request-id', requestId);
-	response.headers.set('x-content-type-options', 'nosniff');
-	response.headers.set('x-frame-options', 'DENY');
-	response.headers.set('referrer-policy', 'strict-origin-when-cross-origin');
-	response.headers.set('permissions-policy', 'camera=(self), microphone=(self), geolocation=()');
+	for (const [name, value] of Object.entries(securityHeaders)) response.headers.set(name, value);
 	if (event.url.protocol === 'https:') {
 		response.headers.set('strict-transport-security', 'max-age=31536000; includeSubDomains');
 	}
 
-	const shouldLogRequests = env.OBSERVABILITY_LOG_REQUESTS === 'true';
-	if (shouldLogRequests) {
+	if (OBSERVABILITY_LOG_REQUESTS) {
 		console.info('request.completed', {
 			requestId,
 			method: event.request.method,
 			pathname: event.url.pathname,
 			status: response.status,
-			durationMs
+			durationMs: Date.now() - startedAt
 		});
 	}
 
@@ -78,8 +57,9 @@ const appHandle: Handle = async ({ event, resolve }) => {
 
 export const handle = sequence(cloudflareSentryHandle, sentryHandle(), appHandle);
 
-const appHandleError: HandleServerError = ({ event, status, message }) => ({
-	message: status === 404 ? message : 'The request could not be completed.',
+// Expected errors keep their message. Unknown errors get a generic one so internals never leak.
+const appHandleError: HandleServerError = ({ kind, event }) => ({
+	...(kind === 'unknown' && { message: 'The request could not be completed.' }),
 	requestId: event.locals.requestId
 });
 

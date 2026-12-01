@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { BookmarkIcon } from '@lucide/svelte';
-	import { cn } from '$lib/utils.js';
+	import { cn } from '#lib/utils.js';
 	import type { Snippet } from 'svelte';
 
 	let {

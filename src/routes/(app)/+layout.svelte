@@ -1,14 +1,14 @@
 <script lang="ts">
-	import { authClient } from '$lib/auth-client.js';
+	import { authClient } from '#lib/auth-client.js';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import type { Snippet } from 'svelte';
 	import type { LayoutData } from './$types';
-	import AppSidebar from '$lib/components/app-sidebar.svelte';
-	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
-	import { api } from '$convex/_generated/api.js';
-	import { isDemoAccountEmail } from '$lib/demo-account.js';
+	import AppSidebar from '#lib/components/app-sidebar.svelte';
+	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
+	import { api } from '#convex/_generated/api.js';
+	import { isDemoAccountEmail } from '#lib/demo-account.js';
 	import { useConvexClient, useQuery } from 'convex-svelte';
 
 	interface Props {
@@ -28,7 +28,7 @@
 	const profileResponse = useQuery(api.userProfiles.getCurrent, {});
 	let profile = $derived(profileResponse.data === undefined ? data.profile : profileResponse.data);
 	let isProfileLoading = $derived(profileResponse.isLoading && profileResponse.data === undefined);
-	let isOnboardingRoute = $derived(page.url.pathname === resolve('/onboarding'));
+	let isOnboardingRoute = $derived(page.url.pathname === resolve('onboarding'));
 	let isDemoAccount = $derived(isDemoAccountEmail(data.currentUser?.email));
 	let shouldEnsureDemoProfile = $derived(
 		Boolean(clientCurrentUser) &&
@@ -77,7 +77,7 @@
 		{#if shouldShowSidebar}
 			<AppSidebar />
 		{/if}
-		<Sidebar.Inset class={!shouldShowSidebar ? 'w-full' : undefined}>
+		<Sidebar.Inset class={['min-w-0', !shouldShowSidebar && 'w-full']}>
 			{@render children()}
 		</Sidebar.Inset>
 	</Sidebar.Provider>

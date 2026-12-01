@@ -1,6 +1,6 @@
 import { createConvexHttpClient } from '@mmailaender/convex-better-auth-svelte/sveltekit';
-import { z } from 'zod/v3';
-import { api } from '$convex/_generated/api';
+import { z } from 'zod';
+import { api } from '#convex/_generated/api.js';
 import type { PageServerLoad } from './$types';
 
 const productsResponseSchema = z.object({

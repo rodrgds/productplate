@@ -1,4 +1,7 @@
+import { PUBLIC_POSTHOG_HOST, PUBLIC_POSTHOG_KEY } from '$app/env/public';
 import { createTelemetry, type AnalyticsAdapter, type AnalyticsConsent } from './telemetry';
+
+export const analyticsConfigured = Boolean(PUBLIC_POSTHOG_KEY);
 
 export const ANALYTICS_CONSENT_STORAGE_KEY = 'product-analytics-consent';
 
@@ -35,7 +38,7 @@ export function readAnalyticsConsent(): AnalyticsConsent {
 	return stored === 'granted' || stored === 'denied' ? stored : 'required';
 }
 
-export function createBrowserTelemetry(key?: string, host?: string) {
+function createBrowserTelemetry(key?: string, host?: string) {
 	const telemetry = createTelemetry({
 		key,
 		consent: readAnalyticsConsent(),
@@ -52,7 +55,7 @@ export function createBrowserTelemetry(key?: string, host?: string) {
 
 let sharedTelemetry: ReturnType<typeof createBrowserTelemetry> | undefined;
 
-export function getBrowserTelemetry(key?: string, host?: string) {
-	sharedTelemetry ??= createBrowserTelemetry(key, host);
+export function getBrowserTelemetry() {
+	sharedTelemetry ??= createBrowserTelemetry(PUBLIC_POSTHOG_KEY, PUBLIC_POSTHOG_HOST);
 	return sharedTelemetry;
 }

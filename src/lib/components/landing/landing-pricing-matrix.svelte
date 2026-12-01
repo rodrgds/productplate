@@ -3,11 +3,11 @@
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 	import InfoIcon from '@lucide/svelte/icons/info';
 	import XIcon from '@lucide/svelte/icons/x';
-	import { Badge } from '$lib/components/ui/badge';
-	import { Button } from '$lib/components/ui/button';
-	import * as Collapsible from '$lib/components/ui/collapsible';
-	import * as Tabs from '$lib/components/ui/tabs';
-	import * as Tooltip from '$lib/components/ui/tooltip';
+	import { Badge } from '#lib/components/ui/badge/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import * as Collapsible from '#lib/components/ui/collapsible/index.ts';
+	import * as Tabs from '#lib/components/ui/tabs/index.ts';
+	import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
 
 	type Billing = 'monthly' | 'annually';
 
@@ -376,54 +376,43 @@
 								{/each}
 							</dl>
 
-							<Collapsible.Root class="group lg:hidden">
-								<dl class="border-b">
-									<Collapsible.Trigger class="w-full">
-										<dt class="flex items-center justify-between pb-4">
-											{#if hasInfo}
-												<Tooltip.Root>
-													<Tooltip.Trigger>
-														<span
-															class="group flex items-center gap-x-1 text-sm font-medium md:text-base"
-														>
-															{feature.title}
-															<InfoIcon
-																class="ml-2 size-4 cursor-pointer text-muted-foreground group-hover:text-accent-foreground"
-															/>
-														</span>
-													</Tooltip.Trigger>
-													<Tooltip.Content>{feature.info}</Tooltip.Content>
-												</Tooltip.Root>
-											{:else}
-												<span class="flex items-center gap-x-1 text-sm font-medium md:text-base"
-													>{feature.title}</span
-												>
-											{/if}
-											<ChevronDownIcon
-												class="size-5 transition-transform group-data-[state=open]:rotate-180"
-											/>
-										</dt>
-									</Collapsible.Trigger>
-									<Collapsible.Content>
+							<!-- On small screens each feature expands in place. A tooltip button inside the
+							     trigger button would be invalid HTML, so the info text sits in the panel. -->
+							<Collapsible.Root class="group border-b lg:hidden">
+								<Collapsible.Trigger
+									class="flex min-h-11 w-full items-center justify-between pb-4 text-start text-sm font-medium md:text-base"
+								>
+									{feature.title}
+									<ChevronDownIcon
+										class="size-5 transition-transform group-data-[state=open]:rotate-180"
+									/>
+								</Collapsible.Trigger>
+								<Collapsible.Content>
+									{#if hasInfo}
+										<p class="pb-3 text-xs text-muted-foreground">{feature.info}</p>
+									{/if}
+									<dl>
 										{#each feature.inclusions as inclusion (inclusion.plan)}
 											{@const rendered = renderValue(inclusion.content)}
-											<dd
-												class="flex items-center border-b py-3 text-xs text-muted-foreground last:border-b-0 md:py-3.5"
+											<div
+												class="flex items-center border-t py-3 text-xs text-muted-foreground md:py-3.5"
 											>
-												<div class="w-1/2 md:w-1/4">{inclusion.plan}</div>
-												{#if 'component' in rendered && rendered.component}
-													<CheckIcon class="size-4" />
-												{:else if 'component' in rendered && !rendered.component}
-													<XIcon class="size-4 text-muted-foreground" />
-												{:else if 'addon' in rendered && rendered.addon}
-													<Badge>Add-on</Badge>
-												{:else}
-													{rendered.text}
-												{/if}
-											</dd>
+												<dt class="w-1/2 md:w-1/4">{inclusion.plan}</dt>
+												<dd>
+													{#if 'component' in rendered && rendered.component}
+														<CheckIcon class="size-4" aria-label="Included" />
+													{:else if 'component' in rendered && !rendered.component}
+														<XIcon class="size-4 text-muted-foreground" aria-label="Not included" />
+													{:else if 'addon' in rendered && rendered.addon}
+														<Badge>Add-on</Badge>
+													{:else}
+														{rendered.text}
+													{/if}
+												</dd>
+											</div>
 										{/each}
-									</Collapsible.Content>
-								</dl>
+									</dl>
+								</Collapsible.Content>
 							</Collapsible.Root>
 						{/each}
 					</Tooltip.Provider>

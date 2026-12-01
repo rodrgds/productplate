@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import LandingFooter from '$lib/components/landing/landing-footer.svelte';
-	import LandingNav from '$lib/components/landing/landing-nav.svelte';
+	import LandingFooter from '#lib/components/landing/landing-footer.svelte';
+	import LandingNav from '#lib/components/landing/landing-nav.svelte';
 
 	interface Props {
 		children: Snippet;

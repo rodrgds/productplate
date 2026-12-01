@@ -2,14 +2,14 @@
 	import 'prosekit/basic/style.css';
 	import 'prosekit/basic/typography.css';
 
-	import { APP_NAME } from '$lib/constants.js';
-	import { browser } from '$app/environment';
-	import { Separator } from '$lib/components/ui/separator/index.js';
-	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
+	import { APP_NAME } from '#lib/constants.js';
+	import { browser } from '$app/env';
+	import { Separator } from '#lib/components/ui/separator/index.js';
+	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
 	import { createEditor, type Editor } from 'prosekit/core';
 	import { defineBasicExtension } from 'prosekit/basic';
 	import { ProseKit } from 'prosekit/svelte';
-	import EditorToolbar from '$lib/components/editor-toolbar.svelte';
+	import EditorToolbar from '#lib/components/editor-toolbar.svelte';
 
 	let editor = $state<Editor | null>(null);
 

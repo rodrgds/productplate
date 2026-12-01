@@ -42,7 +42,7 @@ const manifest: ProductPlateManifest = {
 		email: 'resend',
 		analytics: 'posthog',
 		errors: 'sentry',
-		hosting: 'cloudflare-pages'
+		hosting: 'cloudflare-workers'
 	}
 };
 

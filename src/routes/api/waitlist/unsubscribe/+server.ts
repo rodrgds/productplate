@@ -1,8 +1,8 @@
-import { env } from '$env/dynamic/private';
-import { env as publicEnv } from '$env/dynamic/public';
-import { APP_NAME } from '$lib/constants';
-import { readUnsubscribeToken } from '$lib/waitlist';
-import { api } from '$convex/_generated/api.js';
+import { WAITLIST_EXPORT_SECRET } from '$app/env/private';
+import { PUBLIC_CONVEX_URL } from '$app/env/public';
+import { APP_NAME } from '#lib/constants.ts';
+import { readUnsubscribeToken } from '#lib/waitlist.ts';
+import { api } from '#convex/_generated/api.js';
 import { ConvexHttpClient } from 'convex/browser';
 import { error, type RequestHandler } from '@sveltejs/kit';
 
@@ -14,8 +14,8 @@ function page(title: string, message: string) {
 }
 
 export const GET: RequestHandler = async ({ url }) => {
-	const secret = env.WAITLIST_EXPORT_SECRET;
-	const convexUrl = publicEnv.PUBLIC_CONVEX_URL;
+	const secret = WAITLIST_EXPORT_SECRET;
+	const convexUrl = PUBLIC_CONVEX_URL;
 	if (!secret || !convexUrl) error(503, 'Waitlist setup is incomplete.');
 	const token = url.searchParams.get('token');
 	if (!token) return page('Invalid link', 'This unsubscribe link is incomplete.');

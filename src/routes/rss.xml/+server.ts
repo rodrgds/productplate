@@ -1,5 +1,5 @@
-import { APP_DESCRIPTION, APP_NAME, APP_URL } from '$lib/constants';
-import { getPublishedBlogPosts } from '$lib/content/blog';
+import { APP_DESCRIPTION, APP_NAME, APP_URL } from '#lib/constants.ts';
+import { getPublishedBlogPosts } from '#lib/content/blog.ts';
 import type { RequestHandler } from './$types';
 
 function xml(value: string) {

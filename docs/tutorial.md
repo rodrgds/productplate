@@ -33,7 +33,9 @@ bun run doctor -- --json
 
 Create protected GitHub environments named `preview` and `production`. In each environment, add an environment-specific `CONVEX_DEPLOY_KEY`, Cloudflare credentials, `RESEND_API_KEY`, and the provider secrets named in the generated README. The preview key must be a Convex preview deploy key; the production key must target production.
 
-Set a different `CLOUDFLARE_PROJECT_NAME` in each environment. Set the production `SITE_URL`, `PUBLIC_POSTHOG_KEY`, `PUBLIC_SENTRY_DSN`, `SUPPORT_EMAIL`, and a real sender such as `Product <mail@your-domain.com>` in `TRANSACTIONAL_EMAIL_FROM`. Set `PUBLIC_POSTHOG_HOST` when the project does not use PostHog's default host. A pull request creates or reuses its branch-scoped Convex preview, creates the selected Pages project if it is missing, builds against that deployment, provisions runtime bindings, deploys the same artifact, and uses Cloudflare's returned URL for auth and smoke checks. Preview data and runtime secrets never use the production targets.
+Set the production `SITE_URL`, `PUBLIC_POSTHOG_KEY`, `PUBLIC_SENTRY_DSN`, `SUPPORT_EMAIL`, and a real sender such as `Product <mail@your-domain.com>` in `TRANSACTIONAL_EMAIL_FROM`. Set `PUBLIC_POSTHOG_HOST` when the project does not use PostHog's default host.
+
+A pull request creates or reuses its branch-scoped Convex preview, builds against it, and uploads the Worker as a preview version at a `pr-<number>` alias URL. That URL is used for auth and smoke checks. Preview data never touches production.
 
 ## 5. Launch
 
@@ -43,7 +45,7 @@ Replace legal placeholders, publish or unlink the empty blog, and set `product.p
 bun run verify:launch
 ```
 
-Migrate Convex schemas with widen-migrate-narrow because the backend activates before the new Cloudflare artifact. Merging to `main` builds first, deploys Convex, uploads the same build artifact to Cloudflare Pages, and records the frontend URL, Git SHA, smoke result, and rollback instruction.
+Migrate Convex schemas with widen-migrate-narrow because the backend activates before the new Cloudflare artifact. Merging to `main` builds first, deploys Convex, deploys the same build as the production Worker with `wrangler deploy`, and records the URL, Git SHA, smoke result, and rollback command (`bunx wrangler rollback`).
 
 ## 6. Keep infrastructure current
 
