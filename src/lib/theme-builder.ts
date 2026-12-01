@@ -447,7 +447,7 @@ export function getThemeVariables(config: ThemePreset) {
 			'--card-foreground': oklch(0.19, base.chroma, base.hue),
 			'--popover': oklch(0.998, base.chroma / 3, base.hue),
 			'--popover-foreground': oklch(0.19, base.chroma, base.hue),
-			'--primary': oklch(0.58, accent.chroma, accent.hue),
+			'--primary': oklch(0.56, accent.chroma, accent.hue),
 			'--primary-foreground': oklch(0.985, 0.006, accent.hue),
 			'--secondary': oklch(compact ? 0.945 : 0.955, base.chroma, base.hue),
 			'--secondary-foreground': oklch(0.22, base.chroma, base.hue),
@@ -464,8 +464,10 @@ export function getThemeVariables(config: ThemePreset) {
 			'--input': oklch(0.89, base.chroma + 0.001, base.hue),
 			'--ring': oklch(0.64, accent.chroma, accent.hue),
 			'--signal': oklch(0.62, accent.chroma, accent.hue),
+			'--signal-strong': oklch(0.52, accent.chroma * 0.9, accent.hue),
+			'--signal-text': oklch(0.54, accent.chroma, accent.hue),
 			'--signal-foreground': oklch(0.985, 0.006, accent.hue),
-			'--signal-soft': oklch(0.88, accent.chroma / 2, accent.hue),
+			'--signal-soft': oklch(0.93, accent.chroma / 4, accent.hue),
 			'--sidebar': darkSidebar
 				? oklch(0.2, base.chroma, base.hue)
 				: translucentSidebar
@@ -474,7 +476,7 @@ export function getThemeVariables(config: ThemePreset) {
 			'--sidebar-foreground': darkSidebar
 				? oklch(0.965, base.chroma, base.hue)
 				: oklch(0.19, base.chroma, base.hue),
-			'--sidebar-primary': oklch(0.58, accent.chroma, accent.hue),
+			'--sidebar-primary': oklch(0.56, accent.chroma, accent.hue),
 			'--sidebar-primary-foreground': oklch(0.985, 0.006, accent.hue),
 			'--sidebar-accent': oklch(
 				0.94,
@@ -509,6 +511,8 @@ export function getThemeVariables(config: ThemePreset) {
 			'--input': oklch(1, 0, 0, '15%'),
 			'--ring': oklch(0.72, accent.chroma, accent.hue),
 			'--signal': oklch(0.72, accent.chroma, accent.hue),
+			'--signal-strong': oklch(0.72, accent.chroma, accent.hue),
+			'--signal-text': oklch(0.72, accent.chroma, accent.hue),
 			'--signal-foreground': oklch(0.17, accent.chroma / 6, accent.hue),
 			'--signal-soft': oklch(0.34, accent.chroma / 2, accent.hue),
 			'--sidebar': oklch(0.205, base.chroma, base.hue),
@@ -578,7 +582,7 @@ export function createThemeCss(
 		'--card-foreground': toOklch(0.19, base.chroma, base.hue),
 		'--popover': toOklch(0.998, base.chroma / 3, base.hue),
 		'--popover-foreground': toOklch(0.19, base.chroma, base.hue),
-		'--primary': toOklch(0.58, accent.chroma, accent.hue),
+		'--primary': toOklch(0.56, accent.chroma, accent.hue),
 		'--primary-foreground': toOklch(0.985, 0.006, accent.hue),
 		'--secondary': toOklch(compact ? 0.945 : 0.955, base.chroma, base.hue),
 		'--secondary-foreground': toOklch(0.22, base.chroma, base.hue),
@@ -595,8 +599,10 @@ export function createThemeCss(
 		'--input': toOklch(0.89, base.chroma + 0.001, base.hue),
 		'--ring': toOklch(0.64, accent.chroma, accent.hue),
 		'--signal': toOklch(0.62, accent.chroma, accent.hue),
+		'--signal-strong': toOklch(0.52, accent.chroma * 0.9, accent.hue),
+		'--signal-text': toOklch(0.54, accent.chroma, accent.hue),
 		'--signal-foreground': toOklch(0.985, 0.006, accent.hue),
-		'--signal-soft': toOklch(0.88, accent.chroma / 2, accent.hue),
+		'--signal-soft': toOklch(0.93, accent.chroma / 4, accent.hue),
 		'--sidebar': darkSidebar
 			? toOklch(0.2, base.chroma, base.hue)
 			: translucentSidebar
@@ -605,7 +611,7 @@ export function createThemeCss(
 		'--sidebar-foreground': darkSidebar
 			? toOklch(0.965, base.chroma, base.hue)
 			: toOklch(0.19, base.chroma, base.hue),
-		'--sidebar-primary': toOklch(0.58, accent.chroma, accent.hue),
+		'--sidebar-primary': toOklch(0.56, accent.chroma, accent.hue),
 		'--sidebar-primary-foreground': toOklch(0.985, 0.006, accent.hue),
 		'--sidebar-accent': toOklch(
 			0.94,
@@ -640,6 +646,8 @@ export function createThemeCss(
 		'--input': toOklch(1, 0, 0, '15%'),
 		'--ring': toOklch(0.72, accent.chroma, accent.hue),
 		'--signal': toOklch(0.72, accent.chroma, accent.hue),
+		'--signal-strong': toOklch(0.72, accent.chroma, accent.hue),
+		'--signal-text': toOklch(0.72, accent.chroma, accent.hue),
 		'--signal-foreground': toOklch(0.17, accent.chroma / 6, accent.hue),
 		'--signal-soft': toOklch(0.34, accent.chroma / 2, accent.hue),
 		'--sidebar': toOklch(0.205, base.chroma, base.hue),
