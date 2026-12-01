@@ -4,13 +4,13 @@ Product Plate uses a selection model, not a runtime toggle model.
 
 - The founder default is `bun create product-plate` with one fixed profile: `prelaunch`, `solo-saas`, `team-saas`, or `ai-saas`.
 - The active default is Convex, Better Auth, and Autumn.
-- Alternate payment, database, and marketing examples remain full-demo reference material in `_template_options`; generated apps never contain them.
+- Convex is the only data layer. Alternate payment and marketing examples remain full-demo reference material in `_template_options`; generated apps never contain them.
 - Direct full-demo forks may use the long kickstart prompt to choose a different stack.
 - Do not ship imports from `_template_options`.
 
 ## Why Not Runtime Toggles?
 
-- Most apps need one billing provider and one data layer.
+- Most apps need one billing provider.
 - Runtime toggles keep unused secrets, unused packages, and unused failure modes in the app.
 - Agents can customize explicit inactive scaffolds faster than partly active abstractions.
 
@@ -20,7 +20,6 @@ Build runtime provider abstraction only when the product truly sells through mul
 
 | Area      | Default                       | Alternatives                                                        |
 | --------- | ----------------------------- | ------------------------------------------------------------------- |
-| Data      | Convex                        | Drizzle with PostgreSQL, SQLite, Turso, D1, or a custom SQL driver  |
 | Auth      | Better Auth                   | OAuth-only, email/password-only, or no-auth prototype               |
 | Billing   | Autumn                        | Stripe direct, Polar, Creem, none                                   |
 | AI        | AI SDK route and assistant UI | Keep backend only or remove                                         |
@@ -53,4 +52,3 @@ Use the longer prompt in the full repository's `START_HERE.md` only when the fix
 - Stripe direct gives maximum control, but requires careful webhook and subscription handling.
 - Polar is a good fit when checkout sessions, benefits, and customer portal flows map to the product.
 - Creem is a good fit when checkout sessions, signed webhooks, test mode, and software sales workflows are important.
-- Drizzle is a good fit when SQL is the source of truth or the team already owns database infrastructure.
