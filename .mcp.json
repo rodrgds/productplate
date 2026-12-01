@@ -2,13 +2,13 @@
 	"mcpServers": {
 		"convex": {
 			"type": "stdio",
-			"command": "npx",
-			"args": ["-y", "convex@latest", "mcp", "start"]
+			"command": "bunx",
+			"args": ["convex@latest", "mcp", "start"]
 		},
 		"svelte": {
 			"type": "stdio",
-			"command": "npx",
-			"args": ["-y", "@sveltejs/mcp"]
+			"command": "bunx",
+			"args": ["@sveltejs/mcp"]
 		}
 	}
 }
