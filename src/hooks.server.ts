@@ -1,6 +1,5 @@
 import { GIT_SHA, OBSERVABILITY_LOG_REQUESTS } from '$app/env/private';
 import { PUBLIC_SENTRY_DSN } from '$app/env/public';
-import { getToken } from '@mmailaender/convex-better-auth-svelte/sveltekit';
 import {
 	handleErrorWithSentry,
 	initCloudflareSentryHandle,
@@ -8,6 +7,7 @@ import {
 	setTag
 } from '@sentry/sveltekit';
 import { sequence, type Handle, type HandleServerError } from '@sveltejs/kit/hooks';
+import { resolveConvexToken } from '#lib/server/convex-token.ts';
 import { scrubSentryEvent } from '#lib/sentry.ts';
 
 const cloudflareSentryHandle = initCloudflareSentryHandle({
@@ -29,7 +29,7 @@ const appHandle: Handle = async ({ event, resolve }) => {
 	const startedAt = Date.now();
 	const requestId = event.request.headers.get('x-request-id') ?? crypto.randomUUID();
 	event.locals.requestId = requestId;
-	event.locals.token = getToken(event.cookies);
+	event.locals.token = await resolveConvexToken(event);
 	setTag('request_id', requestId);
 	if (GIT_SHA) setTag('git_sha', GIT_SHA);
 
