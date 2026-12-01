@@ -243,7 +243,7 @@
 								<div class="p-4">
 									<p class="text-sm font-medium">No API keys yet</p>
 									<p class="mt-1 text-sm text-muted-foreground">
-										Create one from the panel on the right when you need API access.
+										Create one with the form on this page when you need API access.
 									</p>
 								</div>
 							{/each}

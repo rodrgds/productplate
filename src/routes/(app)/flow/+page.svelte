@@ -48,9 +48,15 @@
 </header>
 
 <div class="h-[calc(100vh-4rem)] bg-background">
-	<SvelteFlow {nodes} {edges} fitView forceColorMode={mode.current}>
+	<SvelteFlow
+		{nodes}
+		{edges}
+		fitView
+		fitViewOptions={{ minZoom: 0.75 }}
+		forceColorMode={mode.current}
+	>
 		<Controls />
-		<MiniMap />
+		<MiniMap class="max-md:hidden" />
 		<Background variant={BackgroundVariant.Dots} />
 	</SvelteFlow>
 </div>

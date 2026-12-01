@@ -77,7 +77,7 @@
 		{#if shouldShowSidebar}
 			<AppSidebar />
 		{/if}
-		<Sidebar.Inset class={!shouldShowSidebar ? 'w-full' : undefined}>
+		<Sidebar.Inset class={['min-w-0', !shouldShowSidebar && 'w-full']}>
 			{@render children()}
 		</Sidebar.Inset>
 	</Sidebar.Provider>
