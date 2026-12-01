@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getErrorMessage } from '#lib/errors.ts';
 	import { APP_NAME } from '#lib/constants.js';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -62,7 +63,7 @@
 						goto(resolve('dashboard'));
 					}, 2000);
 				} catch (err) {
-					error = err instanceof Error ? err.message : 'Unable to complete onboarding.';
+					error = getErrorMessage(err, 'Unable to complete onboarding.');
 				} finally {
 					isSubmitting = false;
 				}

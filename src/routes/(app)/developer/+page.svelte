@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getErrorMessage } from '#lib/errors.ts';
 	import { APP_NAME } from '#lib/constants.js';
 	import { api } from '#convex/_generated/api.js';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
@@ -64,7 +65,7 @@
 				if (copied === label) copied = '';
 			}, 1600);
 		} catch (cause) {
-			error = cause instanceof Error ? cause.message : 'Unable to copy to the clipboard.';
+			error = getErrorMessage(cause, 'Unable to copy to the clipboard.');
 			toast.error(error);
 			soundPreferences.play('error');
 		}
@@ -83,10 +84,7 @@
 			soundPreferences.play('success');
 			return true;
 		} catch (cause) {
-			error =
-				cause instanceof Error && cause.message.trim()
-					? cause.message
-					: 'The action could not be completed. Try again.';
+			error = getErrorMessage(cause, 'The action could not be completed. Try again.');
 			toast.error(error);
 			soundPreferences.play('error');
 			return false;

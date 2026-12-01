@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const profiles = ['prelaunch', 'solo-saas', 'team-saas', 'ai-saas'] as const;
+export const profiles = ['prelaunch', 'solo-saas', 'team-saas', 'ai-saas', 'team-ai-saas'] as const;
 export const themes = ['product-plate', 'claude', 'zen', 'neutral'] as const;
 export const SEMANTIC_VERSION_PATTERN =
 	/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
@@ -26,6 +26,12 @@ export const productNameSchema = z
 
 export type ProductProfile = (typeof profiles)[number];
 export type ProductTheme = (typeof themes)[number];
+
+export interface ProductFeatures {
+	accounts: boolean;
+	teams: boolean;
+	ai: boolean;
+}
 
 export interface ProductPlateManifest {
 	schemaVersion: 1;

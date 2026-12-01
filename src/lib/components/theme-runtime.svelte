@@ -1,62 +1,75 @@
-<script lang="ts">
-	import { browser } from '$app/env';
+<script lang="ts" module>
 	import {
-		defaultThemePreset,
 		encodeThemePreset,
 		getThemeRuntimeCss,
 		parseThemePreset,
-		themePresetChangeEvent,
 		themePresetStorageKey,
 		themeRuntimeStyleElementId
 	} from '#lib/theme-builder.js';
 
-	const defaultPresetCode = encodeThemePreset(defaultThemePreset);
+	// The default look lives in src/app.css. A preset only applies while a visitor opts in from the theme builder.
+	export const siteThemePreview = $state<{ code: string | null }>({ code: null });
 
-	function writeTheme(code: string | null | undefined) {
-		if (!browser) return;
-
-		const parsedPreset = parseThemePreset(code);
-		const preset = parsedPreset ?? defaultThemePreset;
-		const normalizedPresetCode =
-			parsedPreset === null
-				? defaultPresetCode
-				: (code ?? defaultPresetCode).trim().replace(/^--preset\s+/, '');
-		// SAFETY: getElementById returns null for missing ids; the null case is handled below.
-		let styleElement = document.getElementById(
-			themeRuntimeStyleElementId
-		) as HTMLStyleElement | null;
-
-		if (!styleElement) {
-			styleElement = document.createElement('style');
-			styleElement.id = themeRuntimeStyleElementId;
-			document.head.appendChild(styleElement);
+	function readStoredPreset() {
+		try {
+			return localStorage.getItem(themePresetStorageKey);
+		} catch {
+			return null;
 		}
-
-		styleElement.textContent = getThemeRuntimeCss(preset);
-		document.documentElement.dataset.productPlatePreset = normalizedPresetCode;
 	}
 
+	function applyPreset(code: string | null) {
+		const preset = parseThemePreset(code);
+		const root = document.documentElement;
+		const existingStyle = document.getElementById(themeRuntimeStyleElementId);
+
+		if (!preset) {
+			existingStyle?.remove();
+			delete root.dataset.productPlatePreset;
+			siteThemePreview.code = null;
+			return;
+		}
+
+		const styleElement = existingStyle ?? document.createElement('style');
+		styleElement.id = themeRuntimeStyleElementId;
+		styleElement.textContent = getThemeRuntimeCss(preset);
+		if (!existingStyle) document.head.appendChild(styleElement);
+
+		const presetCode = encodeThemePreset(preset);
+		root.dataset.productPlatePreset = presetCode;
+		siteThemePreview.code = presetCode;
+	}
+
+	export function setSiteThemePreview(code: string) {
+		try {
+			localStorage.setItem(themePresetStorageKey, code);
+		} catch {
+			// Storage can be blocked; the preview still applies to this page view.
+		}
+		applyPreset(code);
+	}
+
+	export function clearSiteThemePreview() {
+		try {
+			localStorage.removeItem(themePresetStorageKey);
+		} catch {
+			// Nothing was stored if storage is blocked.
+		}
+		applyPreset(null);
+	}
+</script>
+
+<script lang="ts">
 	$effect(() => {
-		if (!browser) return;
-
-		writeTheme(localStorage.getItem(themePresetStorageKey));
-
-		const handleThemeChange = (event: Event) => {
-			if (!('detail' in event)) return;
-			// SAFETY: themePresetChangeEvent always dispatches the preset code string.
-			writeTheme(event.detail as string);
-		};
+		applyPreset(readStoredPreset());
 
 		const handleStorage = (event: StorageEvent) => {
-			if (event.key === themePresetStorageKey) writeTheme(event.newValue);
+			if (event.key === null || event.key === themePresetStorageKey) {
+				applyPreset(readStoredPreset());
+			}
 		};
 
-		window.addEventListener(themePresetChangeEvent, handleThemeChange);
 		window.addEventListener('storage', handleStorage);
-
-		return () => {
-			window.removeEventListener(themePresetChangeEvent, handleThemeChange);
-			window.removeEventListener('storage', handleStorage);
-		};
+		return () => window.removeEventListener('storage', handleStorage);
 	});
 </script>

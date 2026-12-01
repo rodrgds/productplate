@@ -4,11 +4,13 @@
 	import Code2Icon from '@lucide/svelte/icons/code-2';
 	import LogInIcon from '@lucide/svelte/icons/log-in';
 	import MenuIcon from '@lucide/svelte/icons/menu';
+	import PaletteIcon from '@lucide/svelte/icons/palette';
 	import PlayIcon from '@lucide/svelte/icons/play';
 	import UserPlusIcon from '@lucide/svelte/icons/user-plus';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import AppLogo from '#lib/components/app-logo.svelte';
+	import { clearSiteThemePreview, siteThemePreview } from '#lib/components/theme-runtime.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import * as Sheet from '#lib/components/ui/sheet/index.js';
@@ -178,4 +180,34 @@
 			</Sheet.Root>
 		</div>
 	</nav>
+	{#if siteThemePreview.code}
+		<div class="border-t bg-muted/70">
+			<div
+				class="mx-auto flex h-9 max-w-7xl items-center justify-between gap-3 px-5 text-sm sm:px-8"
+			>
+				<p class="flex min-w-0 items-center gap-2 text-muted-foreground">
+					<PaletteIcon class="size-4 shrink-0" aria-hidden="true" />
+					<span class="truncate">Previewing theme</span>
+					<code class="font-mono text-xs text-foreground">{siteThemePreview.code}</code>
+				</p>
+				<div class="flex shrink-0 items-center">
+					{#if active !== 'theme-builder'}
+						<a
+							href={`${resolve('theme-builder')}?preset=${siteThemePreview.code}`}
+							class="flex h-9 items-center px-2.5 font-medium text-foreground underline-offset-4 hover:underline"
+						>
+							Edit
+						</a>
+					{/if}
+					<button
+						type="button"
+						class="flex h-9 items-center px-2.5 font-medium text-foreground underline-offset-4 hover:underline"
+						onclick={clearSiteThemePreview}
+					>
+						Reset<span class="sr-only"> site theme</span>
+					</button>
+				</div>
+			</div>
+		</div>
+	{/if}
 </header>

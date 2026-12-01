@@ -29,7 +29,14 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Install browser
-        run: bunx playwright install --with-deps chromium
+        # Ubuntu package mirrors time out now and then. Retry before failing the run.
+        run: |
+          for attempt in 1 2 3; do
+            bunx playwright install --with-deps chromium && exit 0
+            echo "Browser install attempt $attempt failed, retrying." >&2
+            sleep $((attempt * 20))
+          done
+          exit 1
 
       - name: Lint
         run: bun run lint

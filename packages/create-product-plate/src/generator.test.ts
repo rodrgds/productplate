@@ -4,8 +4,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { generateProject, verifyTemplateChecksum } from './generator.ts';
-import { resolveProfile } from './profiles.ts';
+import { featuresForProfile, profileForFeatures, resolveProfile } from './profiles.ts';
 import { pruneUnusedDependencies } from './transforms.ts';
+import { profiles } from './types.ts';
 import { createManagedState } from './upgrade.ts';
 
 const temporaryDirectories: Array<string> = [];
@@ -223,6 +224,42 @@ describe('profile graph', () => {
 		expect(resolveProfile('ai-saas').capabilities).not.toContain('organizations');
 		expect(resolveProfile('team-saas').capabilities).toContain('organizations');
 		expect(resolveProfile('team-saas').capabilities).not.toContain('ai-chat');
+	});
+
+	test('a combined profile is the union of its features', () => {
+		const team = resolveProfile('team-saas');
+		const ai = resolveProfile('ai-saas');
+		const both = resolveProfile('team-ai-saas');
+		expect(both.capabilities).toEqual(
+			expect.arrayContaining([...team.capabilities, ...ai.capabilities])
+		);
+		const intersection = (left: Array<string>, right: Array<string>) =>
+			left.filter((value) => right.includes(value)).sort();
+		expect([...both.removePaths].sort()).toEqual(intersection(team.removePaths, ai.removePaths));
+		expect([...both.removeDependencies].sort()).toEqual(
+			intersection(team.removeDependencies, ai.removeDependencies)
+		);
+		expect(both.providers).toEqual(ai.providers);
+	});
+
+	test('maps features to the tested profile', () => {
+		const cases = [
+			[{ accounts: false, teams: false, ai: false }, 'prelaunch'],
+			[{ accounts: true, teams: false, ai: false }, 'solo-saas'],
+			[{ accounts: true, teams: true, ai: false }, 'team-saas'],
+			[{ accounts: true, teams: false, ai: true }, 'ai-saas'],
+			[{ accounts: true, teams: true, ai: true }, 'team-ai-saas']
+		] as const;
+		for (const [features, profile] of cases) {
+			expect(profileForFeatures(features)).toBe(profile);
+			expect(featuresForProfile(profile)).toEqual(features);
+		}
+		expect(() => profileForFeatures({ accounts: false, teams: true, ai: false })).toThrow(
+			'--teams requires accounts'
+		);
+		expect(() => profileForFeatures({ accounts: false, teams: false, ai: true })).toThrow(
+			'--ai requires accounts'
+		);
 	});
 });
 
@@ -763,10 +800,11 @@ describe('project generation', () => {
 		);
 	});
 
-	test('generates all four profile contracts without cross-profile routes or branding', async () => {
+	test('generates every profile contract without cross-profile routes or branding', async () => {
 		const templatePath = await makeTemplate();
 		const parent = await makeTemporaryDirectory('product-plate-all-profiles-');
-		for (const profile of ['prelaunch', 'solo-saas', 'team-saas', 'ai-saas'] as const) {
+		for (const profile of profiles) {
+			const features = featuresForProfile(profile);
 			const destination = join(parent, profile);
 			await generateProject({
 				destination,
@@ -798,10 +836,10 @@ describe('project generation', () => {
 			);
 			expect(
 				await Bun.file(join(destination, 'src/routes/(app)/workspace/+page.svelte')).exists()
-			).toBe(profile === 'team-saas');
+			).toBe(features.teams);
 			expect(
 				await Bun.file(join(destination, 'src/routes/(app)/assistant/+page.svelte')).exists()
-			).toBe(profile === 'ai-saas');
+			).toBe(features.ai);
 			expect(await Bun.file(join(destination, 'src/routes/api/waitlist/+server.ts')).exists()).toBe(
 				profile === 'prelaunch'
 			);
@@ -816,7 +854,7 @@ describe('project generation', () => {
 				expect(browserTest).toContain('password recovery surfaces');
 				expect(browserTest).toContain('touch-sized authentication controls');
 			}
-			if (profile === 'ai-saas') {
+			if (features.ai) {
 				expect(browserTest).toContain('unauthenticated AI request fails safely');
 				expect(browserTest).toContain('expect(response.status()).toBe(401)');
 				expect(browserTest).not.toContain('OPENROUTER_API_KEY is not configured');
@@ -842,7 +880,7 @@ describe('project generation', () => {
 			expect(deployWorkflow.includes('WAITLIST_EXPORT_SECRET')).toBe(profile === 'prelaunch');
 			expect(deployWorkflow.includes('BETTER_AUTH_SECRET')).toBe(profile !== 'prelaunch');
 			expect(deployWorkflow.includes('AUTUMN_SECRET_KEY')).toBe(profile !== 'prelaunch');
-			expect(deployWorkflow.includes('OPENROUTER_API_KEY')).toBe(profile === 'ai-saas');
+			expect(deployWorkflow.includes('OPENROUTER_API_KEY')).toBe(features.ai);
 			expect(deployWorkflow).toContain('environment: ${{');
 			expect(deployWorkflow).toContain('CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}');
 			expect(deployWorkflow).toContain(
@@ -886,7 +924,7 @@ describe('project generation', () => {
 			expect(smokeDeploy).toContain('/api/health');
 			expect(smokeDeploy.includes('/api/waitlist')).toBe(profile === 'prelaunch');
 			expect(smokeDeploy.includes('/api/auth/get-session')).toBe(profile !== 'prelaunch');
-			expect(smokeDeploy.includes('/api/chat')).toBe(profile === 'ai-saas');
+			expect(smokeDeploy.includes('/api/chat')).toBe(features.ai);
 			if (profile === 'prelaunch') {
 				const serverHooks = await Bun.file(join(destination, 'src/hooks.server.ts')).text();
 				expect(serverHooks).toContain('initCloudflareSentryHandle');

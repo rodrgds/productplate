@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getErrorMessage } from '#lib/errors.ts';
 	import Uppy, { type UppyFile } from '@uppy/core';
 	import type { Body, Meta } from '@uppy/core/utils';
 	import UppyWebcam from '@uppy/webcam';
@@ -117,7 +118,7 @@
 			reset();
 		} catch (error) {
 			console.error('Upload error:', error);
-			toast.error(error instanceof Error ? error.message : 'Could not save the profile picture.');
+			toast.error(getErrorMessage(error, 'Could not save the profile picture.'));
 		} finally {
 			isUploading = false;
 		}

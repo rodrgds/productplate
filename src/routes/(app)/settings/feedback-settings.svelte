@@ -2,6 +2,7 @@
 	import { formFieldProxy, superForm } from 'sveltekit-superforms';
 	import { zodClient } from 'sveltekit-superforms/adapters/zod4';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Select from '#lib/components/ui/select/index.js';
 	import { feedbackFormSchema } from '#lib/forms/schemas.ts';
 	import type { SuperValidated } from 'sveltekit-superforms';
 	import type { FeedbackForm } from '#lib/forms/schemas.ts';
@@ -18,6 +19,12 @@
 		resetForm: true
 	});
 	const { enhance, message, submitting } = feedback;
+	const categories = [
+		{ value: 'bug', label: 'Bug' },
+		{ value: 'idea', label: 'Idea' },
+		{ value: 'question', label: 'Question' },
+		{ value: 'other', label: 'Other' }
+	];
 	const { value: category } = formFieldProxy(feedback, 'category');
 	const { value: feedbackMessage, errors: messageErrors } = formFieldProxy(feedback, 'message');
 </script>
@@ -36,17 +43,16 @@
 		<form method="POST" action="?/feedback" use:enhance class="mt-5 space-y-4">
 			<div class="space-y-2">
 				<label for="feedback-category" class="text-sm font-medium">Category</label>
-				<select
-					id="feedback-category"
-					name="category"
-					bind:value={$category}
-					class="h-10 w-full rounded-md border bg-background px-3 text-sm"
-				>
-					<option value="bug">Bug</option>
-					<option value="idea">Idea</option>
-					<option value="question">Question</option>
-					<option value="other">Other</option>
-				</select>
+				<Select.Root type="single" name="category" bind:value={$category}>
+					<Select.Trigger id="feedback-category" class="w-full">
+						{categories.find((item) => item.value === $category)?.label ?? 'Choose a category'}
+					</Select.Trigger>
+					<Select.Content>
+						{#each categories as item (item.value)}
+							<Select.Item value={item.value} label={item.label} />
+						{/each}
+					</Select.Content>
+				</Select.Root>
 			</div>
 			<div class="space-y-2">
 				<label for="feedback-message" class="text-sm font-medium">Message</label>

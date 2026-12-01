@@ -70,7 +70,7 @@
 </script>
 
 <svelte:head>
-	<title>Threlte | {APP_NAME}</title>
+	<title>3D scene | {APP_NAME}</title>
 </svelte:head>
 
 <header
@@ -79,7 +79,7 @@
 	<div class="flex w-full items-center gap-1 px-4 lg:gap-2 lg:px-6">
 		<Sidebar.Trigger class="-ml-1" />
 		<Separator orientation="vertical" class="mx-2 data-[orientation=vertical]:h-4" />
-		<h1 class="text-base font-medium">Threlte</h1>
+		<h1 class="text-base font-medium">3D scene</h1>
 		<Button class="ml-auto" variant="outline" size="sm" onclick={resetScene}>
 			<RotateCcwIcon data-icon="inline-start" />
 			Reset

@@ -4,7 +4,7 @@ All notable changes to Product Plate will be documented in this file.
 
 Product Plate follows semantic versioning while it is useful for template consumers. Before `v1.0.0`, breaking changes can still happen, but they should be called out clearly in release notes.
 
-## Unreleased
+## [2.0.0] - 2026-12-01
 
 ### Breaking
 
@@ -12,6 +12,14 @@ Product Plate follows semantic versioning while it is useful for template consum
 - Deploys target Cloudflare Workers instead of Pages, because `@sveltejs/adapter-cloudflare` 9 dropped Pages. Generated apps record `hosting: "cloudflare-workers"`, and `product-plate upgrade` rewrites older manifests.
 - The opt-in PWA and its `ENABLE_PWA` flag are gone.
 - The Drizzle data scaffold is gone. Convex is the only data layer.
+- `bun create product-plate --yes` now creates a `solo-saas` app with accounts on and teams and AI off.
+
+### Added
+
+- The CLI asks whether people sign in, work in teams, and use the AI assistant, then picks the tested profile that matches. Flags `--accounts`, `--teams` and `--ai` do the same in scripts, and `--profile` still works as an alias.
+- A `team-ai-saas` profile with organizations and the AI assistant together, verified in CI with the other four.
+- Theme builder undo, hue-ordered swatches and a phone preview.
+- The sidebar and dashboard group links into Workspace and Examples.
 
 ### Changed
 
@@ -19,6 +27,10 @@ Product Plate follows semantic versioning while it is useful for template consum
 - Sentry opts out of every default data collection setting.
 - The theme builder has compact controls and a smaller preview, and the landing page and component gallery are shorter.
 - Unit tests run in node by default and finish in about a fifth of the time.
+- Every shadcn-svelte component is on the latest registry version.
+- The live demo moved to https://productplate.kraktoos.workers.dev.
+- A theme builder preset applies site-wide only after the visitor opts in, and its font now reaches the page body.
+- Billing shows Autumn plans and workspace limits as separate sources.
 
 ### Fixed
 
@@ -28,6 +40,10 @@ Product Plate follows semantic versioning while it is useful for template consum
 - The demo and chat routes no longer show raw Convex errors. Rate limits are structured errors that map to HTTP 429.
 - The editor no longer crashes on duplicate ProseMirror packages, and the map runs on MapLibre 6 through a Svelte attachment instead of `svelte-maplibre-gl`, with keyless OpenFreeMap tiles.
 - Light-mode contrast on the landing page and pricing cards meets WCAG AA, and the mobile pricing matrix no longer nests buttons.
+- Accent text and badges derive contrast-safe signal tokens from the theme accent.
+- Removing a workspace member or revoking an invite asks for confirmation, role changes are staged, and errors show inline.
+- App errors show readable messages instead of raw Convex prefixes.
+- Settings tabs deep-link, and the feedback form uses the shadcn select.
 
 ## [1.1.0] - 2026-08-09
 

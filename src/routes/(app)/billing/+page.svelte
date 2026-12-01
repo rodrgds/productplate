@@ -7,7 +7,10 @@
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
-	import { Check, TriangleAlert } from '@lucide/svelte';
+	import * as Empty from '#lib/components/ui/empty/index.js';
+	import { Check, CreditCard, TriangleAlert } from '@lucide/svelte';
+	import { getErrorMessage } from '#lib/errors.ts';
+	import { getEntitlementLabel } from '#lib/entitlements.ts';
 
 	import { useConvexClient, useQuery } from 'convex-svelte';
 	import type { PageData } from './$types';
@@ -28,6 +31,14 @@
 		}>;
 	}
 
+	interface PlanItem {
+		type?: string;
+		price?: number;
+		interval?: string;
+		feature_id?: string;
+		included_usage?: number | 'inf';
+	}
+
 	interface Plan {
 		id: string;
 		name: string;
@@ -41,13 +52,7 @@
 		id: string;
 		name: string;
 		status: string;
-		items?: Array<{
-			type: string;
-			feature_id?: string;
-			price?: number;
-			interval?: string;
-			included_usage?: number;
-		}>;
+		items?: PlanItem[];
 	}
 
 	interface CustomerData {
@@ -76,8 +81,18 @@
 		window.history.replaceState({}, '', page.url.pathname);
 	});
 
-	function getBillingError(cause: unknown, fallback: string) {
-		return cause instanceof Error && cause.message.trim() ? cause.message : fallback;
+	function describeFeatures(items: PlanItem[] | undefined) {
+		return (items ?? [])
+			.filter((item) => item.feature_id && item.included_usage !== undefined)
+			.map((item) => {
+				const amount = item.included_usage === 'inf' ? 'Unlimited' : item.included_usage;
+				const name = getEntitlementLabel(item.feature_id ?? '').toLowerCase();
+				return `${amount} ${name}${item.interval ? ` per ${item.interval}` : ''}`;
+			});
+	}
+
+	function formatPrice(plan: Plan) {
+		return plan.price > 0 ? `$${plan.price}` : 'Free';
 	}
 
 	async function handleCheckout(productId: string) {
@@ -97,7 +112,7 @@
 			window.location.href = result.url;
 		} catch (cause) {
 			console.error('Checkout error:', cause);
-			actionError = getBillingError(cause, 'Unable to open checkout. Try again.');
+			actionError = getErrorMessage(cause, 'Unable to open checkout. Try again.');
 		} finally {
 			pendingProductId = null;
 			pendingAction = null;
@@ -116,7 +131,7 @@
 			window.location.href = result.url;
 		} catch (cause) {
 			console.error('Billing portal error:', cause);
-			actionError = getBillingError(cause, 'Unable to open the billing portal. Try again.');
+			actionError = getErrorMessage(cause, 'Unable to open the billing portal. Try again.');
 		} finally {
 			pendingAction = null;
 		}
@@ -140,21 +155,14 @@
 		);
 		if (!activeCustomerProduct) return null;
 
-		const priceItem = activeCustomerProduct.items?.find((item) => item.type === 'price');
-		const featureItem = activeCustomerProduct.items?.find(
-			(item) => item.type === 'feature' && item.feature_id === 'messages'
-		);
+		const priceItem = activeCustomerProduct.items?.find((item) => item.price);
 
 		return {
 			id: activeCustomerProduct.id,
 			name: activeCustomerProduct.name,
-			price: priceItem?.price || 0,
+			price: priceItem?.price ?? 0,
 			interval: priceItem?.interval || 'month',
-			features: [
-				`${featureItem?.included_usage || 0} messages per month`,
-				activeCustomerProduct.id === 'pro' ? 'Priority support' : 'Basic support',
-				activeCustomerProduct.id === 'pro' ? 'Advanced features' : 'Community access'
-			],
+			features: describeFeatures(activeCustomerProduct.items),
 			isCurrent: true
 		};
 	});
@@ -163,18 +171,13 @@
 		Array.isArray(products)
 			? products.map((product) => {
 					const priceItem = product.items?.find((item) => item.price);
-					const featureItem = product.items?.find((item) => item.feature_id === 'messages');
 
 					return {
 						id: product.id,
 						name: product.name,
-						price: priceItem?.price || 0,
+						price: priceItem?.price ?? 0,
 						interval: priceItem?.interval || 'month',
-						features: [
-							`${featureItem?.included_usage || 0} messages per month`,
-							product.id === 'pro' ? 'Priority support' : 'Basic support',
-							product.id === 'pro' ? 'Advanced features' : 'Community access'
-						],
+						features: describeFeatures(product.items),
 						isCurrent: activeProductIds.has(product.id)
 					};
 				})
@@ -198,12 +201,8 @@
 
 <div class="flex flex-1 flex-col">
 	<div class="flex-1 space-y-6 p-6 md:p-10">
-		<div>
-			<h2 class="text-2xl font-bold tracking-tight">Billing</h2>
-			<p class="text-muted-foreground">Manage your subscription and billing information.</p>
-		</div>
+		<p class="text-muted-foreground">Manage your subscription and billing information.</p>
 
-		<Separator />
 		{#if actionError}
 			<Alert.Root variant="destructive">
 				<TriangleAlert />
@@ -237,7 +236,7 @@
 								{#if currentPlan.price > 0}
 									${currentPlan.price}/{currentPlan.interval} · Active subscription
 								{:else}
-									You are on the {currentPlan.name.toLowerCase()} plan.
+									This plan has no charge.
 								{/if}
 							</Card.Description>
 						</Card.Header>
@@ -251,22 +250,26 @@
 								{/each}
 							</ul>
 						</Card.Content>
-						<Card.Footer>
-							<Button
-								variant="outline"
-								onclick={handleManageSubscription}
-								disabled={!workspace || Boolean(pendingAction)}
-								aria-busy={pendingAction === 'portal'}
-							>
-								{pendingAction === 'portal' ? 'Opening portal...' : 'Manage subscription'}
-							</Button>
-						</Card.Footer>
+						{#if currentPlan.price > 0}
+							<Card.Footer>
+								<Button
+									variant="outline"
+									onclick={handleManageSubscription}
+									disabled={!workspace || Boolean(pendingAction)}
+									aria-busy={pendingAction === 'portal'}
+								>
+									{pendingAction === 'portal' ? 'Opening portal...' : 'Manage subscription'}
+								</Button>
+							</Card.Footer>
+						{/if}
 					</Card.Root>
 				{:else}
 					<Card.Root>
 						<Card.Header>
-							<Card.Title>No Active Plan</Card.Title>
-							<Card.Description>Choose a plan below.</Card.Description>
+							<Card.Title>No active plan</Card.Title>
+							<Card.Description>
+								{plans.length > 0 ? 'Choose a plan below.' : 'No billing plan is connected yet.'}
+							</Card.Description>
 						</Card.Header>
 					</Card.Root>
 				{/if}
@@ -274,26 +277,31 @@
 
 			<Card.Root class="self-start">
 				<Card.Header>
-					<Card.Title>Workspace entitlements</Card.Title>
+					<Card.Title>Workspace limits</Card.Title>
 					<Card.Description>
-						Automatically synchronized from the active organization billing customer.
+						Stored in Convex for this workspace. They are separate from the Autumn plan and can
+						differ from it.
 					</Card.Description>
 				</Card.Header>
 				<Card.Content class="space-y-4">
 					<div class="rounded-lg border p-3 text-sm">
-						<p class="font-medium">Workspace plan</p>
-						<p class="text-muted-foreground">
+						<p class="font-medium">Workspace limit set</p>
+						<p class="text-muted-foreground capitalize">
 							{workspace?.organization.planKey ?? 'No workspace yet'}
 						</p>
 					</div>
 					<div class="grid gap-2">
 						{#each workspace?.entitlements ?? [] as entitlement (entitlement._id)}
 							<div class="flex items-center justify-between gap-3 text-sm">
-								<span>{entitlement.key.replaceAll('_', ' ')}</span>
+								<span>{getEntitlementLabel(entitlement.key)}</span>
 								<span class="text-muted-foreground">
-									{entitlement.enabled ? 'On' : 'Off'}{entitlement.limit
-										? ` · ${entitlement.limit}`
-										: ''}
+									{#if !entitlement.enabled}
+										Not included
+									{:else if entitlement.limit}
+										Up to {entitlement.limit}
+									{:else}
+										Included
+									{/if}
 								</span>
 							</div>
 						{/each}
@@ -304,6 +312,18 @@
 
 		<div class="space-y-4">
 			<h3 class="text-lg font-semibold">Available plans</h3>
+			{#if plans.length === 0}
+				<Empty.Root class="border">
+					<Empty.Header>
+						<Empty.Media variant="icon"><CreditCard /></Empty.Media>
+						<Empty.Title>No plans to show</Empty.Title>
+						<Empty.Description>
+							Plans come from Autumn. Add products to your Autumn account and set the Autumn secret
+							key to list them here. See docs/autumn.md for the steps.
+						</Empty.Description>
+					</Empty.Header>
+				</Empty.Root>
+			{/if}
 			<div class="grid gap-6 md:grid-cols-2">
 				{#each plans as plan (plan.id)}
 					<Card.Root class="relative">
@@ -313,8 +333,8 @@
 						<Card.Header>
 							<Card.Title>{plan.name}</Card.Title>
 							<Card.Description>
-								<span class="text-3xl font-bold">${plan.price}</span>
-								<span class="text-muted-foreground">/{plan.interval}</span>
+								<span class="text-3xl font-bold">{formatPrice(plan)}</span>
+								{#if plan.price > 0}<span class="text-muted-foreground">/{plan.interval}</span>{/if}
 							</Card.Description>
 						</Card.Header>
 						<Card.Content>

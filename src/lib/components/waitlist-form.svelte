@@ -4,6 +4,11 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { getBrowserTelemetry } from '#lib/telemetry-browser.ts';
 
+	interface Props {
+		submitLabel?: string;
+	}
+
+	let { submitLabel = 'Join waitlist' }: Props = $props();
 	let status = $state<'idle' | 'submitting' | 'accepted' | 'error'>('idle');
 	let message = $state('');
 
@@ -70,7 +75,7 @@
 		<input id="waitlist-website" name="website" type="text" tabindex="-1" autocomplete="off" />
 	</div>
 	<Button type="submit" disabled={status === 'submitting'} class="h-11 w-full px-5 sm:w-auto">
-		{status === 'submitting' ? 'Joining...' : 'Join waitlist'}
+		{status === 'submitting' ? 'Sending...' : submitLabel}
 	</Button>
 </form>
 {#if message}

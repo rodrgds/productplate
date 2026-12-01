@@ -120,7 +120,8 @@ describe('managed upgrades', () => {
 						},
 						'solo-saas': { files: {} },
 						'team-saas': { files: {} },
-						'ai-saas': { files: {} }
+						'ai-saas': { files: {} },
+						'team-ai-saas': { files: {} }
 					}
 				},
 				'prelaunch'
@@ -150,7 +151,8 @@ describe('managed upgrades', () => {
 						},
 						'solo-saas': { files: {} },
 						'team-saas': { files: {} },
-						'ai-saas': { files: {} }
+						'ai-saas': { files: {} },
+						'team-ai-saas': { files: {} }
 					}
 				})
 			);
@@ -427,7 +429,8 @@ describe('managed upgrades', () => {
 						}
 					},
 					'team-saas': { files: {} },
-					'ai-saas': { files: {} }
+					'ai-saas': { files: {} },
+					'team-ai-saas': { files: {} }
 				}
 			})
 		);
@@ -485,7 +488,8 @@ describe('managed upgrades', () => {
 					prelaunch: { files: {} },
 					'solo-saas': { files: {} },
 					'team-saas': { files: {} },
-					'ai-saas': { files: {} }
+					'ai-saas': { files: {} },
+					'team-ai-saas': { files: {} }
 				}
 			})
 		);

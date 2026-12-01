@@ -1,5 +1,5 @@
-import { IsMobile } from "#lib/hooks/is-mobile.svelte.js";
 import { getContext, setContext } from "svelte";
+import { IsMobile } from "#lib/hooks/is-mobile.svelte.js";
 import { SIDEBAR_KEYBOARD_SHORTCUT } from "./constants.js";
 
 type Getter<T> = () => T;
@@ -43,8 +43,6 @@ class SidebarState {
 	// Event handler to apply to the `<svelte:window>`
 	handleShortcutKeydown = (e: KeyboardEvent) => {
 		if (e.key === SIDEBAR_KEYBOARD_SHORTCUT && (e.metaKey || e.ctrlKey)) {
-			const target = e.target as HTMLElement | null;
-			if (target?.closest('.ProseMirror')) return;
 			e.preventDefault();
 			this.toggle();
 		}
@@ -55,9 +53,7 @@ class SidebarState {
 	};
 
 	toggle = () => {
-		return this.#isMobile.current
-			? (this.openMobile = !this.openMobile)
-			: this.setOpen(!this.open);
+		return this.#isMobile.current ? (this.openMobile = !this.openMobile) : this.setOpen(!this.open);
 	};
 }
 

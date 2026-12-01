@@ -1,5 +1,6 @@
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, extname, join, normalize, resolve } from 'node:path';
+import { featuresForProfile } from './profiles.ts';
 import type { ProductPlateManifest } from './types.ts';
 
 async function write(destination: string, relativePath: string, content: string) {
@@ -149,8 +150,7 @@ function appLayout() {
 }
 
 function appSidebar(manifest: ProductPlateManifest) {
-	const team = manifest.profile === 'team-saas';
-	const ai = manifest.profile === 'ai-saas';
+	const { teams: team, ai } = featuresForProfile(manifest.profile);
 	const icons = [
 		'LayoutDashboard',
 		'CreditCard',
@@ -302,7 +302,7 @@ function environmentExample(manifest: ProductPlateManifest, production: boolean)
 			'AUTUMN_SECRET_KEY='
 		);
 	}
-	if (manifest.profile === 'ai-saas')
+	if (featuresForProfile(manifest.profile).ai)
 		lines.push('OPENROUTER_API_KEY=', 'CHAT_MODEL=openrouter/free');
 	return `${lines.join('\n')}\n`;
 }
@@ -381,7 +381,14 @@ ${authEnvironment}jobs:
       - uses: oven-sh/setup-bun@v2
         with: { bun-version: 1.3.13 }
       - run: bun install --frozen-lockfile
-      - run: bunx playwright install --with-deps chromium
+      - name: Install browser
+        run: |
+          for attempt in 1 2 3; do
+            bunx playwright install --with-deps chromium && exit 0
+            echo "Browser install attempt $attempt failed, retrying." >&2
+            sleep $((attempt * 20))
+          done
+          exit 1
       - run: bun run lint
       - run: bun run check
       - run: bun run test:unit
@@ -399,7 +406,7 @@ function workerSecretNames(manifest: ProductPlateManifest) {
 		...(manifest.profile === 'prelaunch'
 			? ['WAITLIST_FINGERPRINT_SECRET', 'WAITLIST_EXPORT_SECRET']
 			: []),
-		...(manifest.profile === 'ai-saas' ? ['OPENROUTER_API_KEY'] : [])
+		...(featuresForProfile(manifest.profile).ai ? ['OPENROUTER_API_KEY'] : [])
 	];
 }
 
@@ -627,7 +634,7 @@ function smokeDeployScript(manifest: ProductPlateManifest) {
 		signal: AbortSignal.timeout(15_000)
 	});
 	if (session.status !== 200) throw new Error(\`Auth session route returned \${session.status}.\`);${
-		manifest.profile === 'ai-saas'
+		featuresForProfile(manifest.profile).ai
 			? `
 	const chat = await fetcher(new URL('/api/chat', baseUrl), {
 		method: 'POST',
@@ -718,16 +725,15 @@ test('touch-sized waitlist controls', async ({ page }) => {
 });
 `;
 	}
-	const aiProviderTest =
-		manifest.profile === 'ai-saas'
-			? `
+	const aiProviderTest = featuresForProfile(manifest.profile).ai
+		? `
 test('unauthenticated AI request fails safely', async ({ request }) => {
 	const response = await request.post('/api/chat', { data: { messages: [{ id: 'message-1', role: 'user', parts: [{ type: 'text', text: 'Hello' }] }] } });
 	expect(response.status()).toBe(401);
 	expect(await response.text()).not.toContain('OPENROUTER_API_KEY');
 });
 `
-			: '';
+		: '';
 	return `import { expect, test } from '@playwright/test';
 test('landing exposes the real signup path', async ({ page }) => {
 	await page.goto('/');
@@ -838,7 +844,7 @@ export async function applyProfileTransforms(destination: string, manifest: Prod
 	await removeTemplateAnalyticsHost(destination);
 	await stripRepositoryOnlyDevenvCommands(destination, manifest.product.name);
 	await rewriteGeneratedLintGuidance(destination);
-	if (manifest.profile === 'ai-saas') await protectAiProviderConfiguration(destination);
+	if (featuresForProfile(manifest.profile).ai) await protectAiProviderConfiguration(destination);
 
 	if (authenticated) {
 		await write(destination, 'src/routes/(app)/+layout.server.ts', appLayoutServer());

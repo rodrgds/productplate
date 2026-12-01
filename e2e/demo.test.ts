@@ -16,7 +16,7 @@ test('home page presents Product Plate and its starter capabilities', async ({ p
 		page.getByRole('heading', { name: /SvelteKit starter, ready to become your product/i })
 	).toBeVisible();
 	await expect(page.getByRole('img', { name: /Product Plate workbench/i })).toBeVisible();
-	await expect(page.getByRole('link', { name: /Open full demo/i }).first()).toHaveAttribute(
+	await expect(page.getByRole('link', { name: /Open live demo/i }).first()).toHaveAttribute(
 		'href',
 		'/auth/demo'
 	);
@@ -109,7 +109,7 @@ test.describe('signed-in demo', () => {
 		await expect(page.getByRole('link', { name: 'Assistant', exact: true })).toBeVisible();
 		await expect(page.getByRole('link', { name: 'Editor', exact: true })).toBeVisible();
 		await expect(page.getByRole('link', { name: 'Map', exact: true })).toBeVisible();
-		await expect(page.getByRole('link', { name: 'Threlte', exact: true })).toBeVisible();
+		await expect(page.getByRole('link', { name: '3D scene', exact: true })).toBeVisible();
 	});
 
 	test('mobile sidebar user menu stays visible and dismisses after navigation', async () => {
@@ -159,7 +159,7 @@ test.describe('signed-in demo', () => {
 		await expect(page.getByRole('button', { name: /Zoom in/i })).toBeVisible();
 
 		await page.goto('/threlte');
-		await expect(page.getByRole('heading', { name: 'Threlte', exact: true })).toBeVisible();
+		await expect(page.getByRole('heading', { name: '3D scene', exact: true })).toBeVisible();
 		await expect(page.getByRole('group', { name: /Scene mode/i })).toBeVisible();
 		await page.getByRole('button', { name: /Stack/i }).click();
 		await expect(page.getByRole('button', { name: /Stack/i })).toHaveAttribute(

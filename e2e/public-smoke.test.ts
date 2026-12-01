@@ -7,7 +7,7 @@ test('public starter routes render with truthful navigation', async ({ page }) =
 	await expect(
 		page.getByRole('heading', { name: /SvelteKit starter, ready to become your product/i })
 	).toBeVisible();
-	await expect(page.getByRole('link', { name: /Open full demo/i }).first()).toHaveAttribute(
+	await expect(page.getByRole('link', { name: /Open live demo/i }).first()).toHaveAttribute(
 		'href',
 		'/auth/demo'
 	);
@@ -75,9 +75,34 @@ test('mobile landing navigation remains interactive', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto('/');
 
-	await page.getByRole('button', { name: /open navigation/i }).click();
-	await expect(page.locator('[data-slot="sheet-title"]')).toHaveText('Product Plate');
+	// A click before hydration does nothing, so retry until the sheet opens.
+	await expect(async () => {
+		await page.getByRole('button', { name: /open navigation/i }).click();
+		await expect(page.locator('[data-slot="sheet-title"]')).toHaveText('Product Plate', {
+			timeout: 1_000
+		});
+	}).toPass({ timeout: 15_000 });
 	await expect(page.getByRole('link', { name: /Components/i }).last()).toBeVisible();
+});
+
+test('theme builder restyles the site only after opting in, and the header resets it', async ({
+	page
+}) => {
+	const root = page.locator('html');
+	const sitePreview = page.getByRole('switch', { name: 'Preview on the whole site' });
+
+	await page.goto('/theme-builder');
+	await expect(sitePreview).toBeEnabled();
+	await expect(root).not.toHaveAttribute('data-product-plate-preset');
+
+	await sitePreview.click();
+	await expect(root).toHaveAttribute('data-product-plate-preset', /^p/);
+
+	await page.goto('/');
+	await expect(root).toHaveAttribute('data-product-plate-preset', /^p/);
+	await page.getByRole('button', { name: 'Reset site theme' }).click();
+	await expect(root).not.toHaveAttribute('data-product-plate-preset');
+	await expect(page.getByText('Previewing theme')).toHaveCount(0);
 });
 
 test('waitlist controls remain touch-sized and aligned on a phone viewport', async ({ page }) => {
@@ -85,7 +110,7 @@ test('waitlist controls remain touch-sized and aligned on a phone viewport', asy
 	await page.goto('/');
 
 	const email = page.getByLabel('Email address');
-	const submit = page.getByRole('button', { name: 'Join waitlist' });
+	const submit = page.getByRole('button', { name: 'Get release notes' });
 	await expect(email).toBeVisible();
 	await expect(submit).toBeVisible();
 

@@ -40,7 +40,7 @@
 
 - Run the smallest focused Vitest or Playwright test first, then `verify` for normal handoff.
 - Use `verify-full` only on a release-capable machine. It adds the dependency audit and memory-heavy production build.
-- For generator or release work, run `bun run verify:profiles` from the repository root. It generates all four profiles and runs them sequentially so their fixed preview ports cannot collide. Pass one or more profile names after `--` for focused work, for example `bun run verify:profiles -- solo-saas`.
+- For generator or release work, run `bun run verify:profiles` from the repository root. It generates all five profiles and runs them sequentially so their fixed preview ports cannot collide. Pass one or more profile names after `--` for focused work, for example `bun run verify:profiles -- solo-saas`.
 - Before publishing `create-product-plate`, also run `bun run verify` inside `packages/create-product-plate`, validate release assets, and prove the public package with `bun info create-product-plate version`, a clean `bun create product-plate ...`, and `bunx product-plate upgrade --check`. A started workflow or tag is not publication proof.
 
 ### Convex and authentication

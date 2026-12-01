@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getErrorMessage } from '#lib/errors.ts';
 	import { authClient } from '#lib/auth-client.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
@@ -48,7 +49,7 @@
 						$formData.confirmPassword = '';
 					}
 				} catch (err) {
-					error = err instanceof Error ? err.message : 'An unexpected error occurred';
+					error = getErrorMessage(err, 'Could not change the password. Try again.');
 					toast.error(error);
 					soundPreferences.play('error');
 				} finally {
