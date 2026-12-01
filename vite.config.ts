@@ -3,6 +3,7 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
 import { mdsvex } from 'mdsvex';
 import { createHash } from 'node:crypto';
+import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { colorSchemeScript } from './src/lib/color-scheme.ts';
 
@@ -14,8 +15,20 @@ const sha256 = (source: string) =>
 const svelteEventReplayHash = sha256('this.__e=event');
 const colorSchemeScriptHash = sha256(colorSchemeScript);
 
+// Only browsers load MapLibre's worker. In the server build the file would land in the Worker
+// bundle, where Wrangler treats every .mjs file as a module and fails on its missing source map.
+const maplibreWorkerClientOnly: Plugin = {
+	name: 'product-plate:maplibre-worker-client-only',
+	enforce: 'pre',
+	applyToEnvironment: (environment) => environment.config.consumer === 'server',
+	resolveId: (id) =>
+		id.startsWith('maplibre-gl/dist/maplibre-gl-worker.mjs') ? '\0maplibre-worker-url' : undefined,
+	load: (id) => (id === '\0maplibre-worker-url' ? 'export default "";' : undefined)
+};
+
 export default defineConfig({
 	plugins: [
+		maplibreWorkerClientOnly,
 		mdsvex({ extensions: ['.svx'] }),
 		tailwindcss(),
 		sveltekit({
