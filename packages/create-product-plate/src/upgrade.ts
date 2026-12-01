@@ -117,7 +117,8 @@ export const upgradeReleaseManifestSchema = z
 				prelaunch: upgradeProfileSchema,
 				'solo-saas': upgradeProfileSchema,
 				'team-saas': upgradeProfileSchema,
-				'ai-saas': upgradeProfileSchema
+				'ai-saas': upgradeProfileSchema,
+				'team-ai-saas': upgradeProfileSchema
 			})
 			.strict()
 	})

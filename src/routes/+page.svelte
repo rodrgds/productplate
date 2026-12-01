@@ -5,6 +5,7 @@
 	import { resolve } from '$app/paths';
 	import type { PageData } from './$types';
 	import AppLogo from '#lib/components/app-logo.svelte';
+	import CreateCommand from '#lib/components/landing/create-command.svelte';
 	import LandingNav from '#lib/components/landing/landing-nav.svelte';
 	import WaitlistForm from '#lib/components/waitlist-form.svelte';
 	import { getBrowserTelemetry } from '#lib/telemetry-browser.ts';
@@ -22,24 +23,19 @@
 	} from '#lib/constants.ts';
 
 	let { data }: { data: PageData } = $props();
-	let createCommandCopied = $state(false);
 
 	const githubUrl = 'https://github.com/rodrgds/productplate';
 	const docsUrl = 'https://github.com/rodrgds/productplate/blob/main/README.md';
 	const securityUrl = 'https://github.com/rodrgds/productplate/blob/main/SECURITY.md';
 	const kickstartUrl = 'https://github.com/rodrgds/productplate/blob/main/START_HERE.md';
 	const to = { demo: resolve('auth/demo') };
+	const createCommand = 'bun create product-plate my-app';
 
 	function captureLandingCta(source: string) {
 		getBrowserTelemetry().capture('landing_cta_clicked', {
 			path: location.pathname,
 			source
 		});
-	}
-	async function copyCreateCommand(source: string) {
-		await navigator.clipboard.writeText('bun create product-plate my-app');
-		createCommandCopied = true;
-		captureLandingCta(source);
 	}
 
 	const productSurfaces = [
@@ -64,7 +60,8 @@
 		{
 			number: '1',
 			title: 'Open the demo',
-			detail: 'Try the app shell, onboarding, billing, editor, and AI workbench before you commit.'
+			detail:
+				'Try the dashboard, workspace, editor, workflow graph, and AI assistant before you commit.'
 		},
 		{
 			number: '2',
@@ -80,48 +77,29 @@
 		}
 	] as const;
 
+	const profiles = [
+		{ name: 'prelaunch', detail: 'Landing page, waitlist, SEO, legal pages, and email.' },
+		{ name: 'solo-saas', detail: 'Auth, onboarding, billing, settings, support, and admin.' },
+		{
+			name: 'team-saas',
+			detail: 'solo-saas plus organizations, roles, invites, notifications, and audit history.'
+		},
+		{
+			name: 'ai-saas',
+			detail: 'solo-saas plus AI chat, model settings, rate limits, and usage-based billing.'
+		}
+	] as const;
+
 	const stackRows = [
 		{
 			label: 'Application',
 			value: 'SvelteKit 3, Svelte 5, Vite 8, TypeScript, Tailwind CSS v4, shadcn-svelte'
 		},
-
-		{
-			label: 'Backend',
-			value: 'Convex functions, realtime data, storage, typed APIs'
-		},
-
-		{
-			label: 'Accounts',
-			value: 'Better Auth with email, password, OAuth wiring, and protected routes'
-		},
-
-		{
-			label: 'Revenue',
-			value: 'Autumn billing with checkout and customer portal patterns'
-		},
-
-		{
-			label: 'AI',
-			value: 'AI SDK 7, streaming assistant UI, Markdown, and tool calls'
-		},
-
-		{
-			label: 'Delivery',
-			value: 'Bun, Vitest, Playwright, and Cloudflare Workers'
-		}
-	] as const;
-
-	const stackLogos = [
-		{ name: 'SvelteKit', src: '/stack/svelte.svg' },
-		{ name: 'Convex', src: '/stack/convex.png' },
-		{ name: 'Better Auth', src: '/stack/better-auth.svg' },
-		{ name: 'Autumn', src: '/stack/autumn.svg' },
-		{ name: 'Tailwind CSS', src: '/stack/tailwindcss.svg' },
-		{ name: 'AI SDK', src: '/stack/aisdk.png' },
-		{ name: 'TypeScript', src: '/stack/typescript.svg' },
-		{ name: 'Bun', src: '/stack/bun.svg' },
-		{ name: 'Cloudflare', src: '/stack/cloudflare.svg' }
+		{ label: 'Backend', value: 'Convex functions, realtime data, storage, typed APIs' },
+		{ label: 'Accounts', value: 'Better Auth with email, password, OAuth, protected routes' },
+		{ label: 'Revenue', value: 'Autumn billing with checkout and customer portal' },
+		{ label: 'AI', value: 'AI SDK 7, streaming assistant UI, Markdown, tool calls' },
+		{ label: 'Delivery', value: 'Bun, Vitest, Playwright, Cloudflare Workers' }
 	] as const;
 
 	const faq = [
@@ -201,18 +179,29 @@
 						Generate a focused prelaunch, solo, team, or AI product with auth, billing, data, tests,
 						and deployment already connected.
 					</p>
-					<div class="mt-7 flex flex-wrap gap-3">
-						<Button size="lg" onclick={() => copyCreateCommand('hero_create')}>
-							{createCommandCopied ? 'Command copied' : 'Copy create command'}
-							<TerminalIcon data-icon="inline-end" />
+					<div class="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start">
+						<Button
+							href={to.demo}
+							size="lg"
+							class="h-11 sm:hidden"
+							onclick={() => captureLandingCta('hero_demo')}
+						>
+							Open live demo
+							<ArrowRightIcon data-icon="inline-end" />
 						</Button>
+						<CreateCommand
+							command={createCommand}
+							class="sm:w-[24rem]"
+							oncopy={() => captureLandingCta('hero_create')}
+						/>
 						<Button
 							href={to.demo}
 							variant="outline"
 							size="lg"
+							class="hidden h-11 px-4 sm:inline-flex"
 							onclick={() => captureLandingCta('hero_demo')}
 						>
-							Open full demo
+							Open live demo
 							<ArrowRightIcon data-icon="inline-end" />
 						</Button>
 					</div>
@@ -232,7 +221,9 @@
 						<span class="size-2 rounded-full bg-[oklch(0.7_0.18_28)]"></span>
 						<span class="size-2 rounded-full bg-[oklch(0.8_0.16_85)]"></span>
 						<span class="size-2 rounded-full bg-[oklch(0.7_0.16_150)]"></span>
-						<span class="ml-2 text-xs text-muted-foreground">productplate.pages.dev/dashboard</span>
+						<span class="ml-2 text-xs text-muted-foreground"
+							>productplate.kraktoos.workers.dev/dashboard</span
+						>
 					</div>
 					<img
 						src="/screenshots/dashboard.png"
@@ -242,28 +233,6 @@
 						height="1100"
 						fetchpriority="high"
 					/>
-				</div>
-			</div>
-
-			<div class="relative border-t bg-background">
-				<div class="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-5 py-4 sm:px-8">
-					<span class="mr-3 text-sm font-medium text-muted-foreground">Built on</span>
-					{#each stackLogos as logo (logo.name)}
-						<div
-							class="flex items-center gap-2 rounded-full border bg-card px-3 py-2 text-sm font-medium"
-						>
-							<img
-								src={logo.src}
-								alt=""
-								class="size-4 object-contain {logo.name === 'Better Auth'
-									? 'dark:brightness-0 dark:invert'
-									: ''}"
-								width="16"
-								height="16"
-							/>
-							<span>{logo.name}</span>
-						</div>
-					{/each}
 				</div>
 			</div>
 		</section>
@@ -277,8 +246,7 @@
 							A working product, not a feature checklist.
 						</h2>
 						<p class="mt-5 max-w-xl text-lg leading-8 text-muted-foreground">
-							Open the demo and inspect real routes. Product Plate is useful because the pieces
-							already work together, not because the homepage lists more logos.
+							Open the demo and inspect real routes. The pieces already work together.
 						</p>
 					</div>
 					<div class="divide-y border-y">
@@ -393,22 +361,39 @@
 			<div class="mx-auto max-w-7xl px-5 sm:px-8">
 				<div class="grid gap-10 lg:grid-cols-[0.72fr_1.28fr] lg:gap-20">
 					<div>
-						<p class="text-sm font-semibold text-[var(--signal-text)]">Default stack</p>
+						<p class="text-sm font-semibold text-[var(--signal-text)]">Profiles and stack</p>
 						<h2 class="mt-4 text-4xl leading-tight font-semibold text-balance sm:text-5xl">
 							Opinionated where it saves time.
 						</h2>
 						<p class="mt-5 max-w-lg text-lg leading-8 text-muted-foreground">
-							The defaults form one working path. Alternative data and billing scaffolds stay
-							inactive until the kickstart process selects them.
+							<code class="font-mono text-base">bun create product-plate</code> asks for one profile and
+							generates only what it needs. Every profile runs on the same stack. Other billing and marketing
+							scaffolds stay inactive until the kickstart process selects them.
 						</p>
 					</div>
-					<div class="border-t">
-						{#each stackRows as row (row.label)}
-							<div class="grid gap-2 border-b py-5 sm:grid-cols-[9rem_1fr] sm:gap-6">
-								<h3 class="text-sm font-semibold">{row.label}</h3>
-								<p class="leading-7 text-muted-foreground">{row.value}</p>
-							</div>
-						{/each}
+					<div class="flex flex-col gap-10">
+						<div>
+							<h3 class="text-sm font-semibold">Profiles</h3>
+							<dl class="mt-3 border-t">
+								{#each profiles as profile (profile.name)}
+									<div class="grid gap-1 border-b py-4 sm:grid-cols-[9rem_1fr] sm:gap-6">
+										<dt><code class="font-mono text-sm font-medium">{profile.name}</code></dt>
+										<dd class="leading-7 text-muted-foreground">{profile.detail}</dd>
+									</div>
+								{/each}
+							</dl>
+						</div>
+						<div>
+							<h3 class="text-sm font-semibold">Default stack</h3>
+							<dl class="mt-3 grid border-t sm:grid-cols-2 sm:gap-x-8">
+								{#each stackRows as row (row.label)}
+									<div class="border-b py-4">
+										<dt class="text-sm font-medium">{row.label}</dt>
+										<dd class="mt-1 text-sm leading-6 text-muted-foreground">{row.value}</dd>
+									</div>
+								{/each}
+							</dl>
+						</div>
 					</div>
 				</div>
 			</div>
@@ -451,7 +436,7 @@
 					<p class="mt-4 mb-6 leading-7 text-muted-foreground">
 						Get concise Product Plate release notes. Unsubscribe from any email.
 					</p>
-					<WaitlistForm />
+					<WaitlistForm submitLabel="Get release notes" />
 				</div>
 			</div>
 		</section>
@@ -466,16 +451,28 @@
 						Spend the first week on the product.
 					</h2>
 				</div>
-				<div class="flex flex-wrap gap-3">
-					<Button variant="secondary" size="lg" onclick={() => copyCreateCommand('footer_create')}>
-						{createCommandCopied ? 'Command copied' : 'Copy create command'}
-						<TerminalIcon data-icon="inline-end" />
+				<div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-start">
+					<Button
+						href={to.demo}
+						variant="secondary"
+						size="lg"
+						class="h-11 sm:hidden"
+						onclick={() => captureLandingCta('footer_demo')}
+					>
+						Open live demo
+						<ArrowRightIcon data-icon="inline-end" />
 					</Button>
+					<CreateCommand
+						command={createCommand}
+						tone="inverse"
+						class="sm:w-[24rem]"
+						oncopy={() => captureLandingCta('footer_create')}
+					/>
 					<Button
 						href={githubUrl}
 						variant="outline"
 						size="lg"
-						class="border-background/25 bg-transparent text-background hover:bg-background/10 hover:text-background"
+						class="h-11 border-background/25 bg-transparent px-4 text-background hover:bg-background/10 hover:text-background dark:border-background/25 dark:bg-transparent dark:hover:bg-background/10"
 					>
 						View source
 					</Button>

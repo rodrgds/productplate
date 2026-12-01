@@ -11,7 +11,7 @@ export interface ProductEventProperties {
 	path?: string;
 	source?: string;
 	plan?: string;
-	profile?: 'prelaunch' | 'solo-saas' | 'team-saas' | 'ai-saas';
+	profile?: 'prelaunch' | 'solo-saas' | 'team-saas' | 'ai-saas' | 'team-ai-saas';
 }
 
 export type AnalyticsConsent = 'required' | 'granted' | 'denied';
@@ -37,7 +37,8 @@ function safeProperties(properties: ProductEventProperties) {
 		properties.profile === 'prelaunch' ||
 		properties.profile === 'solo-saas' ||
 		properties.profile === 'team-saas' ||
-		properties.profile === 'ai-saas'
+		properties.profile === 'ai-saas' ||
+		properties.profile === 'team-ai-saas'
 	) {
 		safe.profile = properties.profile;
 	}

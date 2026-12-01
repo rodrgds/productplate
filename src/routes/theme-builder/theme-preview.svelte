@@ -49,12 +49,12 @@
 					<span class:active={index === 0}>{item}</span>
 				{/each}
 			</div>
-			<div class="flex flex-col justify-between gap-2">
-				<div class="flex flex-wrap gap-1.5">
+			<div class="preview-actions">
+				<div class="preview-badges">
 					<Badge variant="secondary">Trial</Badge>
 					<Badge variant="outline">Draft</Badge>
 				</div>
-				<div class="flex gap-2">
+				<div class="flex gap-1.5 lg:gap-2">
 					<Button size="sm">Invite</Button>
 					<Button size="sm" variant="outline">Cancel</Button>
 				</div>
@@ -114,26 +114,41 @@
 		border-radius: min(var(--radius), 0.25rem) min(var(--radius), 0.25rem) 0 0;
 	}
 
-	.preview-extra,
-	.preview-extra-form {
+	/* Phones get one menu row and the button pair, so Navigation and radius changes stay visible. */
+	.preview-extra {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+	}
+
+	.preview-extra-form,
+	.preview-badges {
 		display: none;
 	}
 
 	.preview-menu {
 		display: flex;
-		flex-direction: column;
 		gap: 0.15rem;
+		overflow: hidden;
 		border: 1px solid var(--sidebar-border);
 		border-radius: var(--radius);
 		background: var(--sidebar);
 		color: var(--sidebar-foreground);
-		padding: 0.35rem;
-		font-size: 0.8rem;
+		padding: 0.2rem;
+		font-size: 0.7rem;
 	}
 
 	.preview-menu span {
+		flex-shrink: 0;
 		border-radius: calc(var(--radius) - 0.2rem);
-		padding: 0.3rem 0.5rem;
+		padding: 0.2rem 0.4rem;
+	}
+
+	/* The preview is inert, so its sample buttons skip the global touch-target minimum. */
+	.preview-actions :global([data-slot='button']) {
+		flex: 1;
+		min-width: 0;
+		min-height: 0;
 	}
 
 	.preview-menu span.active {
@@ -159,6 +174,33 @@
 			display: grid;
 			grid-template-columns: minmax(0, 1fr) auto;
 			gap: 0.75rem;
+		}
+
+		.preview-menu {
+			flex-direction: column;
+			padding: 0.35rem;
+			font-size: 0.8rem;
+		}
+
+		.preview-menu span {
+			padding: 0.3rem 0.5rem;
+		}
+
+		.preview-actions {
+			display: flex;
+			flex-direction: column;
+			justify-content: space-between;
+			gap: 0.5rem;
+		}
+
+		.preview-actions :global([data-slot='button']) {
+			flex: none;
+		}
+
+		.preview-badges {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.375rem;
 		}
 
 		.preview-extra-form {

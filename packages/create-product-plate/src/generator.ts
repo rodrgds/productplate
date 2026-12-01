@@ -15,7 +15,7 @@ import { execPath } from 'node:process';
 import { createHash, randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
-import { resolveProfile } from './profiles.ts';
+import { featuresForProfile, resolveProfile } from './profiles.ts';
 import {
 	applyProfileTransforms,
 	pruneEnvironmentVariables,
@@ -31,7 +31,7 @@ import {
 } from './types.ts';
 import { createManagedState } from './upgrade.ts';
 
-export const GENERATOR_VERSION = '1.1.0';
+export const GENERATOR_VERSION = '2.0.0';
 const DEFAULT_REPOSITORY = 'rodrgds/productplate';
 
 const releaseManifestSchema = z
@@ -397,7 +397,7 @@ function generatedDeploymentGuide(manifest: ProductPlateManifest) {
 			: [
 					'BETTER_AUTH_SECRET',
 					'AUTUMN_SECRET_KEY',
-					...(manifest.profile === 'ai-saas' ? ['OPENROUTER_API_KEY'] : [])
+					...(featuresForProfile(manifest.profile).ai ? ['OPENROUTER_API_KEY'] : [])
 				])
 	];
 	return `\n\n## Deployment configuration\n\nThe app deploys as a Cloudflare Worker with static assets. Create protected GitHub environments named \`preview\` and \`production\`. Add these secrets to each environment with environment-specific values: ${secrets.map((name) => `\`${name}\``).join(', ')}. The preview environment's \`CONVEX_DEPLOY_KEY\` must be a Convex preview deploy key; production must use its production deploy key. In each environment, add \`PUBLIC_POSTHOG_KEY\`, \`PUBLIC_SENTRY_DSN\`, \`SUPPORT_EMAIL\`, and a real sender such as \`Product <mail@your-domain.com>\` in \`TRANSACTIONAL_EMAIL_FROM\`. Set \`PUBLIC_POSTHOG_HOST\` too when the project does not use PostHog's default host. In production only, set \`SITE_URL\` and set \`product.productionUrl\` in \`product-plate.json\` to the same final HTTPS origin. Preview auth uses the URL Cloudflare returns for the preview alias. The strict production doctor treats the final URL and provider values as launch requirements.\n\nThe generated workflow builds the app with the target Convex URL, deploys Convex, then runs \`wrangler deploy\` (production) or \`wrangler versions upload --preview-alias\` (pull requests). Production also sets the Worker secrets and variables. Dashboard values survive deploys because \`wrangler.jsonc\` sets \`keep_vars\`. The workflow then sets the Convex runtime values and checks \`/api/health\` plus the selected profile's real API route.\n`;

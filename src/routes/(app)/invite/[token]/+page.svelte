@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getErrorMessage } from '#lib/errors.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -31,7 +32,7 @@
 			message = 'Invite accepted.';
 			await goto(resolve('workspace'));
 		} catch (cause) {
-			error = cause instanceof Error ? cause.message : String(cause);
+			error = getErrorMessage(cause, 'Could not accept the invite. Try again.');
 		} finally {
 			isAccepting = false;
 		}

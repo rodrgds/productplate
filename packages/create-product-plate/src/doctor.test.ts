@@ -130,6 +130,20 @@ describe('launch doctor', () => {
 		);
 	});
 
+	test('accepts the team and AI profile and checks its AI provider key', async () => {
+		const cwd = await fixture({
+			...manifest,
+			profile: 'team-ai-saas',
+			providers: { ...manifest.providers, auth: 'better-auth', billing: 'autumn' }
+		});
+		const result = await runDoctor({ cwd, strict: true, env: {} });
+		expect(result.profile).toBe('team-ai-saas');
+		expect(result.checks.find((check) => check.id === 'env.OPENROUTER_API_KEY')?.status).toBe(
+			'failure'
+		);
+		expect(result.checks.find((check) => check.id === 'env.BETTER_AUTH_SECRET')).toBeDefined();
+	});
+
 	test('recognizes the legacy Product Plate social image hash', () => {
 		expect(
 			isLegacyProductPlateSocialImageHash(

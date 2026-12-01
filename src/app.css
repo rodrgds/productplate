@@ -147,6 +147,74 @@
 
 @import 'tw-animate-css';
 
+/*
+ * shadcn-svelte components style state with data-open, data-checked and similar variants.
+ * bits-ui 2 reports state through data-state and data-orientation, so map each variant to both.
+ * Copied from shadcn-svelte's CLI stylesheet; drop this once the CLI ships it.
+ */
+@custom-variant data-open {
+	&:where([data-state='open']),
+	&:where([data-open]:not([data-open='false'])) {
+		@slot;
+	}
+}
+
+@custom-variant data-closed {
+	&:where([data-state='closed']),
+	&:where([data-closed]:not([data-closed='false'])) {
+		@slot;
+	}
+}
+
+@custom-variant data-checked {
+	&:where([data-state='checked']),
+	&:where([data-checked]:not([data-checked='false'])) {
+		@slot;
+	}
+}
+
+@custom-variant data-unchecked {
+	&:where([data-state='unchecked']),
+	&:where([data-unchecked]:not([data-unchecked='false'])) {
+		@slot;
+	}
+}
+
+@custom-variant data-disabled {
+	&:where([data-disabled='true']),
+	&:where([data-disabled]:not([data-disabled='false'])) {
+		@slot;
+	}
+}
+
+@custom-variant data-active {
+	&:where([data-state='active']),
+	&:where([data-active]:not([data-active='false'])) {
+		@slot;
+	}
+}
+
+@custom-variant data-horizontal {
+	&:where([data-orientation='horizontal']) {
+		@slot;
+	}
+}
+
+@custom-variant data-vertical {
+	&:where([data-orientation='vertical']) {
+		@slot;
+	}
+}
+
+@utility no-scrollbar {
+	-ms-overflow-style: none;
+	scrollbar-width: none;
+
+	&::-webkit-scrollbar {
+		display: none;
+	}
+}
+
 @custom-variant dark (&:is(.dark *));
 
 :root {
@@ -171,10 +239,10 @@
 	--ring: oklch(0.59 0.01 95);
 	--signal: oklch(0.62 0.19 42);
 	/* Darker signal for large fills and small text, so both pass WCAG AA on light surfaces. */
-	--signal-strong: oklch(0.52 0.17 40);
+	--signal-strong: oklch(0.52 0.171 42);
 	--signal-text: oklch(0.54 0.18 42);
 	--signal-foreground: oklch(0.985 0.006 60);
-	--signal-soft: oklch(0.93 0.05 62);
+	--signal-soft: oklch(0.93 0.048 42);
 	--chart-1: oklch(0.646 0.222 41.116);
 	--chart-2: oklch(0.6 0.118 184.704);
 	--chart-3: oklch(0.398 0.07 227.392);
@@ -276,8 +344,16 @@
 	}
 	body {
 		@apply bg-background text-foreground;
-		font-family:
-			ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+		/* Theme builder CSS sets --pp-theme-font; without it the system font stays the default. */
+		font-family: var(
+			--pp-theme-font,
+			ui-sans-serif,
+			system-ui,
+			-apple-system,
+			BlinkMacSystemFont,
+			'Segoe UI',
+			sans-serif
+		);
 		font-synthesis: none;
 		text-rendering: optimizeLegibility;
 	}
