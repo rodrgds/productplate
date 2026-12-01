@@ -79,8 +79,8 @@ export const fonts = [
 ] as const;
 export const menuAccents = ['subtle', 'bold'] as const;
 export const menuColors = ['default', 'inverted', 'translucent'] as const;
-export const themePresetStorageKey = 'product-plate-theme-preset';
-export const themePresetChangeEvent = 'product-plate-theme-preset-change';
+// Set only while a visitor opts in to previewing a preset on the whole site.
+export const themePresetStorageKey = 'product-plate-site-theme-preview';
 export const themeRuntimeStyleElementId = 'product-plate-theme-runtime';
 
 export interface ThemePreset {
@@ -338,6 +338,22 @@ const accentOklch = {
 	pink: { hue: 350, chroma: 0.2 },
 	rose: { hue: 20, chroma: 0.2 }
 } satisfies Record<(typeof accentColors)[number], { hue: number; chroma: number }>;
+
+function byHue<Value extends string>(
+	values: readonly Value[],
+	color: Record<Value, { hue: number; chroma: number }>,
+	neutralChroma = 0
+) {
+	const isNeutral = (value: Value) => color[value].chroma < neutralChroma;
+	return [...values].sort(
+		(a, b) => Number(isNeutral(b)) - Number(isNeutral(a)) || color[a].hue - color[b].hue
+	);
+}
+
+// Display order for the theme builder swatches. Preset codes keep the order of the lists above.
+export const baseColorsByHue = byHue(baseColors, baseOklch, 0.025);
+export const accentColorsByHue = byHue(accentColors, accentOklch);
+export const chartColorsByHue = byHue(chartColors, accentOklch);
 
 const chartHueOffset = [0, 65, 120, 180, 245];
 const styleVariables = {
@@ -736,4 +752,8 @@ export function getPreviewStyle(config: ThemePreset, scheme: 'light' | 'dark' = 
 export function parseThemePreset(value: string | null | undefined) {
 	if (!value) return null;
 	return decodeThemePreset(value.trim().replace(/^--preset\s+/, ''));
+}
+
+export function getChartStops(chartColor: ThemePreset['chartColor']) {
+	return Object.values(getThemeVariables({ ...defaultThemePreset, chartColor }).charts);
 }
