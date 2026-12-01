@@ -221,7 +221,9 @@
 						<span class="size-2 rounded-full bg-[oklch(0.7_0.18_28)]"></span>
 						<span class="size-2 rounded-full bg-[oklch(0.8_0.16_85)]"></span>
 						<span class="size-2 rounded-full bg-[oklch(0.7_0.16_150)]"></span>
-						<span class="ml-2 text-xs text-muted-foreground">productplate.pages.dev/dashboard</span>
+						<span class="ml-2 text-xs text-muted-foreground"
+							>productplate.kraktoos.workers.dev/dashboard</span
+						>
 					</div>
 					<img
 						src="/screenshots/dashboard.png"

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./static/og.png?v=2026-08-09-workbench" alt="Product Plate landing page and product workbench" width="100%" />
+  <img src="./static/og.png?v=2026-12-01" alt="Product Plate landing page and product workbench" width="100%" />
 </p>
 
 <h1 align="center">Product Plate</h1>
@@ -23,7 +23,7 @@
 </p>
 
 <p align="center">
-  <a href="https://productplate.pages.dev/auth/demo"><strong>Live demo</strong></a>
+  <a href="https://productplate.kraktoos.workers.dev/auth/demo"><strong>Live demo</strong></a>
   ·
   <a href="./docs/tutorial.md">Tutorial</a>
   ·
@@ -97,7 +97,7 @@ bun run dev
 [`START_HERE.md`](./START_HERE.md) is a prompt for your coding agent. It asks about your product, then keeps what fits and removes the rest.
 
 <p align="center">
-  <img src="./static/screenshots/dashboard.png?v=2026-08-09-workbench" alt="Product Plate dashboard" width="100%" />
+  <img src="./static/screenshots/dashboard.png?v=2026-12-01" alt="Product Plate dashboard" width="100%" />
 </p>
 
 ## Configuration

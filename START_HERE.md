@@ -1,6 +1,6 @@
 # Product Plate full-demo kickstart prompt
 
-The recommended founder path is `bun create product-plate my-app`. The generator selects one of four profiles, removes unrelated code, and writes a profile-specific `START_HERE.md`.
+The recommended founder path is `bun create product-plate my-app`. The generator asks which features you need, picks one of five tested profiles, removes unrelated code, and writes a profile-specific `START_HERE.md`.
 
 Use the longer prompt below only after cloning the complete demo repository because you want to inspect or reshape integrations outside the fixed profiles. Run it from the repository root before your first real product commit.
 
@@ -179,7 +179,7 @@ Identity, copy, and brand assets:
 - Update DESIGN.md with the real product's visual system and anti-references.
 - Update AGENTS.md so future agents know the selected stack, active provider, backend path, chosen product loop, and removed template surfaces.
 - Update page titles, metadata, OG/social text, sitemap/robots, theme color, landing copy, CTA hrefs, route screenshots, and visible Product Plate mentions.
-- Search for old template names/URLs with rg: Product Plate, productplate, productplate.pages.dev, productplate.dev, Demo Workspace, Product workspace, Product Plate Demo, template.event.created.
+- Search for old template names/URLs with rg: Product Plate, productplate, productplate.pages.dev, productplate.kraktoos.workers.dev, productplate.dev, Demo Workspace, Product workspace, Product Plate Demo, template.event.created.
 - Create a simple product logo/mark if I do not provide one. At minimum update static/favicon.svg, src/lib/assets/favicon.svg if present, app-logo/brand-logo components, PWA icons/manifest colors, and the OG image or an explicit placeholder. Do not leave Product Plate branding in the generated product.
 - The logo should match the selected visual style and product concept. Prefer a clean SVG mark/wordmark over a generic emoji or untouched starter icon.
 

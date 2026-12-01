@@ -4,7 +4,7 @@ export const APP_LEGAL_NAME = 'Product Plate';
 
 export const APP_YEAR = 2026;
 
-export const APP_URL = 'https://productplate.pages.dev';
+export const APP_URL = 'https://productplate.kraktoos.workers.dev';
 
 export const APP_DESCRIPTION =
 	'An open-source SvelteKit product starter with auth, billing, realtime data, AI, tests, deployment, and a guided kickstart prompt.';
