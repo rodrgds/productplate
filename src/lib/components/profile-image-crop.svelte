@@ -2,7 +2,7 @@
 	import { useImageEditor } from '@uppy/svelte';
 	import type { UppyFile } from '@uppy/core';
 	import type { Body, Meta } from '@uppy/utils';
-	import { Button } from '$lib/components/ui/button/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import {
 		RotateCcw,
 		RotateCw,

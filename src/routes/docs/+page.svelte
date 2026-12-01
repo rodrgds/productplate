@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { APP_DESCRIPTION, APP_NAME, APP_URL } from '$lib/constants.js';
-	import PublicPageShell from '$lib/components/public-page-shell.svelte';
+	import { APP_DESCRIPTION, APP_NAME, APP_URL } from '#lib/constants.js';
+	import PublicPageShell from '#lib/components/public-page-shell.svelte';
 
 	const sourceRoot = 'https://github.com/rodrgds/productplate/blob/main';
 	const guides = [

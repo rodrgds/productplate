@@ -2,9 +2,9 @@
 	import CheckIcon from '@lucide/svelte/icons/check';
 	import SparklesIcon from '@lucide/svelte/icons/sparkles';
 	import { resolve } from '$app/paths';
-	import { Badge } from '$lib/components/ui/badge';
-	import { Button } from '$lib/components/ui/button';
-	import * as Card from '$lib/components/ui/card';
+	import { Badge } from '#lib/components/ui/badge/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import * as Card from '#lib/components/ui/card/index.ts';
 
 	interface Plan {
 		name: string;
@@ -110,7 +110,7 @@
 					</Card.Content>
 					<Card.Footer>
 						<Button
-							href={resolve('/auth/sign-up')}
+							href={resolve('auth/sign-up')}
 							variant={plan.featured ? 'secondary' : 'default'}
 							class="w-full"
 						>

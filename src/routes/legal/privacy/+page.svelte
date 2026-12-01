@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { APP_LEGAL_NAME, APP_NAME, APP_URL } from '$lib/constants.js';
-	import PublicPageShell from '$lib/components/public-page-shell.svelte';
+	import { APP_LEGAL_NAME, APP_NAME, APP_URL } from '#lib/constants.js';
+	import PublicPageShell from '#lib/components/public-page-shell.svelte';
 </script>
 
 <svelte:head>

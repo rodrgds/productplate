@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import {
 		createInitialThemePresetExpression,
 		defaultThemePreset,
@@ -10,7 +10,7 @@
 		themePresetChangeEvent,
 		themePresetStorageKey,
 		themeRuntimeStyleElementId
-	} from '$lib/theme-builder.js';
+	} from '#lib/theme-builder.js';
 
 	const defaultPresetCode = encodeThemePreset(defaultThemePreset);
 	const initialThemePresetScript = `<script>${createInitialThemePresetExpression()}<` + '/script>';

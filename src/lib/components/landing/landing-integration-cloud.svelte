@@ -1,8 +1,8 @@
 <script lang="ts">
 	import CheckIcon from '@lucide/svelte/icons/check';
 	import PlugZapIcon from '@lucide/svelte/icons/plug-zap';
-	import { Badge } from '$lib/components/ui/badge';
-	import * as Card from '$lib/components/ui/card';
+	import { Badge } from '#lib/components/ui/badge/index.ts';
+	import * as Card from '#lib/components/ui/card/index.ts';
 	import LandingOrbitingCircles from './landing-orbiting-circles.svelte';
 
 	interface Integration {

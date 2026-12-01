@@ -4,14 +4,13 @@
 	import TerminalIcon from '@lucide/svelte/icons/terminal';
 	import { resolve } from '$app/paths';
 	import type { PageData } from './$types';
-	import AppLogo from '$lib/components/app-logo.svelte';
-	import LandingNav from '$lib/components/landing/landing-nav.svelte';
-	import WaitlistForm from '$lib/components/waitlist-form.svelte';
-	import { env } from '$env/dynamic/public';
-	import { getBrowserTelemetry } from '$lib/telemetry-browser';
-	import * as Accordion from '$lib/components/ui/accordion';
-	import { Badge } from '$lib/components/ui/badge';
-	import { Button } from '$lib/components/ui/button';
+	import AppLogo from '#lib/components/app-logo.svelte';
+	import LandingNav from '#lib/components/landing/landing-nav.svelte';
+	import WaitlistForm from '#lib/components/waitlist-form.svelte';
+	import { getBrowserTelemetry } from '#lib/telemetry-browser.ts';
+	import * as Accordion from '#lib/components/ui/accordion/index.ts';
+	import { Badge } from '#lib/components/ui/badge/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
 	import {
 		APP_DESCRIPTION,
 		APP_NAME,
@@ -20,7 +19,7 @@
 		APP_SOCIAL_TITLE,
 		APP_TWITTER_CARD,
 		APP_URL
-	} from '$lib/constants';
+	} from '#lib/constants.ts';
 
 	let { data }: { data: PageData } = $props();
 	let createCommandCopied = $state(false);
@@ -29,14 +28,13 @@
 	const docsUrl = 'https://github.com/rodrgds/productplate/blob/main/README.md';
 	const securityUrl = 'https://github.com/rodrgds/productplate/blob/main/SECURITY.md';
 	const kickstartUrl = 'https://github.com/rodrgds/productplate/blob/main/START_HERE.md';
-	const to = {
-		demo: resolve('/auth/demo')
-	};
+	const to = { demo: resolve('auth/demo') };
+
 	function captureLandingCta(source: string) {
-		getBrowserTelemetry(env.PUBLIC_POSTHOG_KEY, env.PUBLIC_POSTHOG_HOST).capture(
-			'landing_cta_clicked',
-			{ path: location.pathname, source }
-		);
+		getBrowserTelemetry().capture('landing_cta_clicked', {
+			path: location.pathname,
+			source
+		});
 	}
 	async function copyCreateCommand(source: string) {
 		await navigator.clipboard.writeText('bun create product-plate my-app');
@@ -86,16 +84,30 @@
 			label: 'Application',
 			value: 'SvelteKit 2, Svelte 5, TypeScript, Tailwind CSS v4, shadcn-svelte'
 		},
-		{ label: 'Backend', value: 'Convex functions, realtime data, storage, typed APIs' },
+
+		{
+			label: 'Backend',
+			value: 'Convex functions, realtime data, storage, typed APIs'
+		},
+
 		{
 			label: 'Accounts',
 			value: 'Better Auth with email, password, OAuth wiring, and protected routes'
 		},
-		{ label: 'Revenue', value: 'Autumn billing with checkout and customer portal patterns' },
-		{ label: 'AI', value: 'Vercel AI SDK, streaming assistant UI, Markdown, and tool calls' },
+
+		{
+			label: 'Revenue',
+			value: 'Autumn billing with checkout and customer portal patterns'
+		},
+
+		{
+			label: 'AI',
+			value: 'Vercel AI SDK, streaming assistant UI, Markdown, and tool calls'
+		},
+
 		{
 			label: 'Delivery',
-			value: 'Bun, Vitest, Playwright, opt-in PWA support, and Cloudflare Pages'
+			value: 'Bun, Vitest, Playwright, and Cloudflare Workers'
 		}
 	] as const;
 
@@ -125,7 +137,7 @@
 		{
 			question: 'What works before I customize it?',
 			answer:
-				'Authentication, onboarding, profiles, protected routes, billing scaffolding, realtime Convex data, file uploads, AI chat patterns, tests, opt-in PWA support, and Cloudflare deployment configuration are already in the repository.'
+				'Authentication, onboarding, profiles, protected routes, billing scaffolding, realtime Convex data, file uploads, AI chat patterns, tests, and Cloudflare deployment configuration are already in the repository.'
 		},
 		{
 			question: 'Do I need to adopt a framework on top of SvelteKit?',
@@ -183,6 +195,7 @@
 					>
 						SvelteKit starter, ready to become your product.
 					</h1>
+
 					<p class="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground sm:text-xl">
 						Generate a focused prelaunch, solo, team, or AI product with auth, billing, data, tests,
 						and deployment already connected.
@@ -332,9 +345,11 @@
 			>
 				<div>
 					<p class="text-sm font-semibold text-[var(--signal-soft)]">The useful difference</p>
+
 					<h2 class="mt-4 text-4xl leading-tight font-semibold text-balance sm:text-5xl">
 						Clone it. Brief it. Make it yours.
 					</h2>
+
 					<p
 						class="mt-5 max-w-xl text-lg leading-8 text-[color-mix(in_oklch,var(--signal-foreground)_72%,transparent)]"
 					>
@@ -514,7 +529,9 @@
 			</div>
 			<div class="flex flex-wrap gap-x-6 gap-y-2">
 				<a href={githubUrl} class="hover:text-foreground">GitHub</a>
-				<a href={resolve('/components')} class="hover:text-foreground">Components</a>
+
+				<a href={resolve('components')} class="hover:text-foreground">Components</a>
+
 				<a href={docsUrl} class="hover:text-foreground">Documentation</a>
 				<a href={securityUrl} class="hover:text-foreground">Security</a>
 			</div>

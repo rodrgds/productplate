@@ -4,9 +4,9 @@
 	import type { StyleSpecification } from 'maplibre-gl';
 	import { mode } from 'mode-watcher';
 	import { MapLibre, Marker, NavigationControl, ScaleControl } from 'svelte-maplibre-gl';
-	import { APP_NAME } from '$lib/constants.js';
-	import { Separator } from '$lib/components/ui/separator/index.js';
-	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
+	import { APP_NAME } from '#lib/constants.js';
+	import { Separator } from '#lib/components/ui/separator/index.js';
+	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
 
 	interface DemoMarker {
 		id: string;

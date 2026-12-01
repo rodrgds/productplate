@@ -8,7 +8,7 @@ import schema from './schema';
 import betterAuthSchema from './betterAuth/schema';
 import type { Doc } from './_generated/dataModel';
 
-const modules = import.meta.glob('./**/!(*.test).ts');
+const modules = import.meta.glob(['./**/*.*s', '!./**/*.test.ts']);
 const betterAuthModules = import.meta.glob('./betterAuth/**/*.ts');
 
 function createTestBackend() {
@@ -74,7 +74,8 @@ async function createAuthenticatedUser(
 	};
 }
 
-describe('authorization boundaries', () => {
+// The first tests transform Better Auth and the Convex modules cold, which can take a while.
+describe('authorization boundaries', { timeout: 30_000 }, () => {
 	test('demo profiles are tagged with an expiration time', async () => {
 		const t = createTestBackend();
 		const demo = await createAuthenticatedUser(t, {

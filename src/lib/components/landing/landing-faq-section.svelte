@@ -1,6 +1,6 @@
 <script lang="ts">
-	import * as Accordion from '$lib/components/ui/accordion';
-	import { Badge } from '$lib/components/ui/badge';
+	import * as Accordion from '#lib/components/ui/accordion/index.ts';
+	import { Badge } from '#lib/components/ui/badge/index.ts';
 
 	interface FaqItem {
 		question: string;

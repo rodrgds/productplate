@@ -3,10 +3,10 @@
 	import { resolve } from '$app/paths';
 	import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
 	import LayersIcon from '@lucide/svelte/icons/layers-3';
-	import LandingNav from '$lib/components/landing/landing-nav.svelte';
-	import LandingFooter from '$lib/components/landing/landing-footer.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { APP_URL } from '$lib/constants';
+	import LandingNav from '#lib/components/landing/landing-nav.svelte';
+	import LandingFooter from '#lib/components/landing/landing-footer.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { APP_URL } from '#lib/constants.ts';
 	import { categories, getCategory } from '../registry';
 
 	let current = $derived(getCategory(page.params.category ?? ''));
@@ -38,13 +38,13 @@
 			<section class="border-b">
 				<div class="mx-auto max-w-7xl px-6 py-10">
 					<nav class="category-nav" aria-label="Component categories">
-						<a href={resolve('/components')} class="category-tab category-tab-index">
-							<ArrowLeftIcon class="size-3.5" />
-							Index
-						</a>
+						<a href={resolve('components')} class="category-tab category-tab-index"
+							><ArrowLeftIcon class="size-3.5" /> Index</a
+						>
+
 						{#each categories as category (category.id)}
 							<a
-								href={resolve(`/components/${category.id}`)}
+								href={resolve(`components/${category.id}`)}
 								class="category-tab"
 								class:category-tab-active={category.id === current.id}
 								aria-current={category.id === current.id ? 'page' : undefined}
@@ -81,7 +81,8 @@
 							<p>Variant {index + 1} of {current.components.length}</p>
 							<h2 id={`${entry.key}-heading`}>{entry.label}</h2>
 						</div>
-						<Button href={resolve('/auth/demo')} variant="outline" size="sm">Open demo</Button>
+
+						<Button href={resolve('auth/demo')} variant="outline" size="sm">Open demo</Button>
 					</div>
 					<div class="variant-preview">
 						<Component />
@@ -96,7 +97,7 @@
 						That category does not exist. Pick one from the index.
 					</p>
 					<a
-						href={resolve('/components')}
+						href={resolve('components')}
 						class="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-foreground underline-offset-4 hover:underline"
 					>
 						Back to components

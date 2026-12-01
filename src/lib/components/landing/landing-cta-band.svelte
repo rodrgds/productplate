@@ -1,7 +1,7 @@
 <script lang="ts">
 	import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
 	import { resolve } from '$app/paths';
-	import { Button } from '$lib/components/ui/button';
+	import { Button } from '#lib/components/ui/button/index.ts';
 
 	interface Props {
 		title?: string;
@@ -20,9 +20,9 @@
 		image = 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=80',
 		imageAlt = 'Product dashboard preview',
 		primaryLabel = 'Use demo account',
-		primaryHref = resolve('/auth/demo'),
+		primaryHref = resolve('auth/demo'),
 		secondaryLabel = 'Browse components',
-		secondaryHref = resolve('/components')
+		secondaryHref = resolve('components')
 	}: Props = $props();
 </script>
 

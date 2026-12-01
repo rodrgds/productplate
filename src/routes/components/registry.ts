@@ -20,7 +20,7 @@ import {
 	LandingStatsStrip,
 	LandingTestimonialMarquee,
 	LandingTestimonialWall
-} from '$lib/components/landing';
+} from '#lib/components/landing/index.ts';
 import type { Component } from 'svelte';
 
 export interface ShowcaseEntry {

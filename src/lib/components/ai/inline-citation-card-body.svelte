@@ -1,6 +1,6 @@
 <script lang="ts">
-	import * as HoverCard from '$lib/components/ui/hover-card/index.js';
-	import { cn } from '$lib/utils.js';
+	import * as HoverCard from '#lib/components/ui/hover-card/index.js';
+	import { cn } from '#lib/utils.js';
 	import type { ComponentProps } from 'svelte';
 
 	let {

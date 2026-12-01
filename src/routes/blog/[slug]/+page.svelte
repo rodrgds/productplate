@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { APP_URL } from '$lib/constants';
-	import PublicPageShell from '$lib/components/public-page-shell.svelte';
-	import Seo from '$lib/components/seo.svelte';
+	import { APP_URL } from '#lib/constants.ts';
+	import PublicPageShell from '#lib/components/public-page-shell.svelte';
+	import Seo from '#lib/components/seo.svelte';
 	import type { Component } from 'svelte';
 	import type { PageData } from './$types';
 

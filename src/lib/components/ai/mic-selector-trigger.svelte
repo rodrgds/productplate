@@ -1,6 +1,6 @@
 <script lang="ts">
-	import * as Popover from '$lib/components/ui/popover/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
+	import * as Popover from '#lib/components/ui/popover/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import { ChevronsUpDownIcon } from '@lucide/svelte';
 	import { useMicSelector } from './ai-contexts.js';
 	import type { ComponentProps } from 'svelte';

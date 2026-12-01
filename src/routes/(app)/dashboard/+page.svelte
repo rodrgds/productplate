@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { api } from '$convex/_generated/api.js';
-	import { APP_NAME } from '$lib/constants.js';
-	import { resolveAppPath } from '$lib/utils.js';
-	import { isDemoAccountEmail } from '$lib/demo-account.js';
-	import { Badge } from '$lib/components/ui/badge/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Separator } from '$lib/components/ui/separator/index.js';
-	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
+	import { api } from '#convex/_generated/api.js';
+	import { APP_NAME } from '#lib/constants.js';
+	import { resolveAppPath } from '#lib/utils.js';
+	import { isDemoAccountEmail } from '#lib/demo-account.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Separator } from '#lib/components/ui/separator/index.js';
+	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
 	import {
 		ArrowUpRight,
 		Bot,
@@ -187,6 +187,7 @@
 					{/if}
 					<div class="min-w-0">
 						<p class="text-sm font-medium">Account</p>
+
 						<p class="mt-0.5 text-sm break-all text-muted-foreground">
 							{currentUserResponse.isLoading ? 'Connecting...' : (user?.email ?? 'Unavailable')}
 						</p>
@@ -235,8 +236,9 @@
 			</div>
 
 			<div class="flex flex-col gap-2 border-t p-4 sm:flex-row lg:flex-col xl:flex-row">
-				<Button href={resolve('/workspace')} class="flex-1">Open workspace</Button>
-				<Button href={resolve('/settings')} variant="outline" class="flex-1">Edit profile</Button>
+				<Button href={resolve('workspace')} class="flex-1">Open workspace</Button>
+
+				<Button href={resolve('settings')} variant="outline" class="flex-1">Edit profile</Button>
 			</div>
 		</aside>
 	</div>

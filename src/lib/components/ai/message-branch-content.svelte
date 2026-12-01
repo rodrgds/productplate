@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { useMessageBranch } from './message-branch.svelte';
-	import { cn } from '$lib/utils.js';
+	import { cn } from '#lib/utils.js';
 
 	let { children = [] }: { children?: Snippet<[number]>[] } = $props();
 

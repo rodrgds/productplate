@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import AppLogo from '$lib/components/app-logo.svelte';
-	import { APP_NAME } from '$lib/constants';
+	import AppLogo from '#lib/components/app-logo.svelte';
+	import { APP_NAME } from '#lib/constants.ts';
 
 	interface Props {
 		brand?: string;
@@ -11,29 +11,29 @@
 		{
 			title: 'Starter',
 			links: [
-				{ label: 'Home', href: '/' },
-				{ label: 'Docs', href: '/docs' },
-				{ label: 'Changelog', href: '/changelog' }
+				{ label: 'Home', href: resolve('/') },
+				{ label: 'Docs', href: resolve('docs') },
+				{ label: 'Changelog', href: resolve('changelog') }
 			]
 		},
 		{
 			title: 'Components',
 			links: [
-				{ label: 'All components', href: '/components' },
-				{ label: 'Hero', href: '/components/hero' },
-				{ label: 'Features', href: '/components/features' },
-				{ label: 'Proof', href: '/components/proof' },
-				{ label: 'Pricing', href: '/components/pricing' },
-				{ label: 'FAQ', href: '/components/faq' }
+				{ label: 'All components', href: resolve('components') },
+				{ label: 'Hero', href: resolve('components/hero') },
+				{ label: 'Features', href: resolve('components/features') },
+				{ label: 'Proof', href: resolve('components/proof') },
+				{ label: 'Pricing', href: resolve('components/pricing') },
+				{ label: 'FAQ', href: resolve('components/faq') }
 			]
 		},
 		{
 			title: 'Explore',
 			links: [
-				{ label: 'Theme builder', href: '/theme-builder' },
-				{ label: 'Live demo', href: '/auth/demo' },
-				{ label: 'Sign up', href: '/auth/sign-up' },
-				{ label: 'Sign in', href: '/auth/sign-in' }
+				{ label: 'Theme builder', href: resolve('theme-builder') },
+				{ label: 'Live demo', href: resolve('auth/demo') },
+				{ label: 'Sign up', href: resolve('auth/sign-up') },
+				{ label: 'Sign in', href: resolve('auth/sign-in') }
 			]
 		}
 	] as const;
@@ -61,7 +61,7 @@
 						{#each group.links as link (link.label)}
 							<li>
 								<a
-									href={resolve(link.href)}
+									href={link.href}
 									class="text-sm text-muted-foreground transition-colors hover:text-foreground"
 								>
 									{link.label}

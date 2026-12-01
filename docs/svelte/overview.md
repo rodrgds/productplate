@@ -131,7 +131,7 @@ let { error = null, customPrompt = '' }: Props = $props();
 
 - Use Tailwind CSS v4 for utility-first styling approach.
 - Use shadcn-svelte components for prebuilt, customizable UI elements.
-- Import Shadcn components from `$lib/components/ui`.
+- Import Shadcn components from `#lib/components/ui`.
 - Install new ones with `bunx --bun shadcn-svelte@latest add <component_name>`. The documentation is available at https://shadcn-svelte.com/docs/installation/sveltekit.
 - Use Svelte's built-in transition and animation features.
 - Use Lucide for icons.
@@ -252,11 +252,11 @@ This project uses `@sveltejs/enhanced-img` for optimized image handling. Always 
 
   ```typescript
   // ✅ Correct - use ?enhanced for optimization
-  import heroImage from '$lib/assets/images/hero.png?enhanced';
-  import avatarImg from '$lib/assets/images/avatar.jpg?enhanced';
+  import heroImage from '#lib/assets/images/hero.png?enhanced';
+  import avatarImg from '#lib/assets/images/avatar.jpg?enhanced';
 
   // ❌ Wrong - regular imports don't get optimized
-  import heroImage from '$lib/assets/images/hero.png';
+  import heroImage from '#lib/assets/images/hero.png';
   ```
 
 - Use `<enhanced:img>` instead of regular `<img>` tags:
@@ -285,7 +285,7 @@ This project uses `@sveltejs/enhanced-img` for optimized image handling. Always 
 
 - **Use appropriate CSS classes**: `object-cover`, `rounded-full`, responsive width classes
 
-- **Image organization**: Store images in `$lib/assets/images/` directory with descriptive filenames
+- **Image organization**: Store images in `#lib/assets/images/` directory with descriptive filenames
 
 - **Common patterns**:
 
@@ -358,7 +358,7 @@ export const actions = {
 };
 
 // 3. In component
-import * as Form from '$lib/components/ui/form';
+import * as Form from '#lib/components/ui/form/index.ts';
 import { formFieldProxy, superForm } from 'sveltekit-superforms';
 import { zodClient } from 'sveltekit-superforms/adapters';
 

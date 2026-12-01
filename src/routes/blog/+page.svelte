@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { APP_NAME, APP_URL } from '$lib/constants';
-	import PublicPageShell from '$lib/components/public-page-shell.svelte';
-	import Seo from '$lib/components/seo.svelte';
+	import { APP_NAME, APP_URL } from '#lib/constants.ts';
+	import PublicPageShell from '#lib/components/public-page-shell.svelte';
+	import Seo from '#lib/components/seo.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();

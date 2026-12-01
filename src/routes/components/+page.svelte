@@ -4,10 +4,10 @@
 	import CodeIcon from '@lucide/svelte/icons/code-2';
 	import LayoutTemplateIcon from '@lucide/svelte/icons/layout-template';
 	import { resolve } from '$app/paths';
-	import LandingNav from '$lib/components/landing/landing-nav.svelte';
-	import LandingFooter from '$lib/components/landing/landing-footer.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { APP_DESCRIPTION, APP_NAME, APP_URL } from '$lib/constants';
+	import LandingNav from '#lib/components/landing/landing-nav.svelte';
+	import LandingFooter from '#lib/components/landing/landing-footer.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { APP_DESCRIPTION, APP_NAME, APP_URL } from '#lib/constants.ts';
 	import { categories } from './registry';
 
 	const componentCount = categories.reduce(
@@ -15,11 +15,7 @@
 		0
 	);
 	const featuredCategories = categories.slice(0, 4);
-
-	const to = {
-		home: resolve('/'),
-		hero: resolve('/components/hero')
-	};
+	const to = { home: resolve('/'), hero: resolve('components/hero') };
 </script>
 
 <svelte:head>
@@ -86,7 +82,7 @@
 			<div class="mx-auto max-w-7xl px-6">
 				<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 					{#each featuredCategories as category (category.id)}
-						<a href={resolve(`/components/${category.id}`)} class="featured-card">
+						<a href={resolve(`components/${category.id}`)} class="featured-card">
 							<span>{category.title}</span>
 							<ArrowRightIcon class="size-4" />
 						</a>
@@ -95,7 +91,7 @@
 
 				<div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 					{#each categories as category (category.id)}
-						<a href={resolve(`/components/${category.id}`)} class="category-card">
+						<a href={resolve(`components/${category.id}`)} class="category-card">
 							<div class="category-card-top">
 								<h2>{category.title}</h2>
 								<ArrowRightIcon class="size-4 transition-transform" />

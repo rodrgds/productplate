@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { HTMLAttributes } from 'svelte/elements';
-	import { cn } from '$lib/utils.js';
+	import { cn } from '#lib/utils.js';
 	import { useMicSelector } from './ai-contexts.js';
 	import MicSelectorLabel from './mic-selector-label.svelte';
 

@@ -4,8 +4,8 @@
 	import Code2Icon from '@lucide/svelte/icons/code-2';
 	import Layers3Icon from '@lucide/svelte/icons/layers-3';
 	import { resolve } from '$app/paths';
-	import { Badge } from '$lib/components/ui/badge';
-	import { Button } from '$lib/components/ui/button';
+	import { Badge } from '#lib/components/ui/badge/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
 
 	interface HeroAction {
 		label: string;
@@ -31,7 +31,7 @@
 		title = 'Landing component library',
 		description = 'A catalog of marketing sections for SaaS starters: heroes, proof, feature systems, pricing, FAQs, CTAs, and motion patterns that live in your repo.',
 		actions = [
-			{ label: 'Use the components', href: resolve('/auth/sign-up') },
+			{ label: 'Use the components', href: resolve('auth/sign-up') },
 			{
 				label: 'View source',
 				href: 'https://github.com/rodrgds/productplate',
@@ -57,6 +57,7 @@
 
 <section class="relative overflow-hidden border-b">
 	<div class="landing-component-grid pointer-events-none absolute inset-0 opacity-70"></div>
+
 	<div
 		class="mx-auto grid max-w-7xl gap-14 px-6 py-20 sm:py-24 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:py-28"
 	>

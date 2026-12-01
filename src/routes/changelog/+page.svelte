@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { APP_NAME, APP_URL } from '$lib/constants.js';
+	import { APP_NAME, APP_URL } from '#lib/constants.js';
 	import type { PageData } from './$types';
-	import PublicPageShell from '$lib/components/public-page-shell.svelte';
+	import PublicPageShell from '#lib/components/public-page-shell.svelte';
 
 	let { data }: { data: PageData } = $props();
 </script>

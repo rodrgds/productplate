@@ -11,16 +11,16 @@
 		Volume2
 	} from '@lucide/svelte';
 
-	import * as Avatar from '$lib/components/ui/avatar/index.js';
-	import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
-	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
-	import { authClient } from '$lib/auth-client.js';
+	import * as Avatar from '#lib/components/ui/avatar/index.js';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
+	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
+	import { authClient } from '#lib/auth-client.js';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import type { ResolvedPathname } from '$app/types';
 	import { setMode, resetMode } from 'mode-watcher';
-	import { soundPreferences } from '$lib/sound-preferences.svelte.js';
-	import { env } from '$env/dynamic/public';
-	import { getBrowserTelemetry } from '$lib/telemetry-browser';
+	import { soundPreferences } from '#lib/sound-preferences.svelte.js';
+	import { getBrowserTelemetry } from '#lib/telemetry-browser.ts';
 
 	let { user }: { user: { name: string; email: string; avatar: string } } = $props();
 
@@ -39,16 +39,16 @@
 		try {
 			sidebar.setOpenMobile(false);
 			await authClient.signOut();
-			getBrowserTelemetry(env.PUBLIC_POSTHOG_KEY, env.PUBLIC_POSTHOG_HOST).reset();
-			goto(resolve('/auth/sign-in'));
+			getBrowserTelemetry().reset();
+			goto(resolve('auth/sign-in'));
 		} catch (e) {
 			console.error('Failed to sign out', e);
 		}
 	}
 
-	function navigateTo(path: '/settings' | '/billing') {
+	function navigateTo(path: ResolvedPathname) {
 		sidebar.setOpenMobile(false);
-		return goto(resolve(path));
+		return goto(path);
 	}
 </script>
 
@@ -99,11 +99,11 @@
 				</DropdownMenu.Label>
 				<DropdownMenu.Separator />
 				<DropdownMenu.Group>
-					<DropdownMenu.Item onSelect={() => navigateTo('/settings')}>
+					<DropdownMenu.Item onSelect={() => navigateTo(resolve('settings'))}>
 						<CircleUser />
 						Account
 					</DropdownMenu.Item>
-					<DropdownMenu.Item onSelect={() => navigateTo('/billing')}>
+					<DropdownMenu.Item onSelect={() => navigateTo(resolve('billing'))}>
 						<CreditCard />
 						Billing
 					</DropdownMenu.Item>

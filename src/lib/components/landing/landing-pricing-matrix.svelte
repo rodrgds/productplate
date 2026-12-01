@@ -3,11 +3,11 @@
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 	import InfoIcon from '@lucide/svelte/icons/info';
 	import XIcon from '@lucide/svelte/icons/x';
-	import { Badge } from '$lib/components/ui/badge';
-	import { Button } from '$lib/components/ui/button';
-	import * as Collapsible from '$lib/components/ui/collapsible';
-	import * as Tabs from '$lib/components/ui/tabs';
-	import * as Tooltip from '$lib/components/ui/tooltip';
+	import { Badge } from '#lib/components/ui/badge/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import * as Collapsible from '#lib/components/ui/collapsible/index.ts';
+	import * as Tabs from '#lib/components/ui/tabs/index.ts';
+	import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
 
 	type Billing = 'monthly' | 'annually';
 

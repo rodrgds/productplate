@@ -29,7 +29,7 @@ export const APP_KEYWORDS = [
 	'Tailwind CSS v4',
 	'shadcn-svelte',
 	'AI SDK',
-	'Cloudflare Pages',
+	'Cloudflare Workers',
 	'Bun'
 ] as const;
 

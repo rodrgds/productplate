@@ -2,7 +2,7 @@
 	import type { HTMLAttributes } from 'svelte/elements';
 	import type { AttachmentData } from './attachment-utils.js';
 	import { getMediaCategory, useAttachmentsContext, attachmentKey } from './attachment-utils.js';
-	import { cn } from '$lib/utils.js';
+	import { cn } from '#lib/utils.js';
 	import { setContext } from 'svelte';
 
 	let {

@@ -2,12 +2,12 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { APP_NAME } from '$lib/constants.js';
-	import { api } from '$convex/_generated/api.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import * as Card from '$lib/components/ui/card/index.js';
-	import { Separator } from '$lib/components/ui/separator/index.js';
-	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
+	import { APP_NAME } from '#lib/constants.js';
+	import { api } from '#convex/_generated/api.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import { Separator } from '#lib/components/ui/separator/index.js';
+	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
 	import { useConvexClient, useQuery } from 'convex-svelte';
 	import { MailCheck } from '@lucide/svelte';
 
@@ -29,7 +29,7 @@
 		try {
 			await convex.mutation(api.organizations.acceptInvite, { token });
 			message = 'Invite accepted.';
-			await goto(resolve('/workspace'));
+			await goto(resolve('workspace'));
 		} catch (cause) {
 			error = cause instanceof Error ? cause.message : String(cause);
 		} finally {

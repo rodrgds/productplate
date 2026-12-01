@@ -1,14 +1,13 @@
 <script lang="ts">
-	import { env } from '$env/dynamic/public';
 	import { onMount } from 'svelte';
-	import { getBrowserTelemetry } from '$lib/telemetry-browser';
+	import { analyticsConfigured, getBrowserTelemetry } from '#lib/telemetry-browser.ts';
 
 	let visible = $state(false);
 	let telemetry: ReturnType<typeof getBrowserTelemetry> | undefined;
 
 	onMount(() => {
-		if (!env.PUBLIC_POSTHOG_KEY) return;
-		telemetry = getBrowserTelemetry(env.PUBLIC_POSTHOG_KEY, env.PUBLIC_POSTHOG_HOST);
+		if (!analyticsConfigured) return;
+		telemetry = getBrowserTelemetry();
 		visible = telemetry.getConsent() === 'required';
 	});
 
