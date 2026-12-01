@@ -20,7 +20,7 @@ Product Plate is a public SvelteKit starter with a connected frontend, Convex ba
 - The hosted `/auth/demo` entrypoint creates a fresh disposable demo account per visitor and should be deleted or replaced during kickstart.
 - `_template_options` stores inactive scaffolds for alternate billing and marketing choices. Convex is the only data layer. The final app should keep one active billing provider and remove unused options.
 - Public docs, blog, changelog, legal pages, component gallery, theme builder, workspace, developer, and admin screens are starter surfaces. Kickstart should keep only the ones that support the selected product.
-- Default stack: SvelteKit, Svelte 5, Convex, Better Auth, Autumn, Tailwind CSS v4, shadcn-svelte, Bun, Cloudflare Pages.
+- Default stack: SvelteKit, Svelte 5, Convex, Better Auth, Autumn, Tailwind CSS v4, shadcn-svelte, Bun, Cloudflare Workers.
 - Current platform patterns include organizations, invites, entitlements, notifications, hashed API keys, request IDs, security headers, and optional request logging.
 
 ## Brand Personality

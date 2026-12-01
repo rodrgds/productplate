@@ -2,7 +2,7 @@
 
 ## Core Technologies
 
-- Frontend: SvelteKit ^2.30 with Svelte 5.
+- Frontend: SvelteKit 3 with Svelte 5 and Vite 8, deployed to Cloudflare Workers.
 - Backend: Convex (database, serverless functions, real-time).
 - Styling: Tailwind CSS v4 with shadcn-svelte components.
 - Package Manager: bun.
@@ -14,6 +14,10 @@
 - Backend Development: Convex backend logic lives in the `src/convex/` directory.
 - File-based Routing: Use SvelteKit's file-based routing system in `src/routes/`.
 - Shared Code: Place reusable code in `src/lib/`.
+- Imports: use `#lib/...` and `#convex/...` subpath imports (package.json `imports`), not `$lib` or relative paths across folders.
+- Environment: declare every variable in `src/env.ts` and import it from `$app/env/public` or `$app/env/private`. `PUBLIC_CONVEX_URL` and `GIT_SHA` are inlined at build time. Convex functions read their own variables, set with `bunx convex env set`.
+- CSP: inline scripts are blocked. A script that must run before paint goes in a static string, rendered with `{@html}` and allowed by hash in `vite.config.ts` (see `src/lib/color-scheme.ts`).
+- Auth on the server: `src/hooks.server.ts` resolves the Convex JWT through `#lib/server/convex-token.ts`, which exchanges the Better Auth session when the JWT cookie is missing or expired. Server loads use `locals.token`.
 - Use `git mv` instead of creating a new file and deleting the old one or just `mv` if moving existing files that have been committed already.
 - Do not commit changes on your own. An explicit user request to commit authorizes it despite this default; otherwise humans commit after approval.
 - Before making edits in files involving Svelte 5 or Convex, make sure you read the svelte/overview.md and convex.md documentation or you have it in your context.
