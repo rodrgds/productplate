@@ -80,7 +80,6 @@ const showcaseDependencies = [
 	'@xyflow/svelte',
 	'maplibre-gl',
 	'prosekit',
-	'svelte-maplibre-gl',
 	'three'
 ];
 
