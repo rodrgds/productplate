@@ -171,10 +171,10 @@
 	--ring: oklch(0.59 0.01 95);
 	--signal: oklch(0.62 0.19 42);
 	/* Darker signal for large fills and small text, so both pass WCAG AA on light surfaces. */
-	--signal-strong: oklch(0.52 0.17 40);
+	--signal-strong: oklch(0.52 0.171 42);
 	--signal-text: oklch(0.54 0.18 42);
 	--signal-foreground: oklch(0.985 0.006 60);
-	--signal-soft: oklch(0.93 0.05 62);
+	--signal-soft: oklch(0.93 0.048 42);
 	--chart-1: oklch(0.646 0.222 41.116);
 	--chart-2: oklch(0.6 0.118 184.704);
 	--chart-3: oklch(0.398 0.07 227.392);
