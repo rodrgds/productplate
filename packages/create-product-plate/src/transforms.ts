@@ -381,7 +381,14 @@ ${authEnvironment}jobs:
       - uses: oven-sh/setup-bun@v2
         with: { bun-version: 1.3.13 }
       - run: bun install --frozen-lockfile
-      - run: bunx playwright install --with-deps chromium
+      - name: Install browser
+        run: |
+          for attempt in 1 2 3; do
+            bunx playwright install --with-deps chromium && exit 0
+            echo "Browser install attempt $attempt failed, retrying." >&2
+            sleep $((attempt * 20))
+          done
+          exit 1
       - run: bun run lint
       - run: bun run check
       - run: bun run test:unit
