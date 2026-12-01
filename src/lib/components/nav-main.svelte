@@ -4,7 +4,10 @@
 	import { resolveAppPath } from '#lib/utils.js';
 	import { page } from '$app/state';
 
-	let { items }: { items: { title: string; url: string; icon?: LucideIcon }[] } = $props();
+	let {
+		items,
+		label
+	}: { items: { title: string; url: string; icon?: LucideIcon }[]; label?: string } = $props();
 	const sidebar = Sidebar.useSidebar();
 
 	function closeMobileSidebar() {
@@ -19,6 +22,7 @@
 </script>
 
 <Sidebar.Group>
+	{#if label}<Sidebar.GroupLabel>{label}</Sidebar.GroupLabel>{/if}
 	<Sidebar.GroupContent class="flex flex-col gap-2">
 		<Sidebar.Menu>
 			{#each items as item (item.title)}

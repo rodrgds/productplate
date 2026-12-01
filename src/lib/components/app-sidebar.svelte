@@ -61,43 +61,27 @@
 	const isAdmin = $derived(user?.role === 'admin');
 	const isDemo = $derived(isDemoAccountEmail(user?.email));
 
-	const navMainData = [
+	const workspaceNav = [
 		{ title: 'Dashboard', url: '/dashboard', icon: LayoutDashboard },
 		{ title: 'Billing', url: '/billing', icon: CreditCard },
 		{ title: 'Workspace', url: '/workspace', icon: Building2 },
-		{ title: 'Developer', url: '/developer', icon: Code2 },
-		{
-			title: 'Assistant',
-			url: '/assistant',
-			icon: MessageSquareText
-		},
-		{
-			title: 'Editor',
-			url: '/editor',
-			icon: PenLine
-		},
-		{
-			title: 'Flow',
-			url: '/flow',
-			icon: GitBranch
-		},
-		{
-			title: 'Map',
-			url: '/map',
-			icon: MapPinned
-		},
-		{
-			title: 'Threlte',
-			url: '/threlte',
-			icon: Cuboid
-		}
+		{ title: 'Developer', url: '/developer', icon: Code2 }
+	];
+
+	const examplesNav = [
+		{ title: 'Assistant', url: '/assistant', icon: MessageSquareText },
+		{ title: 'Editor', url: '/editor', icon: PenLine },
+		{ title: 'Flow', url: '/flow', icon: GitBranch },
+		{ title: 'Map', url: '/map', icon: MapPinned },
+		{ title: '3D scene', url: '/threlte', icon: Cuboid }
 	];
 
 	const data = $derived.by(() => ({
 		user: userData,
-		navMain: isDemo
-			? navMainData.filter((item) => !['Billing', 'Developer'].includes(item.title))
-			: navMainData,
+		navWorkspace: isDemo
+			? workspaceNav.filter((item) => !['Billing', 'Developer'].includes(item.title))
+			: workspaceNav,
+		navExamples: examplesNav,
 		navSecondary: [{ title: 'Settings', url: '/settings', icon: Settings }],
 		admin: [
 			{ name: 'Users', url: '/admin/users', icon: Users },
@@ -140,7 +124,8 @@
 		{/if}
 	</Sidebar.Header>
 	<Sidebar.Content>
-		<NavMain items={data.navMain} />
+		<NavMain label="Workspace" items={data.navWorkspace} />
+		<NavMain label="Examples" items={data.navExamples} />
 		{#if isAdmin}
 			<NavAdmin items={data.admin} />
 		{/if}

@@ -9,10 +9,10 @@
 	import { Separator } from '#lib/components/ui/separator/index.js';
 	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
 	import {
-		ArrowUpRight,
 		Bot,
 		Building2,
 		CheckCircle2,
+		ChevronRight,
 		CircleDashed,
 		Code2,
 		CreditCard,
@@ -33,6 +33,11 @@
 		hideForDemo?: boolean;
 	}
 
+	interface WorkbenchGroup {
+		label: string;
+		links: readonly WorkbenchLink[];
+	}
+
 	const currentUserResponse = useQuery(api.auth.getCurrentUser, {});
 	const profileResponse = useQuery(api.userProfiles.getCurrent, {});
 	const workspaceResponse = useQuery(api.organizations.getCurrent, {});
@@ -46,60 +51,77 @@
 	let isDemo = $derived(isDemoAccountEmail(user?.email));
 	let displayName = $derived(profile?.displayName || user?.name || 'there');
 
-	const workbenchLinks = [
+	const workbenchGroups = [
 		{
-			title: 'Workspace',
-			description: 'Manage members, roles, invites, and notifications.',
-			href: '/workspace',
-			icon: Building2
+			label: 'Workspace',
+			links: [
+				{
+					title: 'Workspace',
+					description: 'Members, roles, invites, and notifications.',
+					href: '/workspace',
+					icon: Building2
+				},
+				{
+					title: 'Billing',
+					description: 'Plans, workspace limits, and the customer portal.',
+					href: '/billing',
+					icon: CreditCard,
+					hideForDemo: true
+				},
+				{
+					title: 'Developer',
+					description: 'Scoped API keys and the request contract.',
+					href: '/developer',
+					icon: Code2,
+					hideForDemo: true
+				}
+			]
 		},
 		{
-			title: 'Developer',
-			description: 'Issue scoped API keys and inspect the request contract.',
-			href: '/developer',
-			icon: Code2,
-			hideForDemo: true
-		},
-		{
-			title: 'Billing',
-			description: 'Review plans, entitlements, checkout, and the customer portal.',
-			href: '/billing',
-			icon: CreditCard,
-			hideForDemo: true
-		},
-		{
-			title: 'Assistant',
-			description: 'Try the streaming AI route and its calculator tool.',
-			href: '/assistant',
-			icon: Bot
-		},
-		{
-			title: 'Editor',
-			description: 'Inspect the ProseKit rich-text starter surface.',
-			href: '/editor',
-			icon: PenLine
-		},
-		{
-			title: 'Flow',
-			description: 'Explore the Svelte Flow canvas integration.',
-			href: '/flow',
-			icon: GitBranch
-		},
-		{
-			title: 'Map',
-			description: 'Open the themed MapLibre route and controls.',
-			href: '/map',
-			icon: MapPinned
-		},
-		{
-			title: 'Threlte',
-			description: 'Review the interactive 3D starter scene.',
-			href: '/threlte',
-			icon: Cuboid
+			label: 'Examples',
+			links: [
+				{
+					title: 'Assistant',
+					description: 'Streaming AI chat with a calculator tool.',
+					href: '/assistant',
+					icon: Bot
+				},
+				{
+					title: 'Editor',
+					description: 'Rich-text editing with ProseKit.',
+					href: '/editor',
+					icon: PenLine
+				},
+				{
+					title: 'Flow',
+					description: 'A node canvas built with Svelte Flow.',
+					href: '/flow',
+					icon: GitBranch
+				},
+				{
+					title: 'Map',
+					description: 'A themed MapLibre map with controls.',
+					href: '/map',
+					icon: MapPinned
+				},
+				{
+					title: '3D scene',
+					description: 'An interactive Threlte scene.',
+					href: '/threlte',
+					icon: Cuboid
+				}
+			]
 		}
-	] satisfies readonly WorkbenchLink[];
+	] satisfies readonly WorkbenchGroup[];
 
-	let availableLinks = $derived(workbenchLinks.filter((link) => !(isDemo && link.hideForDemo)));
+	let availableGroups = $derived(
+		workbenchGroups
+			.map((group) => ({
+				...group,
+				links: group.links.filter((link) => !(isDemo && link.hideForDemo))
+			}))
+			.filter((group) => group.links.length > 0)
+	);
 </script>
 
 <svelte:head>
@@ -111,9 +133,6 @@
 		<Sidebar.Trigger class="-ml-1" />
 		<Separator orientation="vertical" class="mx-2 data-[orientation=vertical]:h-4" />
 		<h1 class="text-base font-medium">Dashboard</h1>
-		<span class="ml-auto hidden max-w-56 truncate text-sm text-muted-foreground sm:block">
-			{user?.email ?? 'Connecting account...'}
-		</span>
 	</div>
 </header>
 
@@ -134,34 +153,37 @@
 					Welcome, {displayName}
 				</h2>
 				<p class="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
-					Every surface reads from the live account and workspace beside it. Open one to inspect the
-					implementation, then keep, replace, or remove it for your product.
+					Workspace pages manage your account and team. Examples show one working pattern each. Open
+					one, then keep, replace, or remove it.
 				</p>
 			</div>
 
-			<nav aria-label="Product workbench" class="divide-y">
-				{#each availableLinks as item (item.href)}
-					<a
-						href={resolveAppPath(item.href)}
-						class="group flex min-h-16 items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset sm:px-6"
-					>
-						<span
-							class="flex size-9 shrink-0 items-center justify-center rounded-lg border bg-background text-muted-foreground transition-colors group-hover:text-foreground group-focus-visible:text-foreground"
-						>
-							<item.icon class="size-4" />
-						</span>
-						<span class="min-w-0 flex-1">
-							<span class="block text-sm font-medium">{item.title}</span>
-							<span class="mt-0.5 block text-sm leading-5 text-muted-foreground">
-								{item.description}
-							</span>
-						</span>
-						<ArrowUpRight
-							class="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-focus-visible:translate-x-0.5 group-focus-visible:-translate-y-0.5"
-						/>
-					</a>
-				{/each}
-			</nav>
+			{#each availableGroups as group (group.label)}
+				<nav aria-label={group.label} class="border-b last:border-b-0">
+					<h3 class="px-4 pt-4 pb-1 text-sm font-medium text-foreground sm:px-6">
+						{group.label}
+					</h3>
+					<div class="divide-y">
+						{#each group.links as item (item.href)}
+							<a
+								href={resolveAppPath(item.href)}
+								class="group flex min-h-14 items-center gap-3 px-4 py-2.5 transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset sm:px-6"
+							>
+								<item.icon class="size-4 shrink-0 text-muted-foreground" />
+								<span class="min-w-0 flex-1">
+									<span class="block text-sm font-medium">{item.title}</span>
+									<span class="block text-sm leading-5 text-muted-foreground">
+										{item.description}
+									</span>
+								</span>
+								<ChevronRight
+									class="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-focus-visible:translate-x-0.5"
+								/>
+							</a>
+						{/each}
+					</div>
+				</nav>
+			{/each}
 		</section>
 
 		<aside
@@ -189,7 +211,7 @@
 						<p class="text-sm font-medium">Account</p>
 
 						<p class="mt-0.5 text-sm break-all text-muted-foreground">
-							{currentUserResponse.isLoading ? 'Connecting...' : (user?.email ?? 'Unavailable')}
+							{currentUserResponse.isLoading ? 'Connecting...' : user ? 'Signed in' : 'Unavailable'}
 						</p>
 					</div>
 				</div>
