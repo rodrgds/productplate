@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getErrorMessage } from '#lib/errors.ts';
 	import { authClient } from '#lib/auth-client.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
@@ -56,7 +57,7 @@
 
 					$formData.newEmail = '';
 				} catch (err) {
-					error = err instanceof Error ? err.message : 'Could not change the email.';
+					error = getErrorMessage(err, 'Could not change the email.');
 					toast.error(error);
 					soundPreferences.play('error');
 				} finally {

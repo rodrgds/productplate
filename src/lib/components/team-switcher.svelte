@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getErrorMessage } from '#lib/errors.ts';
 	import { api } from '#convex/_generated/api.js';
 	import type { Id } from '#convex/_generated/dataModel.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
@@ -36,7 +37,7 @@
 			sidebar.setOpenMobile(false);
 			toast.success(`Switched to ${team.name}.`);
 		} catch (error) {
-			toast.error(error instanceof Error ? error.message : 'Unable to switch workspace.');
+			toast.error(getErrorMessage(error, 'Unable to switch workspace.'));
 		} finally {
 			isSwitching = false;
 		}

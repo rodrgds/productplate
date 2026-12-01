@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getErrorMessage } from '#lib/errors.ts';
 	import { authClient } from '#lib/auth-client.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
@@ -64,7 +65,7 @@
 					toast.success('Profile updated.');
 					soundPreferences.play('success');
 				} catch (error) {
-					const message = error instanceof Error ? error.message : 'Could not update the profile.';
+					const message = getErrorMessage(error, 'Could not update the profile.');
 					toast.error(message);
 					soundPreferences.play('error');
 				} finally {
@@ -120,7 +121,7 @@
 			toast.success('Profile picture removed');
 			soundPreferences.play('success');
 		} catch (error) {
-			const message = error instanceof Error ? error.message : 'Could not remove the image.';
+			const message = getErrorMessage(error, 'Could not remove the image.');
 			toast.error(message);
 			soundPreferences.play('error');
 		} finally {
