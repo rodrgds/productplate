@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { useImageEditor } from '@uppy/svelte';
 	import type { UppyFile } from '@uppy/core';
-	import type { Body, Meta } from '@uppy/utils';
+	import type { Body, Meta } from '@uppy/core/utils';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import {
 		RotateCcw,

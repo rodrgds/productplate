@@ -112,7 +112,8 @@ Query functions can accept an argument, such as the `slug` of an individual post
 	const post = $derived(await getPost(params.slug));
 </script>
 
-<h1>{post.title}</h1><div>{@html post.content}</div>
+<h1>{post.title}</h1>
+<div>{@html post.content}</div>
 ```
 
 Since `getPost` exposes an HTTP endpoint, it's important to validate this argument to be sure that it's the correct type. For this, we can use any [Standard Schema](https://standardschema.dev/) validation library such as [Zod](https://zod.dev/) or [Valibot](https://valibot.dev/):
