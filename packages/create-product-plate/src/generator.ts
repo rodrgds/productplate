@@ -703,7 +703,7 @@ export async function generateProject(
 		});
 		await removePaths(destination, definition.removePaths);
 		await rewriteTextFiles(destination, manifest.product.name, [
-			[/productplate\.pages\.dev/g, `${productSlug}.pages.dev`],
+			[/productplate\.pages\.dev/g, `${productSlug}.example.com`],
 			[/productplate/g, productSlug]
 		]);
 		await rewritePackageJson(

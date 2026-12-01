@@ -9,9 +9,8 @@ async function write(destination: string, relativePath: string, content: string)
 }
 
 function constants(manifest: ProductPlateManifest) {
-	const url = manifest.product.productionUrl ?? `https://${manifest.product.slug}.pages.dev`;
+	const url = manifest.product.productionUrl ?? `https://${manifest.product.slug}.example.com`;
 	return `export const APP_NAME = ${JSON.stringify(manifest.product.name)};
-export const APP_SHORT_NAME = APP_NAME;
 export const APP_LEGAL_NAME = APP_NAME;
 export const APP_YEAR = ${new Date().getFullYear()};
 export const APP_URL = ${JSON.stringify(url)};
@@ -25,7 +24,6 @@ export const APP_OG_IMAGE_URL = \`\${APP_URL}\${APP_OG_IMAGE_PATH}\`;
 export const APP_TWITTER_CARD = 'summary_large_image';
 export const DEFAULT_LOGO_PATH = '/favicon.svg';
 export const APP_THEME_COLOR = '#181817';
-export const APP_BACKGROUND_COLOR = '#181817';
 `;
 }
 
@@ -203,9 +201,9 @@ function prelaunchHooks() {
 import { PUBLIC_SENTRY_DSN } from '$app/env/public';
 import { handleErrorWithSentry, initCloudflareSentryHandle, sentryHandle, setTag } from '@sentry/sveltekit';
 import { sequence, type Handle, type HandleServerError } from '@sveltejs/kit/hooks';
-import { scrubSentryEvent } from '#lib/sentry.ts';
+import { scrubSentryEvent, sentryDataCollection } from '#lib/sentry.ts';
 
-const cloudflareSentryHandle = initCloudflareSentryHandle({ dsn: PUBLIC_SENTRY_DSN, enabled: Boolean(PUBLIC_SENTRY_DSN), release: GIT_SHA, sendDefaultPii: false, beforeSend: (event) => scrubSentryEvent(event, { gitSha: GIT_SHA }) });
+const cloudflareSentryHandle = initCloudflareSentryHandle({ dsn: PUBLIC_SENTRY_DSN, enabled: Boolean(PUBLIC_SENTRY_DSN), release: GIT_SHA, dataCollection: sentryDataCollection, beforeSend: (event) => scrubSentryEvent(event, { gitSha: GIT_SHA }) });
 
 const appHandle: Handle = async ({ event, resolve }) => {
 	const startedAt = Date.now();
@@ -283,7 +281,7 @@ function environmentExample(manifest: ProductPlateManifest, production: boolean)
 	const lines = [
 		`CONVEX_DEPLOYMENT=${production ? 'prod' : 'dev'}:your-project`,
 		'PUBLIC_CONVEX_URL=https://your-project.convex.cloud',
-		`SITE_URL=${production ? (manifest.product.productionUrl ?? `https://${manifest.product.slug}.pages.dev`) : 'http://localhost:5173'}`,
+		`SITE_URL=${production ? (manifest.product.productionUrl ?? `https://${manifest.product.slug}.example.com`) : 'http://localhost:5173'}`,
 		'SUPPORT_EMAIL=',
 		'PUBLIC_POSTHOG_KEY=',
 		'PUBLIC_POSTHOG_HOST=https://us.i.posthog.com',
@@ -295,7 +293,7 @@ function environmentExample(manifest: ProductPlateManifest, production: boolean)
 		lines.push('WAITLIST_FINGERPRINT_SECRET=', 'WAITLIST_EXPORT_SECRET=');
 	} else {
 		lines.push(
-			`BETTER_AUTH_URL=${production ? (manifest.product.productionUrl ?? `https://${manifest.product.slug}.pages.dev`) : 'http://localhost:5173'}`,
+			`BETTER_AUTH_URL=${production ? (manifest.product.productionUrl ?? `https://${manifest.product.slug}.example.com`) : 'http://localhost:5173'}`,
 			'BETTER_AUTH_SECRET=',
 			`AUTH_REQUIRE_EMAIL_VERIFICATION=${production ? 'true' : 'false'}`,
 			'AUTH_MAGIC_LINK_ENABLED=false',
@@ -825,7 +823,7 @@ export async function applyProfileTransforms(destination: string, manifest: Prod
 	await write(
 		destination,
 		'wrangler.jsonc',
-		`${JSON.stringify({ name: manifest.product.slug, compatibility_date: '2026-11-20', compatibility_flags: ['nodejs_compat'], keep_vars: true, preview_urls: true, observability: { enabled: true }, vars: { SITE_URL: manifest.product.productionUrl ?? `https://${manifest.product.slug}.pages.dev` } }, null, '\t')}\n`
+		`${JSON.stringify({ name: manifest.product.slug, compatibility_date: '2026-11-20', compatibility_flags: ['nodejs_compat'], keep_vars: true, preview_urls: true, observability: { enabled: true }, vars: { SITE_URL: manifest.product.productionUrl ?? `https://${manifest.product.slug}.example.com` } }, null, '\t')}\n`
 	);
 	await writeFile(join(destination, 'src/app.css'), generatedAppCss(manifest.theme));
 	await write(destination, '.github/workflows/quality.yml', generatedQualityWorkflow(manifest));
