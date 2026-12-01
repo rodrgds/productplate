@@ -4,7 +4,13 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const PROFILE_NAMES = ['prelaunch', 'solo-saas', 'team-saas', 'ai-saas'] as const;
+export const PROFILE_NAMES = [
+	'prelaunch',
+	'solo-saas',
+	'team-saas',
+	'ai-saas',
+	'team-ai-saas'
+] as const;
 
 type ProfileName = (typeof PROFILE_NAMES)[number];
 
@@ -216,7 +222,7 @@ function printHelp() {
 Usage:
   bun run verify:profiles
   bun run verify:profiles -- solo-saas
-  bun run verify:profiles -- prelaunch ai-saas --keep
+  bun run verify:profiles -- prelaunch team-ai-saas --keep
 
 Options:
   --keep                    Keep generated apps for inspection.

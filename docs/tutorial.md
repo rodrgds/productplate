@@ -7,7 +7,7 @@ bun create product-plate my-app
 cd my-app
 ```
 
-Choose the smallest profile that contains the first paid or validated product loop. Use `prelaunch` until accounts are necessary, `solo-saas` for individual products, `team-saas` only when collaboration is visible, and `ai-saas` for an individual AI product.
+The CLI asks three questions: do people sign in, do they work in teams, and do you want the AI assistant. Answer yes only to what the first paid or validated product loop needs. Without accounts you get `prelaunch`. With accounts you get `solo-saas`, `team-saas` (teams), `ai-saas` (AI assistant), or `team-ai-saas` (both). The generated `product-plate.json` records the result.
 
 ## 2. Run locally
 
