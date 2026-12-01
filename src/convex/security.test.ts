@@ -7,8 +7,10 @@ import { api, components, internal } from './_generated/api';
 import schema from './schema';
 import betterAuthSchema from './betterAuth/schema';
 import type { Doc } from './_generated/dataModel';
+import { ConvexError } from 'convex/values';
+import { getRateLimitMessage } from './errors';
 
-const modules = import.meta.glob('./**/!(*.test).ts');
+const modules = import.meta.glob(['./**/*.*s', '!./**/*.test.ts']);
 const betterAuthModules = import.meta.glob('./betterAuth/**/*.ts');
 
 function createTestBackend() {
@@ -74,7 +76,8 @@ async function createAuthenticatedUser(
 	};
 }
 
-describe('authorization boundaries', () => {
+// The first tests transform Better Auth and the Convex modules cold, which can take a while.
+describe('authorization boundaries', { timeout: 30_000 }, () => {
 	test('demo profiles are tagged with an expiration time', async () => {
 		const t = createTestBackend();
 		const demo = await createAuthenticatedUser(t, {
@@ -87,6 +90,24 @@ describe('authorization boundaries', () => {
 
 		expect(profile.isDemo).toBe(true);
 		expect(profile.demoExpiresAt).toBeGreaterThan(Date.now());
+	});
+
+	test('demo creation reports its daily limit as a structured rate-limit error', async () => {
+		vi.stubEnv('DEMO_CREATION_SECRET', 'test-secret');
+		try {
+			const t = createTestBackend();
+			const args = { secret: 'test-secret', fingerprint: 'a'.repeat(64) };
+			for (let created = 0; created < 3; created += 1) {
+				await t.mutation(api.demo.reserveCreation, args);
+			}
+
+			const failure: unknown = await t.mutation(api.demo.reserveCreation, args).catch((e) => e);
+
+			if (!(failure instanceof ConvexError)) throw new Error('Expected a ConvexError.');
+			expect(getRateLimitMessage(failure)).toMatch(/limit reached/);
+		} finally {
+			vi.unstubAllEnvs();
+		}
 	});
 
 	test('account deletion is blocked until owned workspaces have another owner', async () => {

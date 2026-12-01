@@ -1,5 +1,5 @@
 import type { PageServerLoad } from './$types.js';
-import { api } from '$convex/_generated/api.js';
+import { api } from '#convex/_generated/api.js';
 import { createConvexHttpClient } from '@mmailaender/convex-better-auth-svelte/sveltekit';
 import { redirect } from '@sveltejs/kit';
 import { resolve } from '$app/paths';
@@ -16,7 +16,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 
 	if (currentUser) {
 		const profile = await client.query(api.userProfiles.getCurrent, {});
-		throw redirect(303, resolve(profile ? '/dashboard' : '/onboarding'));
+		redirect(303, profile ? resolve('dashboard') : resolve('onboarding'));
 	}
 
 	return { currentUser };

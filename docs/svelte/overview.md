@@ -131,7 +131,7 @@ let { error = null, customPrompt = '' }: Props = $props();
 
 - Use Tailwind CSS v4 for utility-first styling approach.
 - Use shadcn-svelte components for prebuilt, customizable UI elements.
-- Import Shadcn components from `$lib/components/ui`.
+- Import Shadcn components from `#lib/components/ui`.
 - Install new ones with `bunx --bun shadcn-svelte@latest add <component_name>`. The documentation is available at https://shadcn-svelte.com/docs/installation/sveltekit.
 - Use Svelte's built-in transition and animation features.
 - Use Lucide for icons.
@@ -162,18 +162,15 @@ let { error = null, customPrompt = '' }: Props = $props();
   - `--ring`: Focus ring color
   - `--radius`: Border radius for components
 
-## SvelteKit Project Structure
+## SvelteKit 3 Conventions
 
-- Use the recommended SvelteKit project structure:
-  ```
-  - src/
-    - lib/
-    - routes/
-    - app.html
-  - static/
-  - svelte.config.js
-  - vite.config.js
-  ```
+- SvelteKit options live in `sveltekit({ ... })` inside `vite.config.ts`. There is no `svelte.config.js`.
+- Import shared code with subpath imports: `#lib/...` for `src/lib` and `#convex/...` for `src/convex`. Keep file extensions (`#lib/utils.js`, `#lib/constants.ts`).
+- Declare every environment variable in `src/env.ts` with `defineEnvVars`, then import it from `$app/env/public` or `$app/env/private`. `$env/*` is deprecated.
+- `resolve()` from `$app/paths` takes a route ID (`resolve('/blog/[slug]', { slug })`) or a pathname without a leading slash (`resolve('dashboard')`).
+- Hook types (`Handle`, `HandleServerError`) come from `@sveltejs/kit/hooks`. `handleError` receives every error with a `kind`.
+- Call `redirect()` and `error()` without `throw`.
+- The app deploys to Cloudflare Workers with `@sveltejs/adapter-cloudflare`. `bun run dev` and `bun run preview` run on Cloudflare's local runtime.
 
 ## Component Development
 
@@ -216,7 +213,7 @@ let { error = null, customPrompt = '' }: Props = $props();
   	import { counter } from './counter.svelte.ts';
   </script>
 
-  <button on:click={() => counter.increment()}>
+  <button onclick={() => counter.increment()}>
   	Count: {counter.count}
   </button>
   ```
@@ -232,7 +229,6 @@ let { error = null, customPrompt = '' }: Props = $props();
 
 - Use SvelteKit SSR for dynamic content where it fits.
 - Implement SSG for static pages using prerender option.
-- Use the adapter-auto for automatic deployment configuration.
 
 ## Performance Optimization
 
@@ -243,81 +239,6 @@ let { error = null, customPrompt = '' }: Props = $props();
 - Use `$effect.tracking()` to optimize effect dependencies.
 - Minimize client-side JavaScript; use SvelteKit SSR and SSG where they fit.
 - Implement proper lazy loading for images and other assets.
-
-## Enhanced Images
-
-This project uses `@sveltejs/enhanced-img` for optimized image handling. Always use enhanced images for better performance and user experience.
-
-- Always import images with the `?enhanced` query parameter:
-
-  ```typescript
-  // ✅ Correct - use ?enhanced for optimization
-  import heroImage from '$lib/assets/images/hero.png?enhanced';
-  import avatarImg from '$lib/assets/images/avatar.jpg?enhanced';
-
-  // ❌ Wrong - regular imports don't get optimized
-  import heroImage from '$lib/assets/images/hero.png';
-  ```
-
-- Use `<enhanced:img>` instead of regular `<img>` tags:
-
-  ```svelte
-  <!-- ✅ Correct - enhanced image with proper attributes -->
-  <enhanced:img
-  	src={heroImage}
-  	alt="Hero section illustration"
-  	class="h-64 w-full object-cover"
-  	sizes="(min-width: 768px) 100vw, 50vw"
-  />
-
-  <!-- For small images like avatars, specify sizes -->
-  <enhanced:img
-  	src={avatarImg}
-  	alt="User avatar"
-  	class="h-10 w-10 rounded-full object-cover"
-  	sizes="40px"
-  />
-  ```
-
-- **Always specify sizes attribute** for responsive images:
-  - For small fixed-size images: `sizes="40px"`
-  - For responsive images: `sizes="(min-width: 768px) 100vw, 50vw"`
-
-- **Use appropriate CSS classes**: `object-cover`, `rounded-full`, responsive width classes
-
-- **Image organization**: Store images in `$lib/assets/images/` directory with descriptive filenames
-
-- **Common patterns**:
-
-  ```svelte
-  <!-- Avatars -->
-  <enhanced:img
-  	src={agentImage}
-  	alt={agentName}
-  	class="h-12 w-12 rounded-full object-cover"
-  	sizes="48px"
-  />
-
-  <!-- Hero images -->
-  <enhanced:img
-  	src={heroImage}
-  	alt="Product showcase"
-  	class="h-96 w-full object-cover"
-  	sizes="100vw"
-  />
-  ```
-
-- **Per-image transforms** using query parameters:
-
-  ```svelte
-  <!-- Quality adjustment -->
-  <enhanced:img src={heroImage + '&quality=80'} alt="Hero" />
-
-  <!-- Custom width generation -->
-  <enhanced:img src={cardImage + '&w=400;800;1200'} alt="Card" />
-  ```
-
-- **Benefits**: Multiple format generation (`.avif`, `.webp`), responsive sizes, automatic width/height attributes, EXIF stripping, build-time optimization
 
 ## Data Fetching and API Routes
 
@@ -340,36 +261,31 @@ For new forms, use the modern shadcn-svelte Form components with Formsnap v2:
 ### Recommended Form Pattern
 
 ```typescript
-// 1. Define Zod schema
+// 1. Define the schema with zod 4 (src/lib/forms/schemas.ts)
 const formSchema = z.object({
-	email: z.string().email('Invalid email address'),
-	password: z.string().min(8, 'Password must be at least 8 characters')
+	email: z.string().trim().pipe(z.email('Enter a valid email address.')).default(''),
+	password: z.string().min(8, 'Password must be at least 8 characters.').default('')
 });
 
 // 2. In +page.server.ts
+import { fail, superValidate } from 'sveltekit-superforms';
+import { zod } from 'sveltekit-superforms/adapters/zod4';
+
 export const actions = {
 	default: async ({ request }) => {
 		const form = await superValidate(request, zod(formSchema));
 		if (!form.valid) return fail(400, { form });
-
-		// Handle form submission
 		return { form };
 	}
 };
 
-// 3. In component
-import * as Form from '$lib/components/ui/form';
-import { formFieldProxy, superForm } from 'sveltekit-superforms';
-import { zodClient } from 'sveltekit-superforms/adapters';
+// 3. In the component
+import * as Form from '#lib/components/ui/form/index.js';
+import { superForm } from 'sveltekit-superforms';
+import { zodClient } from 'sveltekit-superforms/adapters/zod4';
 
-const form = superForm(data.form, {
-	validators: zodClient(formSchema)
-});
+const form = superForm(data.form, { validators: zodClient(formSchema) });
 const { form: formData, enhance } = form;
-
-// 4. Create field proxies for better reactivity
-const email = formFieldProxy(form, 'email');
-const password = formFieldProxy(form, 'password');
 ```
 
 ### Form Component Structure
@@ -377,19 +293,12 @@ const password = formFieldProxy(form, 'password');
 ```svelte
 <form method="POST" use:enhance>
 	<Form.Field {form} name="email">
-		<Form.Control let:attrs>
-			<Form.Label>Email</Form.Label>
-			<Input {...attrs} bind:value={$email} />
+		<Form.Control>
+			{#snippet children({ props })}
+				<Form.Label>Email</Form.Label>
+				<Input {...props} type="email" bind:value={$formData.email} />
+			{/snippet}
 		</Form.Control>
-		<Form.FieldErrors />
-	</Form.Field>
-
-	<Form.Field {form} name="password">
-		<Form.Control let:attrs>
-			<Form.Label>Password</Form.Label>
-			<Input type="password" {...attrs} bind:value={$password} />
-		</Form.Control>
-		<Form.Description>Must be at least 8 characters long</Form.Description>
 		<Form.FieldErrors />
 	</Form.Field>
 
@@ -401,7 +310,6 @@ const password = formFieldProxy(form, 'password');
 
 - Use shadcn-svelte Form components for new forms: https://shadcn-svelte.com/docs/components/form
 - Implement proper Zod validation schemas
-- Use `formFieldProxy` for reactive field access
 - Use SvelteKit's form actions for server-side form handling
 - Use progressive enhancement for JavaScript-optional form submissions
 - Always include proper ARIA attributes and field descriptions for accessibility
@@ -426,10 +334,10 @@ const password = formFieldProxy(form, 'password');
 
 ## Official Documentation
 
-- Svelte 5 Runes: https://svelte.dev/docs/svelte/v5-migration-guide
 - Svelte: https://svelte.dev/llms-medium.txt
 - SvelteKit: https://svelte.dev/docs/kit/llms.txt
+- Migrating to SvelteKit 3: https://svelte.dev/docs/kit/migrating-to-sveltekit-3
 - Svelte CLI: https://svelte.dev/docs/cli/llms.txt
-- SvelteKit Enhanced Images: https://svelte.dev/docs/kit/images/llms.txt
+- The Svelte MCP server in `.mcp.json` serves current docs and an autofixer.
 
 Browse them if something from our internal docs and rules is not clear enough or is missing some details.

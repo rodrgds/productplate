@@ -1,5 +1,5 @@
 import { httpRouter } from 'convex/server';
-import { z } from 'zod/v3';
+import { z } from 'zod';
 import { httpAction } from './_generated/server';
 import { internal } from './_generated/api';
 import { authComponent, createAuth } from './auth';
@@ -13,20 +13,9 @@ async function sha256Hex(value: string) {
 	return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
-type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
+const jsonObjectSchema = z.record(z.string(), z.json());
 
-const jsonValueSchema: z.ZodType<JsonValue> = z.lazy(() =>
-	z.union([
-		z.string(),
-		z.number(),
-		z.boolean(),
-		z.null(),
-		z.array(jsonValueSchema),
-		z.record(jsonValueSchema)
-	])
-);
-
-const jsonObjectSchema = z.record(jsonValueSchema);
+type JsonValue = z.infer<ReturnType<typeof z.json>>;
 
 // JSON.stringify accepts any JSON-serializable value; this endpoint echoes known fields.
 function jsonResponse(data: JsonValue, init?: ResponseInit) {

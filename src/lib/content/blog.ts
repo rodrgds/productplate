@@ -1,4 +1,4 @@
-import { z } from 'zod/v3';
+import { z } from 'zod';
 
 type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
 
@@ -15,7 +15,7 @@ const blogMetadataSchema = z.object({
 		.optional(),
 	tags: z.array(z.string().trim().min(1).max(50)).max(20),
 	draft: z.boolean(),
-	canonicalUrl: z.string().url(),
+	canonicalUrl: z.httpUrl(),
 	socialImage: z.string().trim().min(1)
 });
 

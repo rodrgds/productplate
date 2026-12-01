@@ -2,9 +2,9 @@
 	import CheckIcon from '@lucide/svelte/icons/check';
 	import SparklesIcon from '@lucide/svelte/icons/sparkles';
 	import { resolve } from '$app/paths';
-	import { Badge } from '$lib/components/ui/badge';
-	import { Button } from '$lib/components/ui/button';
-	import * as Card from '$lib/components/ui/card';
+	import { Badge } from '#lib/components/ui/badge/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import * as Card from '#lib/components/ui/card/index.ts';
 
 	interface Plan {
 		name: string;
@@ -88,14 +88,14 @@
 					{/if}
 					<Card.Header>
 						<Card.Title>{plan.name}</Card.Title>
-						<Card.Description class={plan.featured ? 'text-primary-foreground/70' : ''}>
+						<Card.Description class={plan.featured ? 'text-primary-foreground/90' : ''}>
 							{plan.description}
 						</Card.Description>
 					</Card.Header>
 					<Card.Content class="flex flex-1 flex-col">
 						<div>
 							<span class="text-4xl font-semibold tracking-tight">{plan.price}</span>
-							<span class={plan.featured ? 'text-primary-foreground/70' : 'text-muted-foreground'}
+							<span class={plan.featured ? 'text-primary-foreground/90' : 'text-muted-foreground'}
 								>/mo</span
 							>
 						</div>
@@ -110,7 +110,7 @@
 					</Card.Content>
 					<Card.Footer>
 						<Button
-							href={resolve('/auth/sign-up')}
+							href={resolve('auth/sign-up')}
 							variant={plan.featured ? 'secondary' : 'default'}
 							class="w-full"
 						>

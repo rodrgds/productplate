@@ -2,7 +2,7 @@
 	import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
 	import Code2Icon from '@lucide/svelte/icons/code-2';
 	import { resolve } from '$app/paths';
-	import { Button } from '$lib/components/ui/button';
+	import { Button } from '#lib/components/ui/button/index.ts';
 
 	interface Props {
 		title?: string;
@@ -17,7 +17,7 @@
 		title = 'Ship the product, not the setup.',
 		description = 'Use the sections as-is or move them into your product route. They are source files.',
 		primaryLabel = 'Start building',
-		primaryHref = resolve('/auth/sign-up'),
+		primaryHref = resolve('auth/sign-up'),
 		secondaryLabel = 'View source',
 		secondaryHref = 'https://github.com/rodrgds/productplate'
 	}: Props = $props();

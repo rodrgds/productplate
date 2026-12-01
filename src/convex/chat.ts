@@ -1,6 +1,7 @@
 import { mutation } from './_generated/server';
 import { v } from 'convex/values';
 import { authComponent } from './auth';
+import { rateLimitError } from './errors';
 
 const CHAT_REQUESTS_PER_HOUR = 30;
 const DEMO_CHAT_REQUESTS_PER_HOUR = 3;
@@ -26,7 +27,7 @@ export const consumeRequest = mutation({
 			.unique();
 
 		if ((record?.count ?? 0) >= requestLimit) {
-			throw new Error('Hourly AI request limit reached. Try again after the limit resets.');
+			throw rateLimitError('Hourly AI request limit reached. Try again after the limit resets.');
 		}
 		const count = (record?.count ?? 0) + 1;
 		if (record) {

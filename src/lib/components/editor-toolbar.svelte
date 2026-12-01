@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Separator } from '$lib/components/ui/separator/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Separator } from '#lib/components/ui/separator/index.js';
 	import { useEditor, useEditorDerivedValue } from 'prosekit/svelte';
 	import type { BasicExtension } from 'prosekit/basic';
 	import type { Editor } from 'prosekit/core';

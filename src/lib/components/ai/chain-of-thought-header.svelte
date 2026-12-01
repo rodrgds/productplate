@@ -2,8 +2,8 @@
 	import type { HTMLAttributes } from 'svelte/elements';
 	import type { Snippet } from 'svelte';
 	import { BrainIcon, ChevronDownIcon } from '@lucide/svelte';
-	import * as Collapsible from '$lib/components/ui/collapsible/index.js';
-	import { cn } from '$lib/utils.js';
+	import * as Collapsible from '#lib/components/ui/collapsible/index.js';
+	import { cn } from '#lib/utils.js';
 	import { useChainOfThought } from './chain-of-thought.svelte';
 
 	let {

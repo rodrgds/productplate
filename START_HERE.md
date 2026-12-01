@@ -75,7 +75,7 @@ Inspect these files and folders before recommending changes:
 - e2e/
 - static/favicon.svg
 - static/og.png
-- static/pwa-*.png
+- static/pwa-192x192.png
 - static/screenshots/
 - src/routes/sitemap.xml/+server.ts
 - src/routes/robots.txt/+server.ts
@@ -93,12 +93,6 @@ For each recommendation, explain why in one sentence and name the cleanup files 
 
 Phase 3 - choose the product shape:
 Offer a recommended default first. Only ask about choices that matter for this product.
-
-Data/backend:
-- Convex, recommended when realtime data, serverless functions, file storage, and fast iteration matter.
-- Drizzle with PostgreSQL, recommended when SQL ownership, joins, reporting, or existing DB infrastructure matter.
-- Drizzle with SQLite/Turso/D1, recommended for small apps or edge-heavy deployments.
-- Custom backend, only when I already have a backend to integrate.
 
 Auth:
 - Better Auth, recommended default.
@@ -153,7 +147,7 @@ Visual style / identity:
 - Custom variables (configure custom background, foreground, primary, fonts, border radius, and shadows).
 
 Deployment:
-- Keep Cloudflare Pages unless I name another target.
+- Keep Cloudflare Workers unless I name another target.
 - Keep Convex hosting for backend functions and data when Convex remains active.
 - Keep the request-id, security-header, and optional request-logging behavior in src/hooks.server.ts unless the host supplies an equivalent layer.
 
@@ -184,7 +178,7 @@ Identity, copy, and brand assets:
 - Update PRODUCT.md with the real product, users, brand voice, and design principles.
 - Update DESIGN.md with the real product's visual system and anti-references.
 - Update AGENTS.md so future agents know the selected stack, active provider, backend path, chosen product loop, and removed template surfaces.
-- Update page titles, metadata, OG/social text, sitemap/robots, PWA values, landing copy, CTA hrefs, route screenshots, and visible Product Plate mentions.
+- Update page titles, metadata, OG/social text, sitemap/robots, theme color, landing copy, CTA hrefs, route screenshots, and visible Product Plate mentions.
 - Search for old template names/URLs with rg: Product Plate, productplate, productplate.pages.dev, productplate.dev, Demo Workspace, Product workspace, Product Plate Demo, template.event.created.
 - Create a simple product logo/mark if I do not provide one. At minimum update static/favicon.svg, src/lib/assets/favicon.svg if present, app-logo/brand-logo components, PWA icons/manifest colors, and the OG image or an explicit placeholder. Do not leave Product Plate branding in the generated product.
 - The logo should match the selected visual style and product concept. Prefer a clean SVG mark/wordmark over a generic emoji or untouched starter icon.
@@ -216,7 +210,7 @@ Demo account:
 
 Provider activation:
 - Use _template_options as inactive source material only.
-- Copy the selected payment or database scaffold into the real app location, then rename .example files to real extensions.
+- Copy the selected payment scaffold into the real app location, then rename .example files to real extensions.
 - Do not import from _template_options in active app code.
 - Delete unselected _template_options folders after the chosen stack is active.
 - Remove unselected provider env vars, docs, dependencies, route links, components, and tests unless they are intentionally kept as docs-only reference material.
@@ -224,7 +218,6 @@ Provider activation:
 - If selecting Stripe direct, add Stripe env vars, create server-only checkout/webhook routes, and remove Autumn packages/component wiring if no longer used.
 - If selecting Polar, keep access tokens server-side, create checkout sessions server-side, and document portal/benefit access.
 - If selecting Creem, keep API keys server-side, create checkout sessions server-side, and verify signed webhooks before mutating access.
-- If selecting Drizzle, add the correct driver with bun, create src/lib/server/db, add migrations, update auth adapter plans, and remove Convex app code only after replacements work.
 
 Route cleanup:
 - Keep src/routes/(app)/ only when the product needs authenticated app routes.
@@ -284,10 +277,10 @@ Final response:
 - AI: Vercel AI SDK chat route and assistant UI.
 - Product surfaces: onboarding, dashboard, profile/settings, workspace, developer tools, admin/operator screens, editor, graph, map, 3D, docs, legal pages, theme builder, and component gallery.
 - Package manager: bun.
-- Deployment: Cloudflare Pages plus Convex.
+- Deployment: Cloudflare Workers plus Convex.
 - Security/observability: request IDs, security headers, optional request logs, and hashed API keys.
 - Public preview: `/auth/demo` creates a fresh disposable demo account and should usually be deleted during kickstart.
-- Inactive options: `_template_options` contains scaffold material for alternate billing and database choices.
+- Inactive options: `_template_options` contains scaffold material for alternate billing and marketing choices.
 
 ## Folder Map for Agents
 
@@ -302,7 +295,7 @@ src/routes/blog/            Public starter articles
 src/routes/changelog/       Public release notes
 src/routes/legal/           Privacy and terms templates
 src/routes/theme-builder/   Public theme-token builder
-src/lib/constants.ts        App identity, SEO, PWA, and shared metadata defaults
+src/lib/constants.ts        App identity, SEO, and shared metadata defaults
 src/lib/forms/              Shared form schemas and validation tests
 src/lib/theme-builder.ts    Theme builder configuration and token generation
 src/lib/components/ui/      shadcn-svelte primitives
@@ -311,9 +304,9 @@ src/lib/components/landing/ Reusable landing sections
 _template_options/marketing/mist/ Inactive Product Plate marketing sections
 src/hooks.server.ts         Request IDs, security headers, optional request logs
 src/convex/                 Convex schema, auth, billing, orgs, developer APIs, storage, crons
-_template_options/          Inactive provider, database, and marketing scaffolds
+_template_options/          Inactive billing and marketing scaffolds
 docs/                       Integration, theme, template-option, observability/security docs
-static/                     Favicons, PWA icons, OG image, screenshots
+static/                     Favicons, touch icon, OG image, screenshots
 e2e/                        Playwright auth/demo smoke tests
 ```
 
@@ -321,7 +314,7 @@ e2e/                        Playwright auth/demo smoke tests
 
 A successful kickstart should leave the clone with:
 
-- A real product name, tagline, metadata, favicon/logo, PWA colors, and OG image/placeholder.
+- A real product name, tagline, metadata, favicon/logo, theme color, and OG image/placeholder.
 - One selected stack path with unselected providers removed or clearly docs-only.
 - One product-specific primary workflow that works end-to-end.
 - Routes, nav, CTAs, sitemap, and tests that point to real product surfaces.

@@ -1,7 +1,7 @@
-import { env } from '$env/dynamic/private';
+import { SUPPORT_EMAIL } from '$app/env/private';
 import type { LayoutServerLoad } from './$types';
 
 export const load: LayoutServerLoad = ({ locals }) => ({
-	supportEmail: env.SUPPORT_EMAIL ?? null,
+	supportEmail: SUPPORT_EMAIL ?? null,
 	requestId: locals.requestId ?? null
 });

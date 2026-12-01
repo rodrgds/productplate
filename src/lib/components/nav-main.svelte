@@ -1,12 +1,10 @@
 <script lang="ts">
-	import type { Component } from 'svelte';
-	import type { IconProps } from '@lucide/svelte';
-	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
-	import { resolveAppPath } from '$lib/utils.js';
+	import type { LucideIcon } from '@lucide/svelte';
+	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
+	import { resolveAppPath } from '#lib/utils.js';
 	import { page } from '$app/state';
 
-	let { items }: { items: { title: string; url: string; icon?: Component<IconProps> }[] } =
-		$props();
+	let { items }: { items: { title: string; url: string; icon?: LucideIcon }[] } = $props();
 	const sidebar = Sidebar.useSidebar();
 
 	function closeMobileSidebar() {

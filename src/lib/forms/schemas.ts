@@ -1,7 +1,10 @@
-import { z } from 'zod/v3';
+import { z } from 'zod';
+
+const emailField = z.string().trim().max(320).pipe(z.email('Enter a valid email address.'));
+const imageUrlField = z.string().trim().pipe(z.httpUrl('Use a valid image URL.')).or(z.literal(''));
 
 const authCredentialsSchema = z.object({
-	email: z.string().trim().email('Enter a valid email address.').default(''),
+	email: emailField.default(''),
 	password: z.string().min(8, 'Password must be at least 8 characters.').default('')
 });
 
@@ -25,7 +28,7 @@ export const onboardingFormSchema = z.object({
 
 export const accountFormSchema = z.object({
 	name: z.string().trim().min(2, 'Name must be at least 2 characters.').default(''),
-	image: z.string().trim().url('Use a valid image URL.').or(z.literal('')).default(''),
+	image: imageUrlField.default(''),
 	bio: z
 		.string()
 		.trim()
@@ -36,7 +39,7 @@ export const accountFormSchema = z.object({
 
 export const accountProfileUpdateSchema = z.object({
 	displayName: z.string().trim().min(2, 'Name must be at least 2 characters.').default(''),
-	image: z.string().trim().url('Use a valid image URL.').or(z.literal('')).optional(),
+	image: imageUrlField.optional(),
 	bio: z
 		.string()
 		.trim()
@@ -46,7 +49,7 @@ export const accountProfileUpdateSchema = z.object({
 });
 
 export const emailFormSchema = z.object({
-	newEmail: z.string().trim().email('Enter a valid email address.').default('')
+	newEmail: emailField.default('')
 });
 
 export const passwordFormSchema = z
@@ -68,7 +71,7 @@ const optionalAttribution = z
 	.optional();
 
 export const waitlistFormSchema = z.object({
-	email: z.string().trim().email('Enter a valid email address.').max(320).default(''),
+	email: emailField.default(''),
 	source: z.string().trim().max(100, 'Keep the source under 100 characters.').optional(),
 	utmSource: optionalAttribution,
 	utmMedium: optionalAttribution,

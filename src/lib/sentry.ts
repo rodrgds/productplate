@@ -1,3 +1,25 @@
+import type { init } from '@sentry/sveltekit';
+
+type SentryDataCollection = NonNullable<NonNullable<Parameters<typeof init>[0]>['dataCollection']>;
+
+/**
+ * Sentry 11 collects user details, cookies, headers, bodies and local variables by default.
+ * Opt out of all of it; scrubSentryEvent removes anything identifying that still gets through.
+ */
+export const sentryDataCollection = {
+	userInfo: false,
+	cookies: false,
+	httpHeaders: false,
+	httpBodies: [],
+	urlQueryParams: false,
+	genAI: { inputs: false, outputs: false },
+	mcp: { inputs: false, outputs: false },
+	graphQL: { document: false, variables: false },
+	databaseQueryData: false,
+	queues: false,
+	stackFrameVariables: false
+} satisfies SentryDataCollection;
+
 /** The subset of Sentry event fields this scrubber reads or deletes. */
 interface SentryLikeEvent {
 	message?: string;

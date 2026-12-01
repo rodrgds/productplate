@@ -4,14 +4,13 @@
 	import TerminalIcon from '@lucide/svelte/icons/terminal';
 	import { resolve } from '$app/paths';
 	import type { PageData } from './$types';
-	import AppLogo from '$lib/components/app-logo.svelte';
-	import LandingNav from '$lib/components/landing/landing-nav.svelte';
-	import WaitlistForm from '$lib/components/waitlist-form.svelte';
-	import { env } from '$env/dynamic/public';
-	import { getBrowserTelemetry } from '$lib/telemetry-browser';
-	import * as Accordion from '$lib/components/ui/accordion';
-	import { Badge } from '$lib/components/ui/badge';
-	import { Button } from '$lib/components/ui/button';
+	import AppLogo from '#lib/components/app-logo.svelte';
+	import LandingNav from '#lib/components/landing/landing-nav.svelte';
+	import WaitlistForm from '#lib/components/waitlist-form.svelte';
+	import { getBrowserTelemetry } from '#lib/telemetry-browser.ts';
+	import * as Accordion from '#lib/components/ui/accordion/index.ts';
+	import { Badge } from '#lib/components/ui/badge/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
 	import {
 		APP_DESCRIPTION,
 		APP_NAME,
@@ -20,7 +19,7 @@
 		APP_SOCIAL_TITLE,
 		APP_TWITTER_CARD,
 		APP_URL
-	} from '$lib/constants';
+	} from '#lib/constants.ts';
 
 	let { data }: { data: PageData } = $props();
 	let createCommandCopied = $state(false);
@@ -29,14 +28,13 @@
 	const docsUrl = 'https://github.com/rodrgds/productplate/blob/main/README.md';
 	const securityUrl = 'https://github.com/rodrgds/productplate/blob/main/SECURITY.md';
 	const kickstartUrl = 'https://github.com/rodrgds/productplate/blob/main/START_HERE.md';
-	const to = {
-		demo: resolve('/auth/demo')
-	};
+	const to = { demo: resolve('auth/demo') };
+
 	function captureLandingCta(source: string) {
-		getBrowserTelemetry(env.PUBLIC_POSTHOG_KEY, env.PUBLIC_POSTHOG_HOST).capture(
-			'landing_cta_clicked',
-			{ path: location.pathname, source }
-		);
+		getBrowserTelemetry().capture('landing_cta_clicked', {
+			path: location.pathname,
+			source
+		});
 	}
 	async function copyCreateCommand(source: string) {
 		await navigator.clipboard.writeText('bun create product-plate my-app');
@@ -65,37 +63,52 @@
 	const kickstartSteps = [
 		{
 			number: '1',
-			title: 'Describe the product',
-			detail: 'Give the agent the name, audience, launch goal, and visual direction.'
+			title: 'Open the demo',
+			detail: 'Try the app shell, onboarding, billing, editor, and AI workbench before you commit.'
 		},
 		{
 			number: '2',
-			title: 'Choose what stays',
-			detail: 'Keep only the routes, integrations, and product patterns that fit the idea.'
+			title: 'Brief your agent',
+			detail:
+				'Give it the product name, audience, and launch goal. It proposes what to keep, remove, and reshape.'
 		},
 		{
 			number: '3',
-			title: 'Ship a smaller repo',
+			title: 'Own ordinary code',
 			detail:
-				'The agent renames, rewrites, removes demo surfaces, updates docs, and verifies the result.'
+				'The agent renames, rewrites, removes demo surfaces, and checks the result. What remains is plain SvelteKit and Convex code.'
 		}
 	] as const;
 
 	const stackRows = [
 		{
 			label: 'Application',
-			value: 'SvelteKit 2, Svelte 5, TypeScript, Tailwind CSS v4, shadcn-svelte'
+			value: 'SvelteKit 3, Svelte 5, Vite 8, TypeScript, Tailwind CSS v4, shadcn-svelte'
 		},
-		{ label: 'Backend', value: 'Convex functions, realtime data, storage, typed APIs' },
+
+		{
+			label: 'Backend',
+			value: 'Convex functions, realtime data, storage, typed APIs'
+		},
+
 		{
 			label: 'Accounts',
 			value: 'Better Auth with email, password, OAuth wiring, and protected routes'
 		},
-		{ label: 'Revenue', value: 'Autumn billing with checkout and customer portal patterns' },
-		{ label: 'AI', value: 'Vercel AI SDK, streaming assistant UI, Markdown, and tool calls' },
+
+		{
+			label: 'Revenue',
+			value: 'Autumn billing with checkout and customer portal patterns'
+		},
+
+		{
+			label: 'AI',
+			value: 'AI SDK 7, streaming assistant UI, Markdown, and tool calls'
+		},
+
 		{
 			label: 'Delivery',
-			value: 'Bun, Vitest, Playwright, opt-in PWA support, and Cloudflare Pages'
+			value: 'Bun, Vitest, Playwright, and Cloudflare Workers'
 		}
 	] as const;
 
@@ -125,7 +138,7 @@
 		{
 			question: 'What works before I customize it?',
 			answer:
-				'Authentication, onboarding, profiles, protected routes, billing scaffolding, realtime Convex data, file uploads, AI chat patterns, tests, opt-in PWA support, and Cloudflare deployment configuration are already in the repository.'
+				'Authentication, onboarding, profiles, protected routes, billing scaffolding, realtime Convex data, file uploads, AI chat patterns, tests, and Cloudflare deployment configuration are already in the repository.'
 		},
 		{
 			question: 'Do I need to adopt a framework on top of SvelteKit?',
@@ -183,6 +196,7 @@
 					>
 						SvelteKit starter, ready to become your product.
 					</h1>
+
 					<p class="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground sm:text-xl">
 						Generate a focused prelaunch, solo, team, or AI product with auth, billing, data, tests,
 						and deployment already connected.
@@ -258,7 +272,7 @@
 			<div class="mx-auto max-w-7xl px-5 sm:px-8">
 				<div class="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
 					<div>
-						<p class="text-sm font-semibold text-[var(--signal)]">What is already here</p>
+						<p class="text-sm font-semibold text-[var(--signal-text)]">What is already here</p>
 						<h2 class="mt-4 text-4xl leading-tight font-semibold text-balance sm:text-5xl">
 							A working product, not a feature checklist.
 						</h2>
@@ -270,7 +284,8 @@
 					<div class="divide-y border-y">
 						{#each productSurfaces as surface (surface.number)}
 							<div class="grid grid-cols-[3rem_1fr] gap-4 py-6 sm:grid-cols-[4rem_1fr] sm:py-7">
-								<span class="text-sm font-semibold text-[var(--signal)]">{surface.number}</span>
+								<span class="text-sm font-semibold text-[var(--signal-text)]">{surface.number}</span
+								>
 								<div>
 									<h3 class="text-lg font-semibold">{surface.title}</h3>
 									<p class="mt-2 max-w-xl leading-7 text-muted-foreground">{surface.detail}</p>
@@ -326,17 +341,19 @@
 			</div>
 		</section>
 
-		<section id="kickstart" class="bg-[var(--signal)] text-[var(--signal-foreground)]">
+		<section id="kickstart" class="bg-[var(--signal-strong)] text-[var(--signal-foreground)]">
 			<div
 				class="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-2 lg:gap-20"
 			>
 				<div>
 					<p class="text-sm font-semibold text-[var(--signal-soft)]">The useful difference</p>
+
 					<h2 class="mt-4 text-4xl leading-tight font-semibold text-balance sm:text-5xl">
 						Clone it. Brief it. Make it yours.
 					</h2>
+
 					<p
-						class="mt-5 max-w-xl text-lg leading-8 text-[color-mix(in_oklch,var(--signal-foreground)_72%,transparent)]"
+						class="mt-5 max-w-xl text-lg leading-8 text-[color-mix(in_oklch,var(--signal-foreground)_90%,transparent)]"
 					>
 						Most starters leave you with a renamed dashboard. Product Plate includes
 						<code class="font-mono text-base">START_HERE.md</code>, a concrete brief that turns the
@@ -361,7 +378,7 @@
 							<div>
 								<h3 class="text-lg font-semibold">{step.title}</h3>
 								<p
-									class="mt-2 leading-7 text-[color-mix(in_oklch,var(--signal-foreground)_72%,transparent)]"
+									class="mt-2 leading-7 text-[color-mix(in_oklch,var(--signal-foreground)_90%,transparent)]"
 								>
 									{step.detail}
 								</p>
@@ -376,7 +393,7 @@
 			<div class="mx-auto max-w-7xl px-5 sm:px-8">
 				<div class="grid gap-10 lg:grid-cols-[0.72fr_1.28fr] lg:gap-20">
 					<div>
-						<p class="text-sm font-semibold text-[var(--signal)]">Default stack</p>
+						<p class="text-sm font-semibold text-[var(--signal-text)]">Default stack</p>
 						<h2 class="mt-4 text-4xl leading-tight font-semibold text-balance sm:text-5xl">
 							Opinionated where it saves time.
 						</h2>
@@ -397,48 +414,12 @@
 			</div>
 		</section>
 
-		<section class="py-20 sm:py-28">
-			<div class="mx-auto max-w-7xl px-5 sm:px-8">
-				<div class="max-w-3xl">
-					<p class="text-sm font-semibold text-[var(--signal)]">One repository, three jobs</p>
-					<h2 class="mt-4 text-4xl leading-tight font-semibold text-balance sm:text-5xl">
-						Evaluate it, shape it, then build.
-					</h2>
-				</div>
-				<div class="mt-12 grid border-y md:grid-cols-3 md:divide-x">
-					<div class="py-7 md:pr-8">
-						<span class="font-mono text-sm text-[var(--signal)]">01</span>
-						<h3 class="mt-5 text-xl font-semibold">Open the demo</h3>
-						<p class="mt-3 leading-7 text-muted-foreground">
-							Inspect the app shell, onboarding, billing, editor, graph, and AI workbench before you
-							adopt anything.
-						</p>
-					</div>
-					<div class="border-t py-7 md:border-t-0 md:px-8">
-						<span class="font-mono text-sm text-[var(--signal)]">02</span>
-						<h3 class="mt-5 text-xl font-semibold">Run the kickstart</h3>
-						<p class="mt-3 leading-7 text-muted-foreground">
-							Answer four product questions and approve a focused keep, remove, and reshape plan.
-						</p>
-					</div>
-					<div class="border-t py-7 md:border-t-0 md:pl-8">
-						<span class="font-mono text-sm text-[var(--signal)]">03</span>
-						<h3 class="mt-5 text-xl font-semibold">Own ordinary code</h3>
-						<p class="mt-3 leading-7 text-muted-foreground">
-							Continue with familiar SvelteKit routes, Convex functions, TypeScript, and your own
-							product decisions.
-						</p>
-					</div>
-				</div>
-			</div>
-		</section>
-
 		<section id="faq" class="border-y bg-muted/45 py-20 sm:py-28">
 			<div
 				class="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[0.72fr_1.28fr] lg:gap-20"
 			>
 				<div>
-					<p class="text-sm font-semibold text-[var(--signal)]">FAQ</p>
+					<p class="text-sm font-semibold text-[var(--signal-text)]">FAQ</p>
 					<h2 class="mt-4 text-4xl leading-tight font-semibold text-balance sm:text-5xl">
 						Before you fork.
 					</h2>
@@ -463,7 +444,7 @@
 		<section class="border-b py-16 sm:py-20">
 			<div class="mx-auto max-w-7xl px-5 sm:px-8">
 				<div class="max-w-2xl">
-					<p class="text-sm font-semibold text-[var(--signal)]">Release updates</p>
+					<p class="text-sm font-semibold text-[var(--signal-text)]">Release updates</p>
 					<h2 class="mt-3 text-3xl font-semibold text-balance sm:text-4xl">
 						Know when the next profile ships.
 					</h2>
@@ -514,7 +495,9 @@
 			</div>
 			<div class="flex flex-wrap gap-x-6 gap-y-2">
 				<a href={githubUrl} class="hover:text-foreground">GitHub</a>
-				<a href={resolve('/components')} class="hover:text-foreground">Components</a>
+
+				<a href={resolve('components')} class="hover:text-foreground">Components</a>
+
 				<a href={docsUrl} class="hover:text-foreground">Documentation</a>
 				<a href={securityUrl} class="hover:text-foreground">Security</a>
 			</div>

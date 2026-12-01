@@ -1,6 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 
-async function enterDemo(page: import('@playwright/test').Page) {
+async function enterDemo(page: Page) {
 	await page.goto('/auth/demo');
 	const creationForm = page.locator('form');
 	await expect(creationForm).toHaveCount(1);
@@ -16,7 +16,7 @@ test('home page presents Product Plate and its starter capabilities', async ({ p
 		page.getByRole('heading', { name: /SvelteKit starter, ready to become your product/i })
 	).toBeVisible();
 	await expect(page.getByRole('img', { name: /Product Plate workbench/i })).toBeVisible();
-	await expect(page.getByRole('link', { name: /Open live demo/i }).first()).toHaveAttribute(
+	await expect(page.getByRole('link', { name: /Open full demo/i }).first()).toHaveAttribute(
 		'href',
 		'/auth/demo'
 	);
@@ -31,18 +31,6 @@ test('home page presents Product Plate and its starter capabilities', async ({ p
 		page.getByRole('heading', { name: /Clone it. Brief it. Make it yours/i })
 	).toBeVisible();
 	await expect(page.getByRole('heading', { name: /Before you fork/i })).toBeVisible();
-});
-
-test('home entry points signed-in visitors back to the app', async ({ page }) => {
-	await enterDemo(page);
-
-	await page.goto('/');
-
-	await expect(page.getByRole('link', { name: /Go to app/i }).first()).toHaveAttribute(
-		'href',
-		'/dashboard'
-	);
-	await expect(page.getByRole('button', { name: /^Enter$/i })).toHaveCount(0);
 });
 
 test('mobile landing navigation opens above the sticky header', async ({ page }) => {
@@ -83,73 +71,100 @@ test('landing component gallery presents reusable marketing sections', async ({ 
 	);
 });
 
-test('demo entry opens the dashboard with sidebar navigation', async ({ page }) => {
-	await enterDemo(page);
+// The demo allows a few new accounts per client per day, so these tests share one signed-in context.
+test.describe('signed-in demo', () => {
+	test.describe.configure({ mode: 'serial' });
+	let context: BrowserContext;
 
-	await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
-	await expect(page.getByRole('heading', { name: 'Live setup' })).toBeVisible();
-	await expect(page.getByRole('link', { name: 'Dashboard', exact: true })).toHaveAttribute(
-		'aria-current',
-		'page'
-	);
-	await expect(page.getByRole('link', { name: /Assistant/i })).toBeVisible();
-	await expect(page.getByRole('link', { name: /Editor/i })).toBeVisible();
-	await expect(page.getByRole('link', { name: /Map/i })).toBeVisible();
-	await expect(page.getByRole('link', { name: /Threlte/i })).toBeVisible();
-});
+	test.beforeAll(async ({ browser }, testInfo) => {
+		context = await browser.newContext({ baseURL: testInfo.project.use.baseURL });
+		await enterDemo(await context.newPage());
+	});
 
-test('mobile sidebar user menu stays visible and dismisses after navigation', async ({ page }) => {
-	await page.setViewportSize({ width: 390, height: 844 });
-	await enterDemo(page);
+	test.afterAll(async () => {
+		await context.close();
+	});
 
-	await page.getByRole('button', { name: 'Toggle Sidebar' }).click();
-	const mobileSidebar = page.locator('[data-mobile="true"]');
-	const userTrigger = mobileSidebar.locator('[data-slot="sidebar-footer"] button');
-	await expect(userTrigger).toHaveCount(1);
-	await userTrigger.click();
+	test('home entry points signed-in visitors back to the app', async () => {
+		const page = await context.newPage();
+		await page.goto('/');
 
-	const userMenu = page.locator('[data-slot="dropdown-menu-content"]');
-	await expect(userMenu).toBeVisible();
-	await expect
-		.poll(async () =>
-			userMenu.evaluate((menu) => {
-				const rect = menu.getBoundingClientRect();
-				const elementAtMenuCenter = document.elementFromPoint(
-					rect.left + rect.width / 2,
-					rect.top + rect.height / 2
-				);
+		await expect(page.getByRole('link', { name: /Go to app/i }).first()).toHaveAttribute(
+			'href',
+			'/dashboard'
+		);
+		await expect(page.getByRole('button', { name: /^Enter$/i })).toHaveCount(0);
+	});
 
-				return elementAtMenuCenter === menu || menu.contains(elementAtMenuCenter);
-			})
-		)
-		.toBe(true);
+	test('demo entry opens the dashboard with sidebar navigation', async () => {
+		const page = await context.newPage();
+		await page.goto('/dashboard');
 
-	await page.getByRole('menuitem', { name: 'Account' }).click();
-	await expect(page).toHaveURL(/\/settings$/);
-	await expect(mobileSidebar).toBeHidden();
+		await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'Live setup' })).toBeVisible();
+		await expect(page.getByRole('link', { name: 'Dashboard', exact: true })).toHaveAttribute(
+			'aria-current',
+			'page'
+		);
+		await expect(page.getByRole('link', { name: 'Assistant', exact: true })).toBeVisible();
+		await expect(page.getByRole('link', { name: 'Editor', exact: true })).toBeVisible();
+		await expect(page.getByRole('link', { name: 'Map', exact: true })).toBeVisible();
+		await expect(page.getByRole('link', { name: 'Threlte', exact: true })).toBeVisible();
+	});
 
-	await page.getByRole('button', { name: 'Toggle Sidebar' }).click();
-	await expect(mobileSidebar).toBeVisible();
-	await mobileSidebar.getByRole('link', { name: 'Dashboard' }).click();
-	await expect(page).toHaveURL(/\/dashboard$/);
-	await expect(mobileSidebar).toBeHidden();
-});
+	test('mobile sidebar user menu stays visible and dismisses after navigation', async () => {
+		const page = await context.newPage();
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto('/dashboard');
 
-test('demo workspace includes the map and interactive 3D starter routes', async ({ page }) => {
-	await enterDemo(page);
+		await page.getByRole('button', { name: 'Toggle Sidebar' }).click();
+		const mobileSidebar = page.locator('[data-mobile="true"]');
+		const userTrigger = mobileSidebar.locator('[data-slot="sidebar-footer"] button');
+		await expect(userTrigger).toHaveCount(1);
+		await userTrigger.click();
 
-	await page.goto('/map');
-	await expect(page.getByRole('heading', { name: 'Map', exact: true })).toBeVisible();
-	await expect(page.getByRole('region', { name: /Workspace map/i })).toBeVisible();
-	await expect(page.getByRole('img', { name: /Berlin marker/i })).toBeVisible();
-	await expect(page.getByRole('button', { name: /Zoom in/i })).toBeVisible();
+		const userMenu = page.locator('[data-slot="dropdown-menu-content"]');
+		await expect(userMenu).toBeVisible();
+		await expect
+			.poll(async () =>
+				userMenu.evaluate((menu) => {
+					const rect = menu.getBoundingClientRect();
+					const elementAtMenuCenter = document.elementFromPoint(
+						rect.left + rect.width / 2,
+						rect.top + rect.height / 2
+					);
 
-	await page.goto('/threlte');
-	await expect(page.getByRole('heading', { name: 'Threlte', exact: true })).toBeVisible();
-	await expect(page.getByRole('group', { name: /Scene mode/i })).toBeVisible();
-	await page.getByRole('button', { name: /Stack/i }).click();
-	await expect(page.getByRole('button', { name: /Stack/i })).toHaveAttribute(
-		'aria-pressed',
-		'true'
-	);
+					return elementAtMenuCenter === menu || menu.contains(elementAtMenuCenter);
+				})
+			)
+			.toBe(true);
+
+		await page.getByRole('menuitem', { name: 'Account' }).click();
+		await expect(page).toHaveURL(/\/settings$/);
+		await expect(mobileSidebar).toBeHidden();
+
+		await page.getByRole('button', { name: 'Toggle Sidebar' }).click();
+		await expect(mobileSidebar).toBeVisible();
+		await mobileSidebar.getByRole('link', { name: 'Dashboard' }).click();
+		await expect(page).toHaveURL(/\/dashboard$/);
+		await expect(mobileSidebar).toBeHidden();
+	});
+
+	test('demo workspace includes the map and interactive 3D starter routes', async () => {
+		const page = await context.newPage();
+		await page.goto('/map');
+		await expect(page.getByRole('heading', { name: 'Map', exact: true })).toBeVisible();
+		await expect(page.getByRole('region', { name: /Workspace map/i })).toBeVisible();
+		await expect(page.getByRole('img', { name: /Berlin marker/i })).toBeVisible();
+		await expect(page.getByRole('button', { name: /Zoom in/i })).toBeVisible();
+
+		await page.goto('/threlte');
+		await expect(page.getByRole('heading', { name: 'Threlte', exact: true })).toBeVisible();
+		await expect(page.getByRole('group', { name: /Scene mode/i })).toBeVisible();
+		await page.getByRole('button', { name: /Stack/i }).click();
+		await expect(page.getByRole('button', { name: /Stack/i })).toHaveAttribute(
+			'aria-pressed',
+			'true'
+		);
+	});
 });

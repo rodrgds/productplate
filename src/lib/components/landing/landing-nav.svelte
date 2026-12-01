@@ -8,11 +8,11 @@
 	import UserPlusIcon from '@lucide/svelte/icons/user-plus';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import AppLogo from '$lib/components/app-logo.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
-	import * as Sheet from '$lib/components/ui/sheet/index.js';
-	import { APP_NAME } from '$lib/constants';
+	import AppLogo from '#lib/components/app-logo.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
+	import * as Sheet from '#lib/components/ui/sheet/index.js';
+	import { APP_NAME } from '#lib/constants.ts';
 
 	interface Props {
 		active?: 'theme-builder' | 'components';
@@ -81,7 +81,7 @@
 					View source
 				</Button>
 				{#if isAuthenticated}
-					<Button href={resolve('/dashboard')} variant="default" size="sm">
+					<Button href={resolve('dashboard')} variant="default" size="sm">
 						Go to app
 						<ArrowRightIcon data-icon="inline-end" />
 					</Button>
@@ -89,7 +89,7 @@
 					<DropdownMenu.Root>
 						<DropdownMenu.Trigger>
 							{#snippet child({ props })}
-								<Button {...props} variant="default" size="sm" aria-label="Open entry menu">
+								<Button {...props} variant="default" size="sm">
 									Enter
 									<ChevronDownIcon data-icon="inline-end" />
 								</Button>
@@ -157,7 +157,7 @@
 							View source
 						</Button>
 						{#if isAuthenticated}
-							<Button href={resolve('/dashboard')} onclick={closeMenus}>
+							<Button href={resolve('dashboard')} onclick={closeMenus}>
 								Go to app
 								<ArrowRightIcon data-icon="inline-end" />
 							</Button>

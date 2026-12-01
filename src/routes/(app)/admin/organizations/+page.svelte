@@ -1,14 +1,14 @@
 <script lang="ts">
-	import { APP_NAME } from '$lib/constants.js';
-	import { api } from '$convex/_generated/api.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import * as Card from '$lib/components/ui/card/index.js';
-	import { Badge } from '$lib/components/ui/badge/index.js';
-	import { Separator } from '$lib/components/ui/separator/index.js';
-	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
+	import { APP_NAME } from '#lib/constants.js';
+	import { api } from '#convex/_generated/api.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Separator } from '#lib/components/ui/separator/index.js';
+	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
 	import { useConvexClient, usePaginatedQuery } from 'convex-svelte';
 	import { Building2, ShieldCheck } from '@lucide/svelte';
-	import type { Id } from '$convex/_generated/dataModel.js';
+	import type { Id } from '#convex/_generated/dataModel.js';
 
 	const convex = useConvexClient();
 	const organizationsResponse = usePaginatedQuery(

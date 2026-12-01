@@ -3,8 +3,8 @@
 	import CreditCardIcon from '@lucide/svelte/icons/credit-card';
 	import ShieldCheckIcon from '@lucide/svelte/icons/shield-check';
 	import WorkflowIcon from '@lucide/svelte/icons/workflow';
-	import * as Card from '$lib/components/ui/card';
-	import { Badge } from '$lib/components/ui/badge';
+	import * as Card from '#lib/components/ui/card/index.ts';
+	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import FeatureTable from './feature-table.svelte';
 
 	const foundations = [

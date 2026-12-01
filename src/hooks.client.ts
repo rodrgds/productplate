@@ -1,11 +1,11 @@
-import { env } from '$env/dynamic/public';
+import { PUBLIC_SENTRY_DSN } from '$app/env/public';
 import { handleErrorWithSentry, init } from '@sentry/sveltekit';
-import { scrubSentryEvent } from '$lib/sentry';
+import { scrubSentryEvent, sentryDataCollection } from '#lib/sentry.ts';
 
 init({
-	dsn: env.PUBLIC_SENTRY_DSN,
-	enabled: Boolean(env.PUBLIC_SENTRY_DSN),
-	sendDefaultPii: false,
+	dsn: PUBLIC_SENTRY_DSN,
+	enabled: Boolean(PUBLIC_SENTRY_DSN),
+	dataCollection: sentryDataCollection,
 	beforeSend: (event) => scrubSentryEvent(event)
 });
 

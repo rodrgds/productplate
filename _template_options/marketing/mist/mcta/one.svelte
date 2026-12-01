@@ -1,7 +1,7 @@
 <script lang="ts">
 	import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
 	import Code2Icon from '@lucide/svelte/icons/code-2';
-	import { Button } from '$lib/components/ui/button';
+	import { Button } from '#lib/components/ui/button/index.ts';
 </script>
 
 <section class="py-20 sm:py-28">

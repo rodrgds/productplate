@@ -1,7 +1,7 @@
 <script lang="ts">
-	import * as InputGroup from '$lib/components/ui/input-group/index.js';
+	import * as InputGroup from '#lib/components/ui/input-group/index.js';
 	import { CornerDownLeftIcon, SquareIcon, XIcon } from '@lucide/svelte';
-	import { cn } from '$lib/utils.js';
+	import { cn } from '#lib/utils.js';
 	import type { ChatStatus } from 'ai';
 	import type { ComponentProps } from 'svelte';
 

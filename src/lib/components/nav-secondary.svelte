@@ -1,15 +1,15 @@
 <script lang="ts">
-	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
-	import { resolveAppPath } from '$lib/utils.js';
+	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
+	import { resolveAppPath } from '#lib/utils.js';
 	import { page } from '$app/state';
-	import type { WithoutChildren } from '$lib/utils.js';
-	import type { ComponentProps, Component } from 'svelte';
-	import type { IconProps } from '@lucide/svelte';
+	import type { WithoutChildren } from '#lib/utils.js';
+	import type { ComponentProps } from 'svelte';
+	import type { LucideIcon } from '@lucide/svelte';
 
 	let {
 		items,
 		...restProps
-	}: { items: { title: string; url: string; icon: Component<IconProps> }[] } & WithoutChildren<
+	}: { items: { title: string; url: string; icon: LucideIcon }[] } & WithoutChildren<
 		ComponentProps<typeof Sidebar.Group>
 	> = $props();
 	const sidebar = Sidebar.useSidebar();

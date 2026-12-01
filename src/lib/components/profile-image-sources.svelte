@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { useDropzone, useFileInput, ProviderIcon } from '@uppy/svelte';
-	import { Button } from '$lib/components/ui/button/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
 
 	let { onWebcam }: { onWebcam: () => void } = $props();
 

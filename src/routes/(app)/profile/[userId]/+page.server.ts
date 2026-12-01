@@ -1,6 +1,6 @@
 import { createConvexHttpClient } from '@mmailaender/convex-better-auth-svelte/sveltekit';
 import { error } from '@sveltejs/kit';
-import { api } from '$convex/_generated/api';
+import { api } from '#convex/_generated/api.js';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params, locals }) => {
@@ -11,7 +11,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	});
 
 	if (!profile) {
-		throw error(404, 'Profile not found');
+		error(404, 'Profile not found');
 	}
 
 	return { profile };

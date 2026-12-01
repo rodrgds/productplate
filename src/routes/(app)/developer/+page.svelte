@@ -1,19 +1,19 @@
 <script lang="ts">
-	import { APP_NAME } from '$lib/constants.js';
-	import { api } from '$convex/_generated/api.js';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import * as Card from '$lib/components/ui/card/index.js';
-	import { Badge } from '$lib/components/ui/badge/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Label } from '$lib/components/ui/label/index.js';
-	import { Separator } from '$lib/components/ui/separator/index.js';
-	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
+	import { APP_NAME } from '#lib/constants.js';
+	import { api } from '#convex/_generated/api.js';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import { Separator } from '#lib/components/ui/separator/index.js';
+	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
 	import { useConvexClient, useQuery } from 'convex-svelte';
 	import { Check, Code2, Copy, KeyRound } from '@lucide/svelte';
-	import type { Id } from '$convex/_generated/dataModel.js';
+	import type { Id } from '#convex/_generated/dataModel.js';
 	import { toast } from 'svelte-sonner';
-	import { soundPreferences } from '$lib/sound-preferences.svelte.js';
+	import { soundPreferences } from '#lib/sound-preferences.svelte.js';
 
 	interface PendingRevocation {
 		id: Id<'apiKeys'>;
@@ -243,7 +243,7 @@
 								<div class="p-4">
 									<p class="text-sm font-medium">No API keys yet</p>
 									<p class="mt-1 text-sm text-muted-foreground">
-										Create one from the panel on the right when you need API access.
+										Create one with the form on this page when you need API access.
 									</p>
 								</div>
 							{/each}

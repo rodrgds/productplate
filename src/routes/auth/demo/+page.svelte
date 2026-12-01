@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { APP_NAME } from '$lib/constants.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import * as Card from '$lib/components/ui/card/index.js';
+	import { APP_NAME } from '#lib/constants.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
 	import Clock3Icon from '@lucide/svelte/icons/clock-3';
 	import ShieldCheckIcon from '@lucide/svelte/icons/shield-check';
 	import SparklesIcon from '@lucide/svelte/icons/sparkles';
@@ -44,7 +44,7 @@
 		</div>
 	</Card.Content>
 	<Card.Footer class="flex-col items-stretch gap-3">
-		<form method="POST" action={resolve('/auth/demo/create')}>
+		<form method="POST" action={resolve('auth/demo/create')}>
 			<Button type="submit" size="lg" class="min-h-11 w-full">Create demo workspace</Button>
 		</form>
 		<p class="text-center text-xs text-muted-foreground">

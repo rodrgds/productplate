@@ -1,20 +1,19 @@
 <script lang="ts">
-	import { APP_NAME } from '$lib/constants.js';
-	import { api } from '$convex/_generated/api.js';
-	import { Separator } from '$lib/components/ui/separator/index.js';
-	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
-	import * as Card from '$lib/components/ui/card/index.js';
-	import * as Alert from '$lib/components/ui/alert/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Badge } from '$lib/components/ui/badge/index.js';
+	import { APP_NAME } from '#lib/constants.js';
+	import { api } from '#convex/_generated/api.js';
+	import { Separator } from '#lib/components/ui/separator/index.js';
+	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import * as Alert from '#lib/components/ui/alert/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Check, TriangleAlert } from '@lucide/svelte';
 
 	import { useConvexClient, useQuery } from 'convex-svelte';
 	import type { PageData } from './$types';
-	import { env } from '$env/dynamic/public';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
-	import { getBrowserTelemetry } from '$lib/telemetry-browser';
+	import { getBrowserTelemetry } from '#lib/telemetry-browser.ts';
 
 	const { data }: { data: PageData } = $props();
 
@@ -70,10 +69,10 @@
 
 	onMount(() => {
 		if (page.url.searchParams.get('checkout') !== 'completed') return;
-		getBrowserTelemetry(env.PUBLIC_POSTHOG_KEY, env.PUBLIC_POSTHOG_HOST).capture(
-			'checkout_completed',
-			{ path: page.url.pathname, plan: page.url.searchParams.get('plan') ?? undefined }
-		);
+		getBrowserTelemetry().capture('checkout_completed', {
+			path: page.url.pathname,
+			plan: page.url.searchParams.get('plan') ?? undefined
+		});
 		window.history.replaceState({}, '', page.url.pathname);
 	});
 
@@ -88,10 +87,11 @@
 		pendingProductId = productId;
 		actionError = '';
 		try {
-			getBrowserTelemetry(env.PUBLIC_POSTHOG_KEY, env.PUBLIC_POSTHOG_HOST).capture(
-				'checkout_started',
-				{ path: location.pathname, plan: productId }
-			);
+			getBrowserTelemetry().capture('checkout_started', {
+				path: location.pathname,
+				plan: productId
+			});
+
 			const result = await client.action(api.billing.checkout, { productId });
 			if (!result.url) throw new Error('Checkout is unavailable right now.');
 			window.location.href = result.url;
@@ -210,6 +210,7 @@
 				<Alert.Title>Billing action failed</Alert.Title>
 				<Alert.Description>
 					<p>{actionError}</p>
+
 					<Button variant="outline" size="sm" onclick={() => (actionError = '')}>Dismiss</Button>
 				</Alert.Description>
 			</Alert.Root>
