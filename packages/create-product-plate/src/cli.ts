@@ -5,6 +5,7 @@ import { cancel, confirm, intro, isCancel, log, outro, select, text } from '@cla
 import { Command, CommanderError, Option } from 'commander';
 import { z } from 'zod';
 import { generateProject, GENERATOR_VERSION, slugify } from './generator.ts';
+import { profileForFeatures } from './profiles.ts';
 import {
 	profiles,
 	productNameSchema,
@@ -18,6 +19,9 @@ import {
 export interface CreateArguments {
 	destination?: string;
 	profile?: ProductProfile;
+	accounts?: boolean;
+	teams?: boolean;
+	ai?: boolean;
 	name?: string;
 	description?: string;
 	theme?: ProductTheme;
@@ -56,9 +60,30 @@ function hasFlag(arguments_: Array<string>, flag: string) {
 	return arguments_.includes(flag);
 }
 
-function assertBooleanFlags(arguments_: Array<string>, name: 'install' | 'git') {
+function assertBooleanFlags(
+	arguments_: Array<string>,
+	name: 'install' | 'git' | 'accounts' | 'teams' | 'ai'
+) {
 	if (hasFlag(arguments_, `--${name}`) && hasFlag(arguments_, `--no-${name}`)) {
 		throw new Error(`Conflicting --${name} and --no-${name} flags.`);
+	}
+}
+
+/** Teams and the AI assistant need accounts. `--yes` turns accounts on when the flag is absent. */
+function assertFeatureFlags(
+	options: { profile?: ProductProfile; accounts?: boolean; teams?: boolean; ai?: boolean },
+	yes: boolean
+) {
+	const featureFlagGiven =
+		options.accounts !== undefined || options.teams !== undefined || options.ai !== undefined;
+	if (options.profile && featureFlagGiven) {
+		throw new Error('--profile cannot be combined with --accounts, --teams, or --ai.');
+	}
+	const accounts = options.accounts ?? (yes ? true : undefined);
+	for (const feature of ['teams', 'ai'] as const) {
+		if (options[feature] === true && accounts !== true) {
+			throw new Error(`--${feature} requires accounts. Add --accounts, or remove --${feature}.`);
+		}
 	}
 }
 
@@ -69,13 +94,26 @@ function commanderMessage(error: CommanderError) {
 export function parseCreateArguments(arguments_: Array<string>): CreateArguments {
 	assertBooleanFlags(arguments_, 'install');
 	assertBooleanFlags(arguments_, 'git');
+	assertBooleanFlags(arguments_, 'accounts');
+	assertBooleanFlags(arguments_, 'teams');
+	assertBooleanFlags(arguments_, 'ai');
 	let output = '';
 	const program = new Command()
 		.name('create-product-plate')
 		.description('Create a lean Product Plate application.')
 		.version(GENERATOR_VERSION)
 		.argument('[directory]', 'directory to create')
-		.addOption(new Option('--profile <profile>', 'product profile').choices([...profiles]))
+		.option('--accounts', 'people sign in (default with --yes)')
+		.option('--no-accounts', 'no sign-in: landing page and waitlist only')
+		.option('--teams', 'people work in teams (needs accounts)')
+		.option('--no-teams', 'no teams (default)')
+		.option('--ai', 'include the AI assistant (needs accounts)')
+		.option('--no-ai', 'no AI assistant (default)')
+		.addOption(
+			new Option('--profile <profile>', 'alias that picks one feature combination by name').choices(
+				[...profiles]
+			)
+		)
 		.option('--name <name>', 'product name')
 		.option('--description <description>', 'short product description')
 		.addOption(new Option('--theme <theme>', 'visual theme').choices([...themes]))
@@ -132,6 +170,9 @@ export function parseCreateArguments(arguments_: Array<string>): CreateArguments
 
 	const options = program.opts<{
 		profile?: ProductProfile;
+		accounts?: boolean;
+		teams?: boolean;
+		ai?: boolean;
 		name?: string;
 		description?: string;
 		theme?: ProductTheme;
@@ -141,6 +182,7 @@ export function parseCreateArguments(arguments_: Array<string>): CreateArguments
 		git?: boolean;
 		yes?: boolean;
 	}>();
+	assertFeatureFlags(options, Boolean(options.yes));
 	if (options.templateVersion) {
 		const version = semanticVersionSchema.safeParse(options.templateVersion);
 		if (!version.success) throw new Error('--template-version requires a semantic version.');
@@ -150,6 +192,9 @@ export function parseCreateArguments(arguments_: Array<string>): CreateArguments
 	return {
 		destination: program.processedArgs[0],
 		profile: options.profile,
+		accounts: options.accounts,
+		teams: options.teams,
+		ai: options.ai,
 		name: options.name,
 		description: options.description,
 		theme: options.theme,
@@ -162,6 +207,15 @@ export function parseCreateArguments(arguments_: Array<string>): CreateArguments
 		yes: Boolean(options.yes),
 		help: false,
 		version: false
+	};
+}
+
+/** Features left unset default to the sensible choice: accounts on, teams and AI off. */
+function featuresFromArguments(parsed: CreateArguments) {
+	return {
+		accounts: parsed.accounts ?? true,
+		teams: parsed.teams ?? false,
+		ai: parsed.ai ?? false
 	};
 }
 
@@ -180,7 +234,7 @@ export function resolveCreateArguments(
 	const defaultName = basename(resolve(parsed.destination));
 	if (!parsed.yes) {
 		const missing = [
-			!parsed.profile && '--profile',
+			!parsed.profile && parsed.accounts === undefined && '--accounts or --no-accounts',
 			!parsed.name && '--name',
 			!parsed.description && '--description',
 			!parsed.theme && '--theme'
@@ -196,7 +250,7 @@ export function resolveCreateArguments(
 	}
 	const result = resolvedCreateArgumentsSchema.safeParse({
 		destination: parsed.destination,
-		profile: parsed.profile ?? 'prelaunch',
+		profile: parsed.profile ?? profileForFeatures(featuresFromArguments(parsed)),
 		name: parsed.name === undefined ? defaultName : parsed.name,
 		description:
 			parsed.description === undefined
@@ -232,6 +286,23 @@ async function promptValue<T>(promise: Promise<T | symbol>): Promise<T | null> {
 	return value;
 }
 
+async function promptForFeatures(parsed: CreateArguments) {
+	const accounts =
+		parsed.accounts ??
+		(await promptValue(confirm({ message: 'Do people sign in?', initialValue: true })));
+	if (accounts === null) return null;
+	if (!accounts) return { accounts: false, teams: false, ai: false };
+	const teams =
+		parsed.teams ??
+		(await promptValue(confirm({ message: 'Do they work in teams?', initialValue: false })));
+	if (teams === null) return null;
+	const ai =
+		parsed.ai ??
+		(await promptValue(confirm({ message: 'Include the AI assistant?', initialValue: false })));
+	if (ai === null) return null;
+	return { accounts, teams, ai };
+}
+
 async function promptForCreateArguments(parsed: CreateArguments) {
 	intro('Create Product Plate');
 	const destination =
@@ -244,21 +315,9 @@ async function promptForCreateArguments(parsed: CreateArguments) {
 			})
 		));
 	if (destination == null) return null;
-	const profile =
-		parsed.profile ??
-		(await promptValue(
-			select<ProductProfile>({
-				message: 'Which product profile should we keep?',
-				initialValue: 'prelaunch',
-				options: [
-					{ value: 'prelaunch', label: 'Prelaunch', hint: 'landing, waitlist, launch checks' },
-					{ value: 'solo-saas', label: 'Solo SaaS', hint: 'auth, billing, personal workspace' },
-					{ value: 'team-saas', label: 'Team SaaS', hint: 'organizations, roles, invites' },
-					{ value: 'ai-saas', label: 'AI SaaS', hint: 'chat, usage limits, model provider' }
-				]
-			})
-		));
-	if (profile === null) return null;
+	const features = parsed.profile ? null : await promptForFeatures(parsed);
+	if (features === null && !parsed.profile) return null;
+	const profile = parsed.profile ?? profileForFeatures(features ?? featuresFromArguments(parsed));
 	const defaultName = basename(resolve(destination));
 	const name =
 		parsed.name ??

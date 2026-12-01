@@ -48,7 +48,7 @@ describe('create CLI', () => {
 	test('uses documented unattended defaults', () => {
 		expect(resolveCreateArguments(parseCreateArguments(['my-app', '--yes']), false)).toMatchObject({
 			destination: 'my-app',
-			profile: 'prelaunch',
+			profile: 'solo-saas',
 			name: 'my-app',
 			description: 'my-app application.',
 			theme: 'neutral',
@@ -138,6 +138,61 @@ describe('create CLI', () => {
 			).toThrow('control characters');
 		}
 	);
+
+	test('maps feature flags to a profile', () => {
+		const profileFor = (...flags: Array<string>) =>
+			resolveCreateArguments(parseCreateArguments(['app', '--yes', ...flags]), false).profile;
+		expect(profileFor()).toBe('solo-saas');
+		expect(profileFor('--no-accounts')).toBe('prelaunch');
+		expect(profileFor('--teams')).toBe('team-saas');
+		expect(profileFor('--accounts', '--ai')).toBe('ai-saas');
+		expect(profileFor('--accounts', '--teams', '--ai')).toBe('team-ai-saas');
+		expect(profileFor('--accounts', '--no-teams', '--no-ai')).toBe('solo-saas');
+		expect(profileFor('--profile', 'team-ai-saas')).toBe('team-ai-saas');
+	});
+
+	test('requires accounts for teams and the AI assistant', () => {
+		expect(() => parseCreateArguments(['app', '--teams'])).toThrow('--teams requires accounts');
+		expect(() => parseCreateArguments(['app', '--ai'])).toThrow('--ai requires accounts');
+		expect(() => parseCreateArguments(['app', '--no-accounts', '--teams', '--yes'])).toThrow(
+			'--teams requires accounts'
+		);
+		expect(() => parseCreateArguments(['app', '--no-accounts', '--ai', '--yes'])).toThrow(
+			'--ai requires accounts'
+		);
+		expect(parseCreateArguments(['app', '--no-accounts', '--no-teams', '--no-ai'])).toMatchObject({
+			accounts: false,
+			teams: false,
+			ai: false
+		});
+	});
+
+	test('rejects mixing --profile with feature flags and conflicting feature flags', () => {
+		expect(() => parseCreateArguments(['app', '--profile', 'solo-saas', '--teams'])).toThrow(
+			'--profile cannot be combined'
+		);
+		expect(() => parseCreateArguments(['app', '--teams', '--no-teams'])).toThrow('teams');
+		expect(() => parseCreateArguments(['app', '--ai', '--no-ai'])).toThrow('ai');
+	});
+
+	test('non-interactive runs need a feature choice when not using --yes', () => {
+		expect(() => resolveCreateArguments(parseCreateArguments(['app']), false)).toThrow('TTY');
+		expect(
+			resolveCreateArguments(
+				parseCreateArguments([
+					'app',
+					'--no-accounts',
+					'--name',
+					'App',
+					'--description',
+					'An app.',
+					'--theme',
+					'neutral'
+				]),
+				false
+			).profile
+		).toBe('prelaunch');
+	});
 
 	test('rejects unknown profiles and conflicting booleans', () => {
 		expect(() => parseCreateArguments(['app', '--profile', 'enterprise'])).toThrow('profile');
