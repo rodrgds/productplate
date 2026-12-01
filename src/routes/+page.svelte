@@ -272,7 +272,7 @@
 			<div class="mx-auto max-w-7xl px-5 sm:px-8">
 				<div class="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
 					<div>
-						<p class="text-sm font-semibold text-[var(--signal)]">What is already here</p>
+						<p class="text-sm font-semibold text-[var(--signal-text)]">What is already here</p>
 						<h2 class="mt-4 text-4xl leading-tight font-semibold text-balance sm:text-5xl">
 							A working product, not a feature checklist.
 						</h2>
@@ -284,7 +284,8 @@
 					<div class="divide-y border-y">
 						{#each productSurfaces as surface (surface.number)}
 							<div class="grid grid-cols-[3rem_1fr] gap-4 py-6 sm:grid-cols-[4rem_1fr] sm:py-7">
-								<span class="text-sm font-semibold text-[var(--signal)]">{surface.number}</span>
+								<span class="text-sm font-semibold text-[var(--signal-text)]">{surface.number}</span
+								>
 								<div>
 									<h3 class="text-lg font-semibold">{surface.title}</h3>
 									<p class="mt-2 max-w-xl leading-7 text-muted-foreground">{surface.detail}</p>
@@ -340,7 +341,7 @@
 			</div>
 		</section>
 
-		<section id="kickstart" class="bg-[var(--signal)] text-[var(--signal-foreground)]">
+		<section id="kickstart" class="bg-[var(--signal-strong)] text-[var(--signal-foreground)]">
 			<div
 				class="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-2 lg:gap-20"
 			>
@@ -352,7 +353,7 @@
 					</h2>
 
 					<p
-						class="mt-5 max-w-xl text-lg leading-8 text-[color-mix(in_oklch,var(--signal-foreground)_72%,transparent)]"
+						class="mt-5 max-w-xl text-lg leading-8 text-[color-mix(in_oklch,var(--signal-foreground)_90%,transparent)]"
 					>
 						Most starters leave you with a renamed dashboard. Product Plate includes
 						<code class="font-mono text-base">START_HERE.md</code>, a concrete brief that turns the
@@ -377,7 +378,7 @@
 							<div>
 								<h3 class="text-lg font-semibold">{step.title}</h3>
 								<p
-									class="mt-2 leading-7 text-[color-mix(in_oklch,var(--signal-foreground)_72%,transparent)]"
+									class="mt-2 leading-7 text-[color-mix(in_oklch,var(--signal-foreground)_90%,transparent)]"
 								>
 									{step.detail}
 								</p>
@@ -392,7 +393,7 @@
 			<div class="mx-auto max-w-7xl px-5 sm:px-8">
 				<div class="grid gap-10 lg:grid-cols-[0.72fr_1.28fr] lg:gap-20">
 					<div>
-						<p class="text-sm font-semibold text-[var(--signal)]">Default stack</p>
+						<p class="text-sm font-semibold text-[var(--signal-text)]">Default stack</p>
 						<h2 class="mt-4 text-4xl leading-tight font-semibold text-balance sm:text-5xl">
 							Opinionated where it saves time.
 						</h2>
@@ -418,7 +419,7 @@
 				class="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[0.72fr_1.28fr] lg:gap-20"
 			>
 				<div>
-					<p class="text-sm font-semibold text-[var(--signal)]">FAQ</p>
+					<p class="text-sm font-semibold text-[var(--signal-text)]">FAQ</p>
 					<h2 class="mt-4 text-4xl leading-tight font-semibold text-balance sm:text-5xl">
 						Before you fork.
 					</h2>
@@ -443,7 +444,7 @@
 		<section class="border-b py-16 sm:py-20">
 			<div class="mx-auto max-w-7xl px-5 sm:px-8">
 				<div class="max-w-2xl">
-					<p class="text-sm font-semibold text-[var(--signal)]">Release updates</p>
+					<p class="text-sm font-semibold text-[var(--signal-text)]">Release updates</p>
 					<h2 class="mt-3 text-3xl font-semibold text-balance sm:text-4xl">
 						Know when the next profile ships.
 					</h2>

@@ -89,7 +89,7 @@
 					<DropdownMenu.Root>
 						<DropdownMenu.Trigger>
 							{#snippet child({ props })}
-								<Button {...props} variant="default" size="sm" aria-label="Open entry menu">
+								<Button {...props} variant="default" size="sm">
 									Enter
 									<ChevronDownIcon data-icon="inline-end" />
 								</Button>

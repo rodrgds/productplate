@@ -121,6 +121,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.35rem;
+		min-height: 2.75rem;
 		border: 1px solid var(--border);
 		border-radius: 999px;
 		background: var(--card);
