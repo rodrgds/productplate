@@ -48,7 +48,7 @@ Auth, billing, realtime data, AI, tests and deployment that already work togethe
 
 ## Create an app
 
-The CLI asks for a profile, a name and a theme, then writes a lean app that contains only what that profile needs.
+The CLI asks three questions, then a name and a theme, and writes a lean app that contains only what your answers need.
 
 ```sh
 bun create product-plate my-app
@@ -57,18 +57,28 @@ bunx convex dev    # creates your Convex deployment and .env.local
 bun run dev        # http://localhost:5173
 ```
 
-| Profile     | What it builds                                                                   |
-| ----------- | -------------------------------------------------------------------------------- |
-| `prelaunch` | Landing page, waitlist, SEO, legal pages and email.                              |
-| `solo-saas` | Auth, onboarding, billing, settings, support and admin.                          |
-| `team-saas` | `solo-saas` plus organizations, roles, invites, notifications and audit history. |
-| `ai-saas`   | `solo-saas` plus AI chat, model settings, rate limits and usage-based billing.   |
+1. **Do people sign in?** No gives a landing page and waitlist. Yes adds auth, onboarding, billing, settings, support and admin.
+2. **Do they work in teams?** Asked only if people sign in. Adds organizations, roles, invites, notifications and audit history.
+3. **Include the AI assistant?** Asked only if people sign in. Adds AI chat, model settings, rate limits and usage-based billing.
 
-Skip the prompts in scripts and CI:
+Each answer maps to a tested combination, recorded as `profile` in `product-plate.json`:
+
+| Sign in | Teams | AI  | Profile        |
+| ------- | ----- | --- | -------------- |
+| no      | no    | no  | `prelaunch`    |
+| yes     | no    | no  | `solo-saas`    |
+| yes     | yes   | no  | `team-saas`    |
+| yes     | no    | yes | `ai-saas`      |
+| yes     | yes   | yes | `team-ai-saas` |
+
+Skip the prompts in scripts and CI with flags. `--yes` turns accounts on and teams and AI off. `--teams` and `--ai` need accounts.
 
 ```sh
-bun create product-plate my-app --profile solo-saas --name "My Product" --theme neutral --yes
+bun create product-plate my-app --accounts --teams --ai --name "My Product" --theme neutral --yes
+bun create product-plate my-app --no-accounts --name "My Product" --theme neutral --yes
 ```
+
+`--profile <name>` still works as an alias that picks one row of the table. Do not combine it with `--accounts`, `--teams` or `--ai`.
 
 Inside a generated app, `bun run doctor` checks provider setup and `bun run verify:launch` checks production readiness. `bunx product-plate upgrade` pulls in infrastructure updates later. The [tutorial](./docs/tutorial.md) walks from create to production.
 
