@@ -10,7 +10,7 @@
 	import { Upload, Camera, Trash2 } from '@lucide/svelte';
 	import * as Form from '$lib/components/ui/form/index.js';
 	import { formFieldProxy, superForm } from 'sveltekit-superforms';
-	import { zodClient } from 'sveltekit-superforms/adapters';
+	import { zodClient } from 'sveltekit-superforms/adapters/zod4';
 	import { accountFormSchema, type AccountForm } from '$lib/forms/schemas.js';
 	import ProfileImageEditor from '$lib/components/profile-image-editor.svelte';
 	import { ExternalLink } from '@lucide/svelte';

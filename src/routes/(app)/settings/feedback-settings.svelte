@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { formFieldProxy, superForm } from 'sveltekit-superforms';
-	import { zodClient } from 'sveltekit-superforms/adapters';
+	import { zodClient } from 'sveltekit-superforms/adapters/zod4';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import { feedbackFormSchema } from '$lib/forms/schemas';
 	import type { SuperValidated } from 'sveltekit-superforms';

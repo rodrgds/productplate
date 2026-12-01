@@ -21,7 +21,7 @@
 	import { confetti } from '@neoconfetti/svelte';
 	import { onDestroy } from 'svelte';
 	import { formFieldProxy, superForm } from 'sveltekit-superforms';
-	import { zodClient } from 'sveltekit-superforms/adapters';
+	import { zodClient } from 'sveltekit-superforms/adapters/zod4';
 	import type { OnboardingForm } from '$lib/forms/schemas.js';
 	import { env } from '$env/dynamic/public';
 	import { getBrowserTelemetry } from '$lib/telemetry-browser';

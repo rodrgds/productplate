@@ -22,15 +22,14 @@
 		PenLine,
 		UserRound
 	} from '@lucide/svelte';
-	import type { IconProps } from '@lucide/svelte';
+	import type { LucideIcon } from '@lucide/svelte';
 	import { useQuery } from 'convex-svelte';
-	import type { Component } from 'svelte';
 
 	interface WorkbenchLink {
 		title: string;
 		description: string;
 		href: string;
-		icon: Component<IconProps>;
+		icon: LucideIcon;
 		hideForDemo?: boolean;
 	}
 
