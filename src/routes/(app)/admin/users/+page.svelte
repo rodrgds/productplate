@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getErrorMessage } from '#lib/errors.ts';
 	import { api } from '#convex/_generated/api.js';
 	import { useConvexClient, useQuery } from 'convex-svelte';
 	import { Separator } from '#lib/components/ui/separator/index.js';
@@ -121,9 +122,7 @@
 			currentPage = 1;
 			await loadUsers();
 		} catch (error) {
-			toast.error(
-				'Could not create user: ' + (error instanceof Error ? error.message : String(error))
-			);
+			toast.error('Could not create user: ' + getErrorMessage(error, 'Try again.'));
 		} finally {
 			isCreating = false;
 		}
@@ -143,9 +142,7 @@
 			toast.success('User role updated');
 			await loadUsers();
 		} catch (error) {
-			toast.error(
-				'Could not update role: ' + (error instanceof Error ? error.message : String(error))
-			);
+			toast.error('Could not update role: ' + getErrorMessage(error, 'Try again.'));
 		}
 	}
 
@@ -176,9 +173,7 @@
 			userToBan = null;
 			await loadUsers();
 		} catch (error) {
-			toast.error(
-				'Could not update ban status: ' + (error instanceof Error ? error.message : String(error))
-			);
+			toast.error('Could not update ban status: ' + getErrorMessage(error, 'Try again.'));
 		}
 	}
 
@@ -205,9 +200,7 @@
 			userToDelete = null;
 			await loadUsers();
 		} catch (error) {
-			toast.error(
-				'Could not delete user: ' + (error instanceof Error ? error.message : String(error))
-			);
+			toast.error('Could not delete user: ' + getErrorMessage(error, 'Try again.'));
 		}
 	}
 

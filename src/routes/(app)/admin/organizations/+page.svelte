@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getErrorMessage } from '#lib/errors.ts';
 	import { APP_NAME } from '#lib/constants.js';
 	import { api } from '#convex/_generated/api.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -42,7 +43,7 @@
 			});
 			message = 'Entitlement updated.';
 		} catch (cause) {
-			error = cause instanceof Error ? cause.message : String(cause);
+			error = getErrorMessage(cause, 'Could not update the entitlement.');
 		}
 	}
 </script>

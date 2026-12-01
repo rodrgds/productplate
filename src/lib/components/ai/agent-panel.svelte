@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getErrorMessage } from '#lib/errors.ts';
 	import { Chat } from '@ai-sdk/svelte';
 	import { DefaultChatTransport } from 'ai';
 	import { Bot, Send, Square, Sparkles, User, ArrowDown, Lightbulb, Wrench } from '@lucide/svelte';
@@ -217,7 +218,7 @@
 				class="rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive"
 				role="alert"
 			>
-				{chat.error.message}
+				{getErrorMessage(chat.error, 'The assistant could not answer. Try again.')}
 			</div>
 		{/if}
 	</div>
