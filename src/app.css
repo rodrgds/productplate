@@ -344,8 +344,16 @@
 	}
 	body {
 		@apply bg-background text-foreground;
-		font-family:
-			ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+		/* Theme builder CSS sets --pp-theme-font; without it the system font stays the default. */
+		font-family: var(
+			--pp-theme-font,
+			ui-sans-serif,
+			system-ui,
+			-apple-system,
+			BlinkMacSystemFont,
+			'Segoe UI',
+			sans-serif
+		);
 		font-synthesis: none;
 		text-rendering: optimizeLegibility;
 	}
