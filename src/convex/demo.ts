@@ -1,5 +1,6 @@
 import { mutation, type MutationCtx } from './_generated/server';
 import { v } from 'convex/values';
+import { rateLimitError } from './errors';
 
 const CREATIONS_PER_DAY_PER_FINGERPRINT = 3;
 const GLOBAL_CREATIONS_PER_DAY = 100;
@@ -22,7 +23,7 @@ async function consumeLimit(
 		)
 		.unique();
 	if ((existing?.count ?? 0) >= limit) {
-		throw new Error('Demo creation limit reached. Try again tomorrow.');
+		throw rateLimitError('Demo creation limit reached. Try again tomorrow.');
 	}
 	const now = Date.now();
 	if (existing) {

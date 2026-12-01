@@ -5,6 +5,7 @@ import type { RequestHandler } from './$types';
 import { DEMO_ENABLED, DEMO_CREATION_SECRET } from '$app/env/private';
 import { PUBLIC_CONVEX_URL } from '$app/env/public';
 import { api } from '#convex/_generated/api.js';
+import { isRateLimitError } from '#convex/errors.ts';
 import { ConvexHttpClient } from 'convex/browser';
 
 const authJsonHeaders = {
@@ -111,8 +112,9 @@ export const POST: RequestHandler = async ({ fetch, getClientAddress, request, u
 	try {
 		await convex.mutation(api.demo.reserveCreation, { secret: DEMO_CREATION_SECRET, fingerprint });
 	} catch (cause) {
-		const message = cause instanceof Error ? cause.message : 'Demo creation is unavailable.';
-		error(message.includes('limit') ? 429 : 503, message);
+		if (isRateLimitError(cause)) error(429, cause.data.message);
+		console.error('demo.reserve_failed', cause);
+		error(503, 'The demo is unavailable right now. Try again later.');
 	}
 
 	const demoAccount = createDemoAccountCredentials();
