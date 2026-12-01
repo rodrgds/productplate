@@ -63,26 +63,27 @@
 	const kickstartSteps = [
 		{
 			number: '1',
-			title: 'Describe the product',
-			detail: 'Give the agent the name, audience, launch goal, and visual direction.'
+			title: 'Open the demo',
+			detail: 'Try the app shell, onboarding, billing, editor, and AI workbench before you commit.'
 		},
 		{
 			number: '2',
-			title: 'Choose what stays',
-			detail: 'Keep only the routes, integrations, and product patterns that fit the idea.'
+			title: 'Brief your agent',
+			detail:
+				'Give it the product name, audience, and launch goal. It proposes what to keep, remove, and reshape.'
 		},
 		{
 			number: '3',
-			title: 'Ship a smaller repo',
+			title: 'Own ordinary code',
 			detail:
-				'The agent renames, rewrites, removes demo surfaces, updates docs, and verifies the result.'
+				'The agent renames, rewrites, removes demo surfaces, and checks the result. What remains is plain SvelteKit and Convex code.'
 		}
 	] as const;
 
 	const stackRows = [
 		{
 			label: 'Application',
-			value: 'SvelteKit 2, Svelte 5, TypeScript, Tailwind CSS v4, shadcn-svelte'
+			value: 'SvelteKit 3, Svelte 5, Vite 8, TypeScript, Tailwind CSS v4, shadcn-svelte'
 		},
 
 		{
@@ -102,7 +103,7 @@
 
 		{
 			label: 'AI',
-			value: 'Vercel AI SDK, streaming assistant UI, Markdown, and tool calls'
+			value: 'AI SDK 7, streaming assistant UI, Markdown, and tool calls'
 		},
 
 		{
@@ -407,42 +408,6 @@
 								<p class="leading-7 text-muted-foreground">{row.value}</p>
 							</div>
 						{/each}
-					</div>
-				</div>
-			</div>
-		</section>
-
-		<section class="py-20 sm:py-28">
-			<div class="mx-auto max-w-7xl px-5 sm:px-8">
-				<div class="max-w-3xl">
-					<p class="text-sm font-semibold text-[var(--signal)]">One repository, three jobs</p>
-					<h2 class="mt-4 text-4xl leading-tight font-semibold text-balance sm:text-5xl">
-						Evaluate it, shape it, then build.
-					</h2>
-				</div>
-				<div class="mt-12 grid border-y md:grid-cols-3 md:divide-x">
-					<div class="py-7 md:pr-8">
-						<span class="font-mono text-sm text-[var(--signal)]">01</span>
-						<h3 class="mt-5 text-xl font-semibold">Open the demo</h3>
-						<p class="mt-3 leading-7 text-muted-foreground">
-							Inspect the app shell, onboarding, billing, editor, graph, and AI workbench before you
-							adopt anything.
-						</p>
-					</div>
-					<div class="border-t py-7 md:border-t-0 md:px-8">
-						<span class="font-mono text-sm text-[var(--signal)]">02</span>
-						<h3 class="mt-5 text-xl font-semibold">Run the kickstart</h3>
-						<p class="mt-3 leading-7 text-muted-foreground">
-							Answer four product questions and approve a focused keep, remove, and reshape plan.
-						</p>
-					</div>
-					<div class="border-t py-7 md:border-t-0 md:pl-8">
-						<span class="font-mono text-sm text-[var(--signal)]">03</span>
-						<h3 class="mt-5 text-xl font-semibold">Own ordinary code</h3>
-						<p class="mt-3 leading-7 text-muted-foreground">
-							Continue with familiar SvelteKit routes, Convex functions, TypeScript, and your own
-							product decisions.
-						</p>
 					</div>
 				</div>
 			</div>
