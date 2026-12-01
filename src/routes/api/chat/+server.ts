@@ -1,6 +1,7 @@
 import { CHAT_MODEL, OPENROUTER_API_KEY, SITE_URL } from '$app/env/private';
 import type { RequestHandler } from './$types';
 import { api } from '#convex/_generated/api.js';
+import { isRateLimitError } from '#convex/errors.ts';
 import { createConvexHttpClient } from '@mmailaender/convex-better-auth-svelte/sveltekit';
 import { createOpenAI } from '@ai-sdk/openai';
 import {
@@ -64,8 +65,8 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		const client = createConvexHttpClient({ token: locals.token });
 		await client.mutation(api.chat.consumeRequest, {});
 	} catch (error) {
-		const message = error instanceof Error ? error.message : 'AI request limit reached.';
-		return new Response(message, { status: message.includes('limit') ? 429 : 401 });
+		if (isRateLimitError(error)) return new Response(error.data.message, { status: 429 });
+		return new Response('Unauthorized.', { status: 401 });
 	}
 
 	const result = streamText({
