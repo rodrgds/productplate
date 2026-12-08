@@ -4,6 +4,26 @@ All notable changes to Product Plate will be documented in this file.
 
 Product Plate follows semantic versioning while it is useful for template consumers. Before `v1.0.0`, breaking changes can still happen, but they should be called out clearly in release notes.
 
+## [2.1.0] - 2026-12-08
+
+### Added
+
+- Stack icons on the landing page ("Built with" strip) and in the `#stack` section, with dark-mode support for monochrome marks.
+- Validated same-origin `?next=` return-path handling across protected route redirects, sign-in, sign-up, and onboarding.
+- Shared `AppPageHeader` component across authenticated app routes.
+
+### Changed
+
+- Simplified the dashboard and in-app copy across Workspace, Billing, Developer, Settings, Onboarding, Assistant, and the 3D scene while keeping `/theme-builder` in the demo.
+- Removed the standalone `/components` landing gallery, 23 gallery-only landing components, 53 unused AI UI files, `nav-admin.svelte`, `nav-secondary.svelte`, and unused `simple-icons`.
+- Updated dependencies across the root app and `create-product-plate` (SvelteKit 3.5, Svelte 5.60, Vite 8.4, AI SDK 7.1, Better Auth 1.7.30, Convex 1.51.1, bits-ui 2.24, `@types/node` 26, TypeScript 6.0.3 in the CLI, and `ws` 8.23.1 override for `GHSA-37g9-w4hg-h9qr`).
+
+### Fixed
+
+- Eliminated SSR and hydration UI flickers in the protected app shell, sidebar, dashboard, settings, workspace, developer, billing, theme builder, and public navigation by seeding `createSvelteAuthClient` with server auth state and guarding live Convex queries until auth attaches.
+- Generated profiles now reuse the CSP-hashed color-scheme script, hide the sidebar during onboarding, seed auth and profile state from SSR, and include `TeamSwitcher` on team profiles.
+- Full-navigation sign-out resets root auth state immediately, and switching workspaces invalidates server billing data.
+
 ## [2.0.0] - 2026-12-01
 
 ### Breaking
