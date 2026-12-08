@@ -3,7 +3,6 @@
 	import CheckIcon from '@lucide/svelte/icons/check';
 	import TerminalIcon from '@lucide/svelte/icons/terminal';
 	import { resolve } from '$app/paths';
-	import type { PageData } from './$types';
 	import AppLogo from '#lib/components/app-logo.svelte';
 	import CreateCommand from '#lib/components/landing/create-command.svelte';
 	import LandingNav from '#lib/components/landing/landing-nav.svelte';
@@ -21,8 +20,6 @@
 		APP_TWITTER_CARD,
 		APP_URL
 	} from '#lib/constants.ts';
-
-	let { data }: { data: PageData } = $props();
 
 	const githubUrl = 'https://github.com/rodrgds/productplate';
 	const docsUrl = 'https://github.com/rodrgds/productplate/blob/main/README.md';
@@ -90,17 +87,68 @@
 		}
 	] as const;
 
-	const stackRows = [
+	interface StackIcon {
+		name: string;
+		src: string;
+		invertInDark?: boolean;
+	}
+
+	const stackIcons = {
+		svelte: { name: 'SvelteKit', src: '/stack/svelte.svg' },
+		convex: { name: 'Convex', src: '/stack/convex.png' },
+		betterAuth: { name: 'Better Auth', src: '/stack/better-auth.svg', invertInDark: true },
+		autumn: { name: 'Autumn', src: '/stack/autumn.svg' },
+		tailwind: { name: 'Tailwind CSS', src: '/stack/tailwindcss.svg' },
+		typescript: { name: 'TypeScript', src: '/stack/typescript.svg' },
+		aiSdk: { name: 'AI SDK', src: '/stack/aisdk.png', invertInDark: true },
+		bun: { name: 'Bun', src: '/stack/bun.svg' },
+		cloudflare: { name: 'Cloudflare', src: '/stack/cloudflare.svg' }
+	} as const satisfies Record<string, StackIcon>;
+
+	const stackStrip: readonly StackIcon[] = [
+		stackIcons.svelte,
+		stackIcons.convex,
+		stackIcons.betterAuth,
+		stackIcons.autumn,
+		stackIcons.tailwind,
+		stackIcons.typescript,
+		stackIcons.aiSdk,
+		stackIcons.bun,
+		stackIcons.cloudflare
+	];
+
+	const stackRows: readonly { label: string; value: string; icons: readonly StackIcon[] }[] = [
 		{
 			label: 'Application',
-			value: 'SvelteKit 3, Svelte 5, Vite 8, TypeScript, Tailwind CSS v4, shadcn-svelte'
+			value: 'SvelteKit 3, Svelte 5, Vite 8, TypeScript, Tailwind CSS v4, shadcn-svelte',
+			icons: [stackIcons.svelte, stackIcons.typescript, stackIcons.tailwind]
 		},
-		{ label: 'Backend', value: 'Convex functions, realtime data, storage, typed APIs' },
-		{ label: 'Accounts', value: 'Better Auth with email, password, OAuth, protected routes' },
-		{ label: 'Revenue', value: 'Autumn billing with checkout and customer portal' },
-		{ label: 'AI', value: 'AI SDK 7, streaming assistant UI, Markdown, tool calls' },
-		{ label: 'Delivery', value: 'Bun, Vitest, Playwright, Cloudflare Workers' }
-	] as const;
+		{
+			label: 'Backend',
+			value: 'Convex functions, realtime data, storage, typed APIs',
+			icons: [stackIcons.convex]
+		},
+		{
+			label: 'Accounts',
+			value: 'Better Auth with email, password, OAuth, protected routes',
+			icons: [stackIcons.betterAuth]
+		},
+		{
+			label: 'Revenue',
+			value: 'Autumn billing with checkout and customer portal',
+			icons: [stackIcons.autumn]
+		},
+		{
+			label: 'AI',
+			value: 'AI SDK 7, streaming assistant UI, Markdown, tool calls',
+			icons: [stackIcons.aiSdk]
+		},
+		{
+			label: 'Delivery',
+			value: 'Bun, Vitest, Playwright, Cloudflare Workers',
+			icons: [stackIcons.bun, stackIcons.cloudflare]
+		}
+	];
 
 	const faq = [
 		{
@@ -158,7 +206,7 @@
 </a>
 
 <div class="min-h-screen overflow-x-hidden bg-background text-foreground">
-	<LandingNav isAuthenticated={data.isAuthenticated} />
+	<LandingNav />
 
 	<main id="main-content">
 		<section class="relative border-b">
@@ -234,6 +282,31 @@
 						fetchpriority="high"
 					/>
 				</div>
+			</div>
+		</section>
+
+		<section aria-label="Built with" class="border-b bg-muted/25">
+			<div
+				class="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-6 sm:px-8 lg:flex-row lg:items-center lg:justify-between"
+			>
+				<p class="shrink-0 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+					Built with
+				</p>
+				<ul class="flex flex-wrap items-center gap-x-6 gap-y-3">
+					{#each stackStrip as item (item.name)}
+						<li class="flex items-center gap-2 text-sm font-medium text-foreground/85">
+							<img
+								src={item.src}
+								alt=""
+								width="16"
+								height="16"
+								class={['size-4 shrink-0 object-contain', item.invertInDark && 'dark:invert']}
+								loading="lazy"
+							/>
+							<span>{item.name}</span>
+						</li>
+					{/each}
+				</ul>
 			</div>
 		</section>
 
@@ -388,8 +461,26 @@
 							<dl class="mt-3 grid border-t sm:grid-cols-2 sm:gap-x-8">
 								{#each stackRows as row (row.label)}
 									<div class="border-b py-4">
-										<dt class="text-sm font-medium">{row.label}</dt>
-										<dd class="mt-1 text-sm leading-6 text-muted-foreground">{row.value}</dd>
+										<dt class="flex items-center justify-between gap-3 text-sm font-medium">
+											<span>{row.label}</span>
+											<span class="flex items-center gap-2">
+												{#each row.icons as icon (icon.name)}
+													<img
+														src={icon.src}
+														alt={icon.name}
+														title={icon.name}
+														width="16"
+														height="16"
+														class={[
+															'size-4 shrink-0 object-contain',
+															icon.invertInDark && 'dark:invert'
+														]}
+														loading="lazy"
+													/>
+												{/each}
+											</span>
+										</dt>
+										<dd class="mt-1.5 text-sm leading-6 text-muted-foreground">{row.value}</dd>
 									</div>
 								{/each}
 							</dl>
@@ -492,9 +583,7 @@
 			</div>
 			<div class="flex flex-wrap gap-x-6 gap-y-2">
 				<a href={githubUrl} class="hover:text-foreground">GitHub</a>
-
-				<a href={resolve('components')} class="hover:text-foreground">Components</a>
-
+				<a href={resolve('theme-builder')} class="hover:text-foreground">Theme builder</a>
 				<a href={docsUrl} class="hover:text-foreground">Documentation</a>
 				<a href={securityUrl} class="hover:text-foreground">Security</a>
 			</div>

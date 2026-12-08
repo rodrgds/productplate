@@ -28,18 +28,31 @@ export const APP_THEME_COLOR = '#181817';
 `;
 }
 
+function rootLayoutServer(authenticated: boolean) {
+	return `import { SUPPORT_EMAIL } from '$app/env/private';
+import type { LayoutServerLoad } from './$types';
+
+export const load: LayoutServerLoad = ({ locals }) => ({
+	supportEmail: SUPPORT_EMAIL ?? null,
+	requestId: locals.requestId ?? null${authenticated ? ',\n\tisAuthenticated: Boolean(locals.token)' : ''}
+});
+`;
+}
+
 function rootLayout(authenticated: boolean) {
 	return `<script lang="ts">
 	import '../app.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import { ModeWatcher } from 'mode-watcher';
 	import AnalyticsConsent from '#lib/components/analytics-consent.svelte';
+	import { colorSchemeScript } from '#lib/color-scheme.ts';
 	import { APP_KEYWORDS, APP_NAME, APP_OG_IMAGE_URL, APP_THEME_COLOR, APP_TWITTER_CARD } from '#lib/constants.ts';
-${authenticated ? "\timport { createSvelteAuthClient } from '@mmailaender/convex-better-auth-svelte/svelte';\n\timport { authClient } from '#lib/auth-client.ts';\n\tcreateSvelteAuthClient({ authClient });\n" : ''}
-	let { children } = $props();
+${authenticated ? "\timport { createSvelteAuthClient } from '@mmailaender/convex-better-auth-svelte/svelte';\n\timport { authClient } from '#lib/auth-client.ts';\n\timport type { Snippet } from 'svelte';\n\timport type { LayoutData } from './$types';\n\n\tlet { data, children }: { data: LayoutData; children: Snippet } = $props();\n\tcreateSvelteAuthClient({ authClient, getServerState: () => ({ isAuthenticated: data.isAuthenticated }) });\n" : '\tlet { children } = $props();\n'}
 </script>
 
 <svelte:head>
+	<!-- eslint-disable-next-line svelte/no-at-html-tags -- static script, allowed by CSP hash -->
+	{@html \`<script>\${colorSchemeScript}</\` + 'script>'}
 	<meta name="keywords" content={APP_KEYWORDS.join(', ')} />
 	<meta name="application-name" content={APP_NAME} />
 	<meta name="theme-color" content={APP_THEME_COLOR} />
@@ -49,7 +62,7 @@ ${authenticated ? "\timport { createSvelteAuthClient } from '@mmailaender/convex
 	<meta name="twitter:card" content={APP_TWITTER_CARD} />
 </svelte:head>
 
-<ModeWatcher />
+<ModeWatcher disableHeadScriptInjection />
 <AnalyticsConsent />
 {@render children?.()}
 `;
@@ -102,50 +115,112 @@ function dashboardPage() {
 	return `<script lang="ts">
 	import { api } from '#convex/_generated/api.js';
 	import { useQuery } from 'convex-svelte';
+	import { Separator } from '#lib/components/ui/separator/index.js';
 	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
-	const profile = useQuery(api.userProfiles.getCurrent, {});
+	import type { PageData } from './$types';
+
+	let { data }: { data: PageData } = $props();
+	const currentUserQuery = useQuery(api.auth.getCurrentUser, {});
+	const profileQuery = useQuery(api.userProfiles.getCurrent, {});
+	let isLiveReady = $derived(Boolean(currentUserQuery.data));
+	let profile = $derived(isLiveReady && profileQuery.data !== undefined ? profileQuery.data : data.profile);
+	let displayName = $derived(profile?.displayName || data.currentUser.name);
 </script>
 
 <svelte:head><title>Dashboard</title><meta name="robots" content="noindex,nofollow" /></svelte:head>
-<header class="flex h-14 items-center border-b px-4"><Sidebar.Trigger /><h1 class="ml-3 font-medium">Dashboard</h1></header>
+<header class="flex h-16 shrink-0 items-center gap-2 border-b">
+	<div class="flex w-full min-w-0 items-center gap-1 px-4 lg:gap-2 lg:px-6">
+		<Sidebar.Trigger class="-ml-1" />
+		<Separator orientation="vertical" class="mx-2 data-[orientation=vertical]:h-4" />
+		<h1 class="text-base font-medium">Dashboard</h1>
+	</div>
+</header>
 <main class="p-6 md:p-10">
-	<h2 class="text-3xl font-semibold">Welcome{#if profile.data?.displayName}, {profile.data.displayName}{/if}</h2>
+	<h2 class="text-3xl font-semibold">Welcome{#if displayName}, {displayName}{/if}</h2>
 	<p class="mt-3 max-w-2xl text-muted-foreground">Connect your first real product action here. This profile does not include sample metrics or fake activity.</p>
 </main>
 `;
 }
 
-function appLayoutServer() {
+function appLayoutServer(manifest: ProductPlateManifest) {
+	const { teams } = featuresForProfile(manifest.profile);
 	return `import { createConvexHttpClient } from '@mmailaender/convex-better-auth-svelte/sveltekit';
 import { redirect } from '@sveltejs/kit';
 import { api } from '#convex/_generated/api.js';
 import { resolve } from '$app/paths';
 import type { LayoutServerLoad } from './$types';
 
+const baseOrigin = 'https://product-plate.invalid';
+
+function hasControlChar(value: string) {
+	for (let i = 0; i < value.length; i += 1) {
+		const code = value.charCodeAt(i);
+		if (code <= 0x1f || code === 0x7f) return true;
+	}
+	return false;
+}
+
+function safeNextPath(next: string | null | undefined, fallback: string) {
+	if (!next || next !== next.trim() || !next.startsWith('/') || next.includes('\\\\') || hasControlChar(next)) {
+		return fallback;
+	}
+	try {
+		const parsed = new URL(next, baseOrigin);
+		const normalized = parsed.pathname.replace(/\\/$/, '') || '/';
+		if (parsed.origin !== baseOrigin || normalized === '/auth' || normalized.startsWith('/auth/')) return fallback;
+		return \`\${parsed.pathname}\${parsed.search}\${parsed.hash}\`;
+	} catch {
+		return fallback;
+	}
+}
+
 export const load: LayoutServerLoad = async ({ locals, url }) => {
-	if (!locals.token) redirect(303, resolve('/auth/sign-in'));
+	const signInPath = resolve('/auth/sign-in');
+	const target = safeNextPath(\`\${url.pathname}\${url.search}\`, '');
+	const nextQuery = target && !['/dashboard', '/onboarding', '/'].includes(url.pathname.replace(/\\/$/, '') || '/') ? \`?next=\${encodeURIComponent(target)}\` : '';
+	if (!locals.token) redirect(303, \`\${signInPath}\${nextQuery}\`);
 	const client = createConvexHttpClient({ token: locals.token });
 	const currentUser = await client.query(api.auth.getCurrentUser, {});
-	if (!currentUser) redirect(303, resolve('/auth/sign-in'));
-	const profile = await client.query(api.userProfiles.getCurrent, {});
-	const onboardingUrl = new URL(resolve('onboarding'), url);
+	if (!currentUser) redirect(303, \`\${signInPath}\${nextQuery}\`);
+	const [profile, currentWorkspace${teams ? ', workspaces' : ''}] = await Promise.all([
+		client.query(api.userProfiles.getCurrent, {}),
+		client.query(api.organizations.getCurrent, {})${teams ? ',\n\t\tclient.query(api.organizations.listCurrent, {})' : ''}
+	]);
+	const onboardingPath = resolve('onboarding');
+	const onboardingUrl = new URL(onboardingPath, url);
 	const isOnboarding = url.pathname.replace(/\\/$/, '') === onboardingUrl.pathname.replace(/\\/$/, '');
-	if (!profile && !isOnboarding) redirect(303, resolve('onboarding'));
-	if (profile && isOnboarding) redirect(303, resolve('dashboard'));
-	return { currentUser, profile };
+	if (!profile && !isOnboarding) redirect(303, \`\${onboardingPath}\${nextQuery}\`);
+	if (profile && isOnboarding) redirect(303, safeNextPath(url.searchParams.get('next'), resolve('dashboard')));
+	return { currentUser, profile, currentWorkspace${teams ? ', workspaces' : ''} };
 };
 `;
 }
 
-function appLayout() {
+function appLayout(manifest: ProductPlateManifest) {
+	const { teams } = featuresForProfile(manifest.profile);
 	return `<script lang="ts">
+	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import type { Snippet } from 'svelte';
+	import type { LayoutData } from './$types';
+	import { api } from '#convex/_generated/api.js';
+	import { useQuery } from 'convex-svelte';
 	import AppSidebar from '#lib/components/app-sidebar.svelte';
 	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
-	let { children }: { children: Snippet } = $props();
+
+	let { data, children }: { data: LayoutData; children: Snippet } = $props();
+	const currentUserQuery = useQuery(api.auth.getCurrentUser, {});
+	const profileQuery = useQuery(api.userProfiles.getCurrent, {});
+${teams ? '\tconst currentWorkspaceQuery = useQuery(api.organizations.getCurrent, {});\n\tconst workspacesQuery = useQuery(api.organizations.listCurrent, {});\n' : ''}	let isLiveReady = $derived(Boolean(currentUserQuery.data));
+	let currentUser = $derived(currentUserQuery.data ?? data.currentUser);
+	let profile = $derived(isLiveReady && profileQuery.data !== undefined ? profileQuery.data : data.profile);
+${teams ? '\tlet currentWorkspace = $derived(isLiveReady && currentWorkspaceQuery.data !== undefined ? currentWorkspaceQuery.data : data.currentWorkspace);\n\tlet workspaces = $derived(isLiveReady && workspacesQuery.data !== undefined ? workspacesQuery.data : data.workspaces);\n' : ''}	let showSidebar = $derived(page.url.pathname !== resolve('onboarding') && Boolean(profile));
 </script>
 <svelte:head><meta name="robots" content="noindex,nofollow" /></svelte:head>
-<Sidebar.Provider><AppSidebar /><Sidebar.Inset>{@render children()}</Sidebar.Inset></Sidebar.Provider>
+<Sidebar.Provider>
+	{#if showSidebar}<AppSidebar {currentUser}${teams ? ' {currentWorkspace} {workspaces}' : ''} />{/if}
+	<Sidebar.Inset class={['min-w-0', !showSidebar && 'w-full']}>{@render children()}</Sidebar.Inset>
+</Sidebar.Provider>
 `;
 }
 
@@ -162,36 +237,47 @@ function appSidebar(manifest: ProductPlateManifest) {
 	].join(', ');
 	return `<script lang="ts">
 	import { resolve } from '$app/paths';
-	import { api } from '#convex/_generated/api.js';
-	import { useQuery } from 'convex-svelte';
 	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
 	import { ${icons} } from '@lucide/svelte';
 	import NavMain from './nav-main.svelte';
-	import NavSecondary from './nav-secondary.svelte';
-	import NavAdmin from './nav-admin.svelte';
 	import NavUser from './nav-user.svelte';
-	import AppLogo from './app-logo.svelte';
+${team ? "\timport TeamSwitcher from './team-switcher.svelte';\n\timport type { Doc } from '#convex/_generated/dataModel.js';\n" : ''}	import AppLogo from './app-logo.svelte';
 	import { APP_NAME } from '#lib/constants.ts';
 	import { getBrowserTelemetry } from '#lib/telemetry-browser.ts';
-	const currentUser = useQuery(api.auth.getCurrentUser, {});
-	let user = $derived(currentUser.data);
+
+	interface SidebarUser {
+		_id: string;
+		name: string;
+		email: string;
+		image?: string | null;
+		role?: string | null;
+	}
+${team ? "\n\tinterface WorkspaceOptionSource {\n\t\torganization: Doc<'organizations'>;\n\t}\n" : ''}
+	let { currentUser${team ? ', currentWorkspace = null, workspaces = []' : ''} }: { currentUser: SidebarUser${team ? '; currentWorkspace?: WorkspaceOptionSource | null; workspaces?: readonly WorkspaceOptionSource[]' : ''} } = $props();
 	let identifiedUserId: string | undefined;
-	$effect(() => { if (user?._id && user._id !== identifiedUserId) { identifiedUserId = user._id; getBrowserTelemetry().identify(user._id); } });
-	let isAdmin = $derived(user?.role === 'admin');
-	const navMain = [
+	$effect(() => { if (currentUser._id && currentUser._id !== identifiedUserId) { identifiedUserId = currentUser._id; getBrowserTelemetry().identify(currentUser._id); } });
+	let isAdmin = $derived(currentUser.role === 'admin');
+${team ? '\tlet workspaceOptions = $derived(workspaces.map((workspace) => ({ id: workspace.organization._id, name: workspace.organization.name, plan: workspace.organization.planKey })));\n' : ''}	const navMain = [
 		{ title: 'Dashboard', url: '/dashboard', icon: LayoutDashboard },
 		{ title: 'Billing', url: '/billing', icon: CreditCard },
 ${team ? "\t\t{ title: 'Workspace', url: '/workspace', icon: Building2 },\n" : ''}${ai ? "\t\t{ title: 'Assistant', url: '/assistant', icon: MessageSquareText },\n" : ''}
 	];
+	const navAdmin = [
+		{ title: 'Users', url: '/admin/users', icon: Users },
+		{ title: 'Feedback', url: '/admin/feedback', icon: MessageSquareWarning }
+	];
+	const navSettings = [{ title: 'Settings', url: '/settings', icon: Settings }];
 </script>
 <Sidebar.Root collapsible="icon">
-	<Sidebar.Header><Sidebar.Menu><Sidebar.MenuItem><Sidebar.MenuButton>{#snippet child({ props })}<a href={resolve('/')} {...props}><AppLogo class="size-5" /><span>{APP_NAME}</span></a>{/snippet}</Sidebar.MenuButton></Sidebar.MenuItem></Sidebar.Menu></Sidebar.Header>
+	<Sidebar.Header>
+${team ? '\t\t{#if workspaceOptions.length > 0}\n\t\t\t<TeamSwitcher teams={workspaceOptions} activeId={currentWorkspace?.organization._id} />\n\t\t{:else}\n' : ''}\t\t\t<Sidebar.Menu><Sidebar.MenuItem><Sidebar.MenuButton>{#snippet child({ props })}<a href={resolve('/')} {...props}><AppLogo class="size-5" /><span>{APP_NAME}</span></a>{/snippet}</Sidebar.MenuButton></Sidebar.MenuItem></Sidebar.Menu>
+${team ? '\t\t{/if}\n' : ''}\t</Sidebar.Header>
 	<Sidebar.Content>
 		<NavMain items={navMain} />
-		{#if isAdmin}<NavAdmin items={[{ name: 'Users', url: '/admin/users', icon: Users }, { name: 'Feedback', url: '/admin/feedback', icon: MessageSquareWarning }]} />{/if}
-		<NavSecondary items={[{ title: 'Settings', url: '/settings', icon: Settings }]} class="mt-auto" />
+		{#if isAdmin}<NavMain label="Admin" items={navAdmin} class="group-data-[collapsible=icon]:hidden" />{/if}
+		<NavMain items={navSettings} class="mt-auto" />
 	</Sidebar.Content>
-	<Sidebar.Footer><NavUser user={{ name: user?.name ?? 'User', email: user?.email ?? '', avatar: user?.image ?? '' }} /></Sidebar.Footer>
+	<Sidebar.Footer><NavUser user={{ name: currentUser.name || 'User', email: currentUser.email, avatar: currentUser.image ?? '' }} /></Sidebar.Footer>
 </Sidebar.Root>
 `;
 }
@@ -823,6 +909,7 @@ async function protectAiProviderConfiguration(destination: string) {
 export async function applyProfileTransforms(destination: string, manifest: ProductPlateManifest) {
 	const authenticated = manifest.providers.auth === 'better-auth';
 	await write(destination, 'src/lib/constants.ts', constants(manifest));
+	await write(destination, 'src/routes/+layout.server.ts', rootLayoutServer(authenticated));
 	await write(destination, 'src/routes/+layout.svelte', rootLayout(authenticated));
 	await write(destination, 'src/routes/+page.svelte', landingPage(manifest));
 	await write(destination, 'src/routes/+error.svelte', errorPage());
@@ -847,8 +934,8 @@ export async function applyProfileTransforms(destination: string, manifest: Prod
 	if (featuresForProfile(manifest.profile).ai) await protectAiProviderConfiguration(destination);
 
 	if (authenticated) {
-		await write(destination, 'src/routes/(app)/+layout.server.ts', appLayoutServer());
-		await write(destination, 'src/routes/(app)/+layout.svelte', appLayout());
+		await write(destination, 'src/routes/(app)/+layout.server.ts', appLayoutServer(manifest));
+		await write(destination, 'src/routes/(app)/+layout.svelte', appLayout(manifest));
 		await write(destination, 'src/routes/(app)/dashboard/+page.svelte', dashboardPage());
 		await rm(join(destination, 'src/routes/(app)/dashboard/data.ts'), { force: true });
 		await write(destination, 'src/lib/components/app-sidebar.svelte', appSidebar(manifest));
@@ -1226,26 +1313,5 @@ export async function stripGeneratedDemoCode(destination: string) {
 			)
 			.replace(/administration && !isDemo/g, 'administration');
 		await writeFile(workspacePath, content);
-	}
-	const agentPanelPath = join(destination, 'src/lib/components/ai/agent-panel.svelte');
-	if (await exists(agentPanelPath)) {
-		let content = await readFile(agentPanelPath, 'utf8');
-		content = content.replace(
-			/\timport \{\n\t\tSuggestions,[\s\S]*?\t\} from '#lib\/components\/ai\/index\.js';/,
-			[
-				"\timport Suggestions from './suggestions.svelte';",
-				"\timport Suggestion from './suggestion.svelte';",
-				"\timport Reasoning from './reasoning.svelte';",
-				"\timport ReasoningTrigger from './reasoning-trigger.svelte';",
-				"\timport ReasoningContent from './reasoning-content.svelte';",
-				"\timport Tool from './tool.svelte';",
-				"\timport ToolHeader from './tool-header.svelte';",
-				"\timport ToolContent from './tool-content.svelte';",
-				"\timport ToolInput from './tool-input.svelte';",
-				"\timport ToolOutput from './tool-output.svelte';",
-				"\timport Shimmer from './shimmer.svelte';"
-			].join('\n')
-		);
-		await writeFile(agentPanelPath, content);
 	}
 }

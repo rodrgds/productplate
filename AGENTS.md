@@ -26,7 +26,7 @@
 - For new product forks, start with `START_HERE.md`. The agent should ask product basics first, recommend what to keep/remove, activate one stack, then update docs.
 - The public `/auth/demo` route creates a fresh disposable demo account for each hosted-preview visitor. Kickstart agents should delete `src/routes/auth/demo`, `src/lib/demo-account.ts`, and demo-account CTAs once the real product path exists.
 - `_template_options/` contains inactive scaffolds for alternate billing and marketing choices. Convex is the only data layer. Do not import from it in active app code. Copy the selected scaffold into the app, then delete unused options.
-- Public docs, blog, changelog, legal pages, component gallery, theme builder, workspace, developer, and admin screens are starter surfaces. Keep, rewrite, or remove them based on the selected product loop instead of leaving Product Plate copy in place.
+- Public docs, blog, changelog, legal pages, theme builder, workspace, developer, and admin screens are starter surfaces. Keep, rewrite, or remove them based on the selected product loop instead of leaving Product Plate copy in place.
 
 ## Recurring Workflow Playbook
 

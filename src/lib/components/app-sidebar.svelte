@@ -1,7 +1,5 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { api } from '#convex/_generated/api.js';
-	import { useQuery } from 'convex-svelte';
 	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
 	import {
 		Settings,
@@ -18,8 +16,6 @@
 		MessageSquareWarning
 	} from '@lucide/svelte';
 	import NavMain from './nav-main.svelte';
-	import NavSecondary from './nav-secondary.svelte';
-	import NavAdmin from './nav-admin.svelte';
 	import NavUser from './nav-user.svelte';
 	import TeamSwitcher from './team-switcher.svelte';
 	import type { ComponentProps } from 'svelte';
@@ -29,44 +25,57 @@
 	import { isDemoAccountEmail } from '#lib/demo-account.js';
 	import { getBrowserTelemetry } from '#lib/telemetry-browser.ts';
 
+	interface SidebarUser {
+		_id: string;
+		name: string;
+		email: string;
+		image?: string | null;
+		role?: string | null;
+	}
+
 	interface WorkspaceOptionSource {
 		organization: Doc<'organizations'>;
 	}
 
-	const currentUserResponse = useQuery(api.auth.getCurrentUser, {});
-	const workspacesResponse = useQuery(api.organizations.listCurrent, {});
-	const currentWorkspaceResponse = useQuery(api.organizations.getCurrent, {});
-	let user = $derived(currentUserResponse.data);
+	interface Props extends ComponentProps<typeof Sidebar.Root> {
+		currentUser: SidebarUser;
+		currentWorkspace?: WorkspaceOptionSource | null;
+		workspaces?: readonly WorkspaceOptionSource[];
+	}
+
+	let { currentUser, currentWorkspace = null, workspaces = [], ...restProps }: Props = $props();
+
 	let identifiedUserId: string | undefined;
 	$effect(() => {
-		if (user?._id && user._id !== identifiedUserId) {
-			identifiedUserId = user._id;
-			getBrowserTelemetry().identify(user._id);
+		if (currentUser._id && currentUser._id !== identifiedUserId) {
+			identifiedUserId = currentUser._id;
+			getBrowserTelemetry().identify(currentUser._id);
 		}
 	});
+
 	let workspaceOptions = $derived(
-		(workspacesResponse.data ?? []).map((workspace: WorkspaceOptionSource) => ({
+		workspaces.map((workspace) => ({
 			id: workspace.organization._id,
 			name: workspace.organization.name,
 			plan: workspace.organization.planKey
 		}))
 	);
 
-	const userData = $derived({
-		name: user?.name ?? 'User',
-		email: user?.email ?? '',
-		avatar: user?.image ?? ''
+	let userData = $derived({
+		name: currentUser.name || 'User',
+		email: currentUser.email,
+		avatar: currentUser.image ?? ''
 	});
 
-	const isAdmin = $derived(user?.role === 'admin');
-	const isDemo = $derived(isDemoAccountEmail(user?.email));
+	let isAdmin = $derived(currentUser.role === 'admin');
+	let isDemo = $derived(isDemoAccountEmail(currentUser.email));
 
 	const workspaceNav = [
 		{ title: 'Dashboard', url: '/dashboard', icon: LayoutDashboard },
-		{ title: 'Billing', url: '/billing', icon: CreditCard },
 		{ title: 'Workspace', url: '/workspace', icon: Building2 },
+		{ title: 'Billing', url: '/billing', icon: CreditCard },
 		{ title: 'Developer', url: '/developer', icon: Code2 }
-	];
+	] as const;
 
 	const examplesNav = [
 		{ title: 'Assistant', url: '/assistant', icon: MessageSquareText },
@@ -74,40 +83,27 @@
 		{ title: 'Flow', url: '/flow', icon: GitBranch },
 		{ title: 'Map', url: '/map', icon: MapPinned },
 		{ title: '3D scene', url: '/threlte', icon: Cuboid }
-	];
+	] as const;
 
-	const data = $derived.by(() => ({
-		user: userData,
-		navWorkspace: isDemo
-			? workspaceNav.filter((item) => !['Billing', 'Developer'].includes(item.title))
-			: workspaceNav,
-		navExamples: examplesNav,
-		navSecondary: [{ title: 'Settings', url: '/settings', icon: Settings }],
-		admin: [
-			{ name: 'Users', url: '/admin/users', icon: Users },
-			{
-				name: 'Organizations',
-				url: '/admin/organizations',
-				icon: Building2
-			},
-			{
-				name: 'Feedback',
-				url: '/admin/feedback',
-				icon: MessageSquareWarning
-			}
-		]
-	}));
+	const adminNav = [
+		{ title: 'Users', url: '/admin/users', icon: Users },
+		{ title: 'Organizations', url: '/admin/organizations', icon: Building2 },
+		{ title: 'Feedback', url: '/admin/feedback', icon: MessageSquareWarning }
+	] as const;
 
-	let { ...restProps }: ComponentProps<typeof Sidebar.Root> = $props();
+	const settingsNav = [{ title: 'Settings', url: '/settings', icon: Settings }] as const;
+
+	let visibleWorkspaceNav = $derived(
+		isDemo
+			? workspaceNav.filter((item) => item.title !== 'Billing' && item.title !== 'Developer')
+			: workspaceNav
+	);
 </script>
 
 <Sidebar.Root collapsible="icon" {...restProps}>
 	<Sidebar.Header>
 		{#if workspaceOptions.length > 0}
-			<TeamSwitcher
-				teams={workspaceOptions}
-				activeId={currentWorkspaceResponse.data?.organization._id}
-			/>
+			<TeamSwitcher teams={workspaceOptions} activeId={currentWorkspace?.organization._id} />
 		{:else}
 			<Sidebar.Menu>
 				<Sidebar.MenuItem>
@@ -124,14 +120,14 @@
 		{/if}
 	</Sidebar.Header>
 	<Sidebar.Content>
-		<NavMain label="Workspace" items={data.navWorkspace} />
-		<NavMain label="Examples" items={data.navExamples} />
+		<NavMain label="Workspace" items={visibleWorkspaceNav} />
+		<NavMain label="Examples" items={examplesNav} />
 		{#if isAdmin}
-			<NavAdmin items={data.admin} />
+			<NavMain label="Admin" items={adminNav} class="group-data-[collapsible=icon]:hidden" />
 		{/if}
-		<NavSecondary items={data.navSecondary} class="mt-auto" />
+		<NavMain items={settingsNav} class="mt-auto" />
 	</Sidebar.Content>
 	<Sidebar.Footer>
-		<NavUser user={data.user} />
+		<NavUser user={userData} hideBilling={isDemo} />
 	</Sidebar.Footer>
 </Sidebar.Root>

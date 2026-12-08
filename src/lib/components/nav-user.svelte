@@ -3,7 +3,6 @@
 		CreditCard,
 		EllipsisVertical,
 		LogOut,
-		Bell,
 		CircleUser,
 		Sun,
 		Moon,
@@ -16,13 +15,17 @@
 	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
 	import { authClient } from '#lib/auth-client.js';
 	import { goto } from '$app/navigation';
+	import { browser } from '$app/env';
 	import { resolve } from '$app/paths';
 	import type { ResolvedPathname } from '$app/types';
 	import { setMode, resetMode } from 'mode-watcher';
 	import { soundPreferences } from '#lib/sound-preferences.svelte.js';
 	import { getBrowserTelemetry } from '#lib/telemetry-browser.ts';
 
-	let { user }: { user: { name: string; email: string; avatar: string } } = $props();
+	let {
+		user,
+		hideBilling = false
+	}: { user: { name: string; email: string; avatar: string }; hideBilling?: boolean } = $props();
 
 	const sidebar = Sidebar.useSidebar();
 
@@ -40,7 +43,8 @@
 			sidebar.setOpenMobile(false);
 			await authClient.signOut();
 			getBrowserTelemetry().reset();
-			goto(resolve('auth/sign-in'));
+			if (browser) window.location.assign(resolve('auth/sign-in'));
+			else await goto(resolve('auth/sign-in'));
 		} catch (e) {
 			console.error('Failed to sign out', e);
 		}
@@ -103,14 +107,12 @@
 						<CircleUser />
 						Account
 					</DropdownMenu.Item>
-					<DropdownMenu.Item onSelect={() => navigateTo(resolve('billing'))}>
-						<CreditCard />
-						Billing
-					</DropdownMenu.Item>
-					<DropdownMenu.Item>
-						<Bell />
-						Notifications
-					</DropdownMenu.Item>
+					{#if !hideBilling}
+						<DropdownMenu.Item onSelect={() => navigateTo(resolve('billing'))}>
+							<CreditCard />
+							Billing
+						</DropdownMenu.Item>
+					{/if}
 				</DropdownMenu.Group>
 				<DropdownMenu.Separator />
 				<DropdownMenu.Sub>

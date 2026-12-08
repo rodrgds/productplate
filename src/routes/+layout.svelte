@@ -17,9 +17,15 @@
 	import { soundPreferences } from '#lib/sound-preferences.svelte.js';
 	import AnalyticsConsent from '#lib/components/analytics-consent.svelte';
 	import { colorSchemeScript } from '#lib/color-scheme.ts';
-	createSvelteAuthClient({ authClient });
+	import type { Snippet } from 'svelte';
+	import type { LayoutData } from './$types';
 
-	let { children } = $props();
+	let { data, children }: { data: LayoutData; children: Snippet } = $props();
+
+	createSvelteAuthClient({
+		authClient,
+		getServerState: () => ({ isAuthenticated: data.isAuthenticated })
+	});
 
 	onMount(() => soundPreferences.initialize());
 </script>

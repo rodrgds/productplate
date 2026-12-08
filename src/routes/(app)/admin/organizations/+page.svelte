@@ -5,8 +5,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
-	import { Separator } from '#lib/components/ui/separator/index.js';
-	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
+	import AppPageHeader from '#lib/components/app-page-header.svelte';
 	import { useConvexClient, usePaginatedQuery } from 'convex-svelte';
 	import { Building2, ShieldCheck } from '@lucide/svelte';
 	import type { Id } from '#convex/_generated/dataModel.js';
@@ -52,15 +51,7 @@
 	<title>Organizations | Admin | {APP_NAME}</title>
 </svelte:head>
 
-<header
-	class="flex h-16 shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12"
->
-	<div class="flex w-full items-center gap-1 px-4 lg:gap-2 lg:px-6">
-		<Sidebar.Trigger class="-ml-1" />
-		<Separator orientation="vertical" class="mx-2 data-[orientation=vertical]:h-4" />
-		<h1 class="text-base font-medium">Organizations</h1>
-	</div>
-</header>
+<AppPageHeader title="Organizations" />
 
 <div class="grid flex-1 gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:p-6">
 	<Card.Root class="self-start">

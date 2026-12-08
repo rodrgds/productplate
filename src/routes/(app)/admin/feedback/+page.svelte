@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { api } from '#convex/_generated/api.js';
 	import type { Id } from '#convex/_generated/dataModel.js';
-	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
+	import AppPageHeader from '#lib/components/app-page-header.svelte';
 	import { useConvexClient, useQuery } from 'convex-svelte';
 
 	type FeedbackStatus = 'open' | 'in_progress' | 'closed';
@@ -26,16 +26,9 @@
 	<meta name="robots" content="noindex,nofollow" />
 </svelte:head>
 
-<header class="flex h-14 items-center border-b px-4">
-	<Sidebar.Trigger />
-	<h1 class="ml-3 font-medium">Feedback</h1>
-</header>
+<AppPageHeader title="Feedback" />
 
 <div class="space-y-6 p-6 md:p-10">
-	<div>
-		<h2 class="text-3xl font-semibold">Customer feedback</h2>
-		<p class="mt-2 text-muted-foreground">Review product feedback and keep its status current.</p>
-	</div>
 	{#if feedbackResponse.isLoading}
 		<p class="text-sm text-muted-foreground">Loading feedback...</p>
 	{:else if feedback.length === 0}

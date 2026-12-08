@@ -12,9 +12,6 @@ test('public starter routes render with truthful navigation', async ({ page }) =
 		'/auth/demo'
 	);
 
-	await page.goto('/components');
-	await expect(page.getByRole('heading', { name: /Reusable landing sections/i })).toBeVisible();
-
 	await page.goto('/docs');
 	await expect(page.getByRole('heading', { name: /Build from a working product/i })).toBeVisible();
 });
@@ -22,52 +19,12 @@ test('public starter routes render with truthful navigation', async ({ page }) =
 test('public routes have no horizontal overflow on a phone viewport', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 
-	for (const path of [
-		'/',
-		'/components',
-		'/components/hero',
-		'/components/features',
-		'/components/proof',
-		'/components/pricing',
-		'/components/faq',
-		'/components/cta',
-		'/components/utility',
-		'/components/showcase',
-		'/docs',
-		'/auth/demo'
-	]) {
+	for (const path of ['/', '/theme-builder', '/docs', '/auth/demo']) {
 		await page.goto(path);
 		const hasHorizontalOverflow = await page.evaluate(
 			() => document.documentElement.scrollWidth > document.documentElement.clientWidth
 		);
 		expect(hasHorizontalOverflow, `${path} should fit the viewport`).toBe(false);
-	}
-});
-
-test('current landing component categories render bounded variants', async ({ page }) => {
-	const categories = [
-		{ path: '/components/hero', title: 'Hero components', variants: 2 },
-		{ path: '/components/features', title: 'Features components', variants: 5 },
-		{ path: '/components/proof', title: 'Proof components', variants: 2 },
-		{ path: '/components/pricing', title: 'Pricing components', variants: 3 },
-		{ path: '/components/faq', title: 'FAQ components', variants: 1 },
-		{ path: '/components/cta', title: 'Call to action components', variants: 2 },
-		{ path: '/components/utility', title: 'Utility components', variants: 4 },
-		{ path: '/components/showcase', title: 'Showcase components', variants: 2 }
-	] as const;
-
-	for (const { path, title, variants } of categories) {
-		await page.goto(path);
-		await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
-
-		const previews = page.locator('section.variant');
-		await expect(previews).toHaveCount(variants);
-		expect(
-			await previews.evaluateAll((sections) =>
-				sections.every((section) => section.scrollWidth <= section.clientWidth)
-			),
-			`${path} variants should not overflow their gallery frames`
-		).toBe(true);
 	}
 });
 
@@ -81,7 +38,7 @@ test('mobile landing navigation opens above the sticky header', async ({ page })
 		await page.getByRole('button', { name: /open navigation/i }).click();
 		await expect(sheetTitle).toHaveText('Product Plate', { timeout: 1_000 });
 	}).toPass({ timeout: 15_000 });
-	await expect(page.getByRole('link', { name: /Components/i }).last()).toBeVisible();
+	await expect(page.getByRole('link', { name: /Theme Builder/i }).last()).toBeVisible();
 
 	await expect
 		.poll(() =>
@@ -151,5 +108,5 @@ test('protected profile routes redirect signed-out visitors before backend acces
 	page
 }) => {
 	await page.goto('/profile/not-a-real-user');
-	await expect(page).toHaveURL(/\/auth\/sign-in$/);
+	await expect(page).toHaveURL(/\/auth\/sign-in(?:\?next=%2Fprofile%2Fnot-a-real-user)?$/);
 });

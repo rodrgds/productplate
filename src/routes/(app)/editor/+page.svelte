@@ -4,8 +4,7 @@
 
 	import { APP_NAME } from '#lib/constants.js';
 	import { browser } from '$app/env';
-	import { Separator } from '#lib/components/ui/separator/index.js';
-	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
+	import AppPageHeader from '#lib/components/app-page-header.svelte';
 	import { createEditor, type Editor } from 'prosekit/core';
 	import { defineBasicExtension } from 'prosekit/basic';
 	import { ProseKit } from 'prosekit/svelte';
@@ -25,13 +24,7 @@
 	<title>Editor | {APP_NAME}</title>
 </svelte:head>
 
-<header class="flex h-16 shrink-0 items-center gap-2 border-b">
-	<div class="flex w-full items-center gap-1 px-4 lg:gap-2 lg:px-6">
-		<Sidebar.Trigger class="-ml-1" />
-		<Separator orientation="vertical" class="mx-2 data-[orientation=vertical]:h-4" />
-		<h1 class="text-base font-medium">Editor</h1>
-	</div>
-</header>
+<AppPageHeader title="Editor" />
 
 <div class="p-4 lg:p-6">
 	<div class="mx-auto max-w-4xl overflow-hidden rounded-xl border bg-card shadow-sm">

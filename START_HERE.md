@@ -53,7 +53,6 @@ Inspect these files and folders before recommending changes:
 - src/lib/components/app-logo.svelte
 - src/lib/components/app-sidebar.svelte
 - src/routes/
-- src/routes/components/
 - src/routes/(app)/
 - src/routes/api/
 - src/routes/blog/
@@ -137,7 +136,7 @@ Marketing site:
 - Rename and rewrite the landing page for the real product.
 - Remove Product Plate-specific claims from public copy.
 - Keep only the sections that sell the actual product.
-- Decide whether `/docs`, `/blog`, `/changelog`, `/legal/*`, `/components`, and `/theme-builder` should stay public, become internal source examples, or be deleted.
+- Decide whether `/docs`, `/blog`, `/changelog`, `/legal/*`, and `/theme-builder` should stay public, become internal source examples, or be deleted.
 
 Visual style / identity:
 - Claude theme (warm sand background, Outfit/Geist Mono fonts, oklch colors).
@@ -180,7 +179,7 @@ Identity, copy, and brand assets:
 - Update AGENTS.md so future agents know the selected stack, active provider, backend path, chosen product loop, and removed template surfaces.
 - Update page titles, metadata, OG/social text, sitemap/robots, theme color, landing copy, CTA hrefs, route screenshots, and visible Product Plate mentions.
 - Search for old template names/URLs with rg: Product Plate, productplate, productplate.pages.dev, productplate.kraktoos.workers.dev, productplate.dev, Demo Workspace, Product workspace, Product Plate Demo, template.event.created.
-- Create a simple product logo/mark if I do not provide one. At minimum update static/favicon.svg, src/lib/assets/favicon.svg if present, app-logo/brand-logo components, PWA icons/manifest colors, and the OG image or an explicit placeholder. Do not leave Product Plate branding in the generated product.
+- Create a simple product logo/mark if I do not provide one. At minimum update static/favicon.svg, src/lib/assets/favicon.svg if present, `app-logo.svelte`, PWA icons/manifest colors, and the OG image or an explicit placeholder. Do not leave Product Plate branding in the generated product.
 - The logo should match the selected visual style and product concept. Prefer a clean SVG mark/wordmark over a generic emoji or untouched starter icon.
 
 Visual style & theme activation:
@@ -222,11 +221,10 @@ Provider activation:
 Route cleanup:
 - Keep src/routes/(app)/ only when the product needs authenticated app routes.
 - Remove showcase routes such as editor, flow/graph, map, 3D, assistant, billing, or admin when they are not part of the product.
-- Remove the components gallery route (`src/routes/components/`) if not needed as a reference in production.
 - Remove or rewrite public utility routes (`src/routes/docs`, `src/routes/blog`, `src/routes/changelog`, `src/routes/legal`, `src/routes/theme-builder`) if they describe Product Plate instead of the product.
 - Remove matching tests when routes are removed, then add product-specific smoke tests.
 - Keep src/lib/components/ui as reusable primitives.
-- Keep src/lib/components/landing only if the product needs landing sections.
+- Keep src/lib/components/landing only if the product needs the public nav, footer, or command strip.
 - Copy only useful Product Plate marketing sections from `_template_options/marketing/mist` into active app code, then rewrite them for the product.
 - After cleanup, every sidebar item, nav link, CTA, sitemap URL, and test route should point to a real product surface.
 
@@ -275,7 +273,7 @@ Final response:
 - Auth: Better Auth.
 - Billing: Autumn backed by Stripe.
 - AI: Vercel AI SDK chat route and assistant UI.
-- Product surfaces: onboarding, dashboard, profile/settings, workspace, developer tools, admin/operator screens, editor, graph, map, 3D, docs, legal pages, theme builder, and component gallery.
+- Product surfaces: onboarding, dashboard, profile/settings, workspace, developer tools, admin/operator screens, editor, graph, map, 3D, docs, legal pages, and theme builder.
 - Package manager: bun.
 - Deployment: Cloudflare Workers plus Convex.
 - Security/observability: request IDs, security headers, optional request logs, and hashed API keys.
@@ -286,7 +284,6 @@ Final response:
 
 ```text
 src/routes/                 SvelteKit routes and API handlers
-src/routes/components/      Showcase component gallery routes
 src/routes/(app)/           Authenticated app routes and app shell
 src/routes/auth/            Auth screens and public demo entrypoint
 src/routes/api/             Auth and AI API handlers
@@ -300,7 +297,7 @@ src/lib/forms/              Shared form schemas and validation tests
 src/lib/theme-builder.ts    Theme builder configuration and token generation
 src/lib/components/ui/      shadcn-svelte primitives
 src/lib/components/ai/      AI assistant components
-src/lib/components/landing/ Reusable landing sections
+src/lib/components/landing/ Public navigation, footer, and create command
 _template_options/marketing/mist/ Inactive Product Plate marketing sections
 src/hooks.server.ts         Request IDs, security headers, optional request logs
 src/convex/                 Convex schema, auth, billing, orgs, developer APIs, storage, crons

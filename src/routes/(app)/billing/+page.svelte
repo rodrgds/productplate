@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { APP_NAME } from '#lib/constants.js';
 	import { api } from '#convex/_generated/api.js';
-	import { Separator } from '#lib/components/ui/separator/index.js';
-	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
+	import AppPageHeader from '#lib/components/app-page-header.svelte';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -60,8 +59,10 @@
 	}
 
 	const client = useConvexClient();
+	const currentUserResponse = useQuery(api.auth.getCurrentUser, {});
 	const workspaceResponse = useQuery(api.organizations.getBillingOverview, {});
-	let workspace = $derived(workspaceResponse.data);
+	let isLiveReady = $derived(Boolean(currentUserResponse.data));
+	let workspace = $derived(isLiveReady ? workspaceResponse.data : undefined);
 	let pendingAction = $state<'checkout' | 'portal' | null>(null);
 	let pendingProductId = $state<string | null>(null);
 	let actionError = $state('');
@@ -189,20 +190,10 @@
 	<title>Billing | {APP_NAME}</title>
 </svelte:head>
 
-<header
-	class="flex h-16 shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12"
->
-	<div class="flex w-full items-center gap-1 px-4 lg:gap-2 lg:px-6">
-		<Sidebar.Trigger class="-ml-1" />
-		<Separator orientation="vertical" class="mx-2 data-[orientation=vertical]:h-4" />
-		<h1 class="text-base font-medium">Billing</h1>
-	</div>
-</header>
+<AppPageHeader title="Billing" />
 
 <div class="flex flex-1 flex-col">
 	<div class="flex-1 space-y-6 p-6 md:p-10">
-		<p class="text-muted-foreground">Manage your subscription and billing information.</p>
-
 		{#if actionError}
 			<Alert.Root variant="destructive">
 				<TriangleAlert />
@@ -214,29 +205,29 @@
 				</Alert.Description>
 			</Alert.Root>
 		{/if}
-		{#if !workspaceResponse.isLoading && !workspace}
+		{#if isLiveReady && !workspaceResponse.isLoading && !workspace}
 			<Card.Root>
 				<Card.Header>
 					<Card.Title>Billing access is restricted</Card.Title>
 					<Card.Description>
-						Only workspace owners and administrators can manage plans and payment details.
+						Only workspace owners and admins can manage plans and billing.
 					</Card.Description>
 				</Card.Header>
 			</Card.Root>
 		{/if}
 
-		<div class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
+		<div class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
 			<div class="space-y-4">
-				<h3 class="text-lg font-semibold">Current plan</h3>
+				<h2 class="text-lg font-semibold">Current plan</h2>
 				{#if currentPlan}
 					<Card.Root>
 						<Card.Header>
 							<Card.Title>{currentPlan.name}</Card.Title>
 							<Card.Description>
 								{#if currentPlan.price > 0}
-									${currentPlan.price}/{currentPlan.interval} · Active subscription
+									${currentPlan.price}/{currentPlan.interval} · Active
 								{:else}
-									This plan has no charge.
+									Free plan
 								{/if}
 							</Card.Description>
 						</Card.Header>
@@ -278,25 +269,20 @@
 			<Card.Root class="self-start">
 				<Card.Header>
 					<Card.Title>Workspace limits</Card.Title>
-					<Card.Description>
-						Stored in Convex for this workspace. They are separate from the Autumn plan and can
-						differ from it.
+					<Card.Description class="capitalize">
+						{workspace?.organization.planKey ??
+							data.currentWorkspace?.organization.planKey ??
+							'Starter'}
 					</Card.Description>
 				</Card.Header>
-				<Card.Content class="space-y-4">
-					<div class="rounded-lg border p-3 text-sm">
-						<p class="font-medium">Workspace limit set</p>
-						<p class="text-muted-foreground capitalize">
-							{workspace?.organization.planKey ?? 'No workspace yet'}
-						</p>
-					</div>
-					<div class="grid gap-2">
+				{#if (workspace?.entitlements ?? []).length > 0}
+					<Card.Content class="grid gap-2">
 						{#each workspace?.entitlements ?? [] as entitlement (entitlement._id)}
 							<div class="flex items-center justify-between gap-3 text-sm">
 								<span>{getEntitlementLabel(entitlement.key)}</span>
 								<span class="text-muted-foreground">
 									{#if !entitlement.enabled}
-										Not included
+										Off
 									{:else if entitlement.limit}
 										Up to {entitlement.limit}
 									{:else}
@@ -305,21 +291,20 @@
 								</span>
 							</div>
 						{/each}
-					</div>
-				</Card.Content>
+					</Card.Content>
+				{/if}
 			</Card.Root>
 		</div>
 
 		<div class="space-y-4">
-			<h3 class="text-lg font-semibold">Available plans</h3>
+			<h2 class="text-lg font-semibold">Available plans</h2>
 			{#if plans.length === 0}
 				<Empty.Root class="border">
 					<Empty.Header>
 						<Empty.Media variant="icon"><CreditCard /></Empty.Media>
-						<Empty.Title>No plans to show</Empty.Title>
+						<Empty.Title>No plans yet</Empty.Title>
 						<Empty.Description>
-							Plans come from Autumn. Add products to your Autumn account and set the Autumn secret
-							key to list them here. See docs/autumn.md for the steps.
+							Add products in Autumn and set AUTUMN_SECRET_KEY to list plans here.
 						</Empty.Description>
 					</Empty.Header>
 				</Empty.Root>

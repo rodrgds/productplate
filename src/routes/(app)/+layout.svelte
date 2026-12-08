@@ -1,8 +1,6 @@
 <script lang="ts">
-	import { authClient } from '#lib/auth-client.js';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { onMount } from 'svelte';
 	import type { Snippet } from 'svelte';
 	import type { LayoutData } from './$types';
 	import AppSidebar from '#lib/components/app-sidebar.svelte';
@@ -20,28 +18,34 @@
 
 	const convexClient = useConvexClient();
 	let demoProfileRequest: Promise<unknown> | null = null;
-	let hasClientSession = $state<boolean | null>(null);
-	let isLoading = $derived(hasClientSession === null && !data.currentUser);
-	let isAuthenticated = $derived(hasClientSession ?? Boolean(data.currentUser));
+
 	const currentUserResponse = useQuery(api.auth.getCurrentUser, {});
-	let clientCurrentUser = $derived(currentUserResponse.data);
 	const profileResponse = useQuery(api.userProfiles.getCurrent, {});
-	let profile = $derived(profileResponse.data === undefined ? data.profile : profileResponse.data);
-	let isProfileLoading = $derived(profileResponse.isLoading && profileResponse.data === undefined);
+	const currentWorkspaceResponse = useQuery(api.organizations.getCurrent, {});
+	const workspacesResponse = useQuery(api.organizations.listCurrent, {});
+
+	let isLiveReady = $derived(Boolean(currentUserResponse.data));
+	let currentUser = $derived(currentUserResponse.data ?? data.currentUser);
+	let profile = $derived(
+		isLiveReady && profileResponse.data !== undefined ? profileResponse.data : data.profile
+	);
+	let currentWorkspace = $derived(
+		isLiveReady && currentWorkspaceResponse.data !== undefined
+			? currentWorkspaceResponse.data
+			: data.currentWorkspace
+	);
+	let workspaces = $derived(
+		isLiveReady && workspacesResponse.data !== undefined ? workspacesResponse.data : data.workspaces
+	);
 	let isOnboardingRoute = $derived(page.url.pathname === resolve('onboarding'));
-	let isDemoAccount = $derived(isDemoAccountEmail(data.currentUser?.email));
+	let isDemoAccount = $derived(isDemoAccountEmail(currentUser.email));
 	let shouldEnsureDemoProfile = $derived(
-		Boolean(clientCurrentUser) &&
+		Boolean(currentUserResponse.data) &&
 			!profile &&
-			!isProfileLoading &&
-			isDemoAccountEmail(clientCurrentUser?.email)
+			!profileResponse.isLoading &&
+			isDemoAccountEmail(currentUserResponse.data?.email)
 	);
 	let shouldShowSidebar = $derived(!isOnboardingRoute && (Boolean(profile) || isDemoAccount));
-
-	onMount(async () => {
-		const { data: session } = await authClient.getSession();
-		hasClientSession = session !== null;
-	});
 
 	$effect(() => {
 		if (!shouldEnsureDemoProfile) return;
@@ -63,22 +67,11 @@
 	<meta name="robots" content="noindex, nofollow" />
 </svelte:head>
 
-{#if isLoading || (isAuthenticated && isProfileLoading)}
-	<div class="flex min-h-screen flex-col items-center justify-center gap-4 bg-muted/30">
-		<div class="flex size-10 items-center justify-center rounded-lg border bg-background shadow-sm">
-			<div
-				class="size-5 animate-spin rounded-full border-2 border-primary border-t-transparent"
-			></div>
-		</div>
-		<p class="text-sm text-muted-foreground">Loading your workspace...</p>
-	</div>
-{:else if isAuthenticated}
-	<Sidebar.Provider>
-		{#if shouldShowSidebar}
-			<AppSidebar />
-		{/if}
-		<Sidebar.Inset class={['min-w-0', !shouldShowSidebar && 'w-full']}>
-			{@render children()}
-		</Sidebar.Inset>
-	</Sidebar.Provider>
-{/if}
+<Sidebar.Provider>
+	{#if shouldShowSidebar}
+		<AppSidebar {currentUser} {currentWorkspace} {workspaces} />
+	{/if}
+	<Sidebar.Inset class={['min-w-0', !shouldShowSidebar && 'w-full']}>
+		{@render children()}
+	</Sidebar.Inset>
+</Sidebar.Provider>
