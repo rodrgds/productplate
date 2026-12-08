@@ -7,8 +7,7 @@
 	import { api } from '#convex/_generated/api.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
-	import { Separator } from '#lib/components/ui/separator/index.js';
-	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
+	import AppPageHeader from '#lib/components/app-page-header.svelte';
 	import { useConvexClient, useQuery } from 'convex-svelte';
 	import { MailCheck } from '@lucide/svelte';
 
@@ -43,15 +42,7 @@
 	<title>Accept invite | {APP_NAME}</title>
 </svelte:head>
 
-<header
-	class="flex h-16 shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12"
->
-	<div class="flex w-full items-center gap-1 px-4 lg:gap-2 lg:px-6">
-		<Sidebar.Trigger class="-ml-1" />
-		<Separator orientation="vertical" class="mx-2 data-[orientation=vertical]:h-4" />
-		<h1 class="text-base font-medium">Accept Invite</h1>
-	</div>
-</header>
+<AppPageHeader title="Accept invite" />
 
 <div class="flex flex-1 items-start p-4 lg:p-6">
 	<Card.Root class="w-full max-w-xl">

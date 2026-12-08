@@ -22,15 +22,14 @@ test('email signup and later sign-in reach the protected dashboard', async ({ pa
 
 	await page.getByLabel(/display name/i).fill('Product Plate E2E');
 	await page.getByLabel(/workspace/i).fill('Launch Workspace');
-	await page.getByLabel(/what are you building/i).fill('Founder');
+	await page.getByLabel(/^role$/i).fill('Founder');
 	await page.getByLabel(/short bio/i).fill('Building a focused SaaS launch with Product Plate.');
 	await page.getByRole('button', { name: /finish onboarding/i }).click();
 
 	await page.waitForURL('**/dashboard');
 	await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
 	await expect(page.getByRole('heading', { name: 'Welcome, Product Plate E2E' })).toBeVisible();
-	await expect(page.getByText('Product workbench')).toBeVisible();
-	await expect(page.getByRole('heading', { name: 'Live setup' })).toBeVisible();
+	await expect(page.getByText(/Launch Workspace · owner/i)).toBeVisible();
 
 	await context.clearCookies();
 	await page.goto('/auth/sign-in');

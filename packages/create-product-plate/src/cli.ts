@@ -277,13 +277,14 @@ export function isInsideGitRepository(destination: string) {
 	}
 }
 
-async function promptValue<T>(promise: Promise<T | symbol>): Promise<T | null> {
+async function promptValue<T>(promise: Promise<T>): Promise<Exclude<T, symbol> | null> {
 	const value = await promise;
 	if (isCancel(value)) {
 		cancel('Creation cancelled.');
 		return null;
 	}
-	return value;
+	// SAFETY: @clack/prompts only returns a symbol on cancellation, which isCancel handles above.
+	return value as Exclude<T, symbol>;
 }
 
 async function promptForFeatures(parsed: CreateArguments) {

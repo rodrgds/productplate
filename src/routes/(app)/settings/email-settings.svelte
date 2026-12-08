@@ -83,10 +83,7 @@
 
 <Card.Root>
 	<Card.Header>
-		<Card.Title>Email address</Card.Title>
-		<Card.Description>
-			Update your email address for account notifications and login.
-		</Card.Description>
+		<Card.Title>Email</Card.Title>
 	</Card.Header>
 	<Card.Content>
 		<div class="space-y-4">
@@ -131,25 +128,13 @@
 					<Form.FieldErrors />
 				</Form.Field>
 
-				{#if isEmailVerified}
-					<Alert.Root>
-						<Info class="h-4 w-4" />
-						<Alert.Title>Verification Required</Alert.Title>
-						<Alert.Description>
-							A verification email will be sent to your current email address. You must approve the
-							change before your new email becomes active.
-						</Alert.Description>
-					</Alert.Root>
-				{:else}
-					<Alert.Root>
-						<Info class="h-4 w-4" />
-						<Alert.Title>Email Not Verified</Alert.Title>
-						<Alert.Description>
-							Your current email is not verified. The new email will be updated immediately without
-							verification.
-						</Alert.Description>
-					</Alert.Root>
-				{/if}
+				<p class="text-sm text-muted-foreground">
+					{#if isEmailVerified}
+						A confirmation link goes to your current address first.
+					{:else}
+						Updates immediately because your current email is unverified.
+					{/if}
+				</p>
 
 				<Button type="submit" disabled={isLoading || hasErrors}>
 					{isLoading ? 'Updating...' : 'Update email'}

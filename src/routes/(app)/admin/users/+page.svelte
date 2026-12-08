@@ -2,8 +2,7 @@
 	import { getErrorMessage } from '#lib/errors.ts';
 	import { api } from '#convex/_generated/api.js';
 	import { useConvexClient, useQuery } from 'convex-svelte';
-	import { Separator } from '#lib/components/ui/separator/index.js';
-	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
+	import AppPageHeader from '#lib/components/app-page-header.svelte';
 	import * as Table from '#lib/components/ui/table/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
@@ -17,6 +16,9 @@
 	import { UserPlus, Ban, Trash2 } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 	import { authClient } from '#lib/auth-client.ts';
+	import type { PageData } from './$types';
+
+	let { data }: { data: PageData } = $props();
 
 	interface User {
 		id: string;
@@ -41,7 +43,7 @@
 
 	const currentUserResponse = useQuery(api.auth.getCurrentUser, {});
 	const convex = useConvexClient();
-	let currentUser = $derived(currentUserResponse.data);
+	let currentUser = $derived(currentUserResponse.data ?? data.currentUser);
 
 	let users = $state<User[]>([]);
 	let totalUsers = $state(0);
@@ -217,31 +219,17 @@
 	<title>Users | Admin</title>
 </svelte:head>
 
-<header
-	class="flex h-16 shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12"
->
-	<div class="flex w-full items-center gap-1 px-4 lg:gap-2 lg:px-6">
-		<Sidebar.Trigger class="-ml-1" />
-		<Separator orientation="vertical" class="mx-2 data-[orientation=vertical]:h-4" />
-		<h1 class="text-base font-medium">Users</h1>
-		<div class="ml-auto">
-			<Button onclick={() => (showCreateDialog = true)}>
-				<UserPlus class="mr-2 h-4 w-4" />
-				Add user
-			</Button>
-		</div>
-	</div>
-</header>
+<AppPageHeader title="Users">
+	{#snippet actions()}
+		<Button onclick={() => (showCreateDialog = true)}>
+			<UserPlus class="mr-2 h-4 w-4" />
+			Add user
+		</Button>
+	{/snippet}
+</AppPageHeader>
 
 <div class="flex flex-1 flex-col">
 	<div class="flex-1 space-y-6 p-6 md:p-10">
-		<div>
-			<h2 class="text-2xl font-bold tracking-tight">Users</h2>
-			<p class="text-muted-foreground">Manage user accounts and permissions.</p>
-		</div>
-
-		<Separator />
-
 		<div class="rounded-md border">
 			<Table.Root>
 				<Table.Header>

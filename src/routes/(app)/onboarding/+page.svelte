@@ -3,6 +3,8 @@
 	import { APP_NAME } from '#lib/constants.js';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import { sanitizeNextPath } from '#lib/auth-redirect.ts';
 	import { api } from '#convex/_generated/api.js';
 	import { authClient } from '#lib/auth-client.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -60,8 +62,8 @@
 					completed = true;
 
 					redirectTimer = setTimeout(() => {
-						goto(resolve('dashboard'));
-					}, 2000);
+						goto(sanitizeNextPath(page.url.searchParams.get('next'), resolve('dashboard')));
+					}, 1200);
 				} catch (err) {
 					error = getErrorMessage(err, 'Unable to complete onboarding.');
 				} finally {
@@ -110,7 +112,7 @@
 						>Set up your workspace</Card.Title
 					>
 					<Card.Description class="text-base text-muted-foreground">
-						A few baseline profile fields keep this starter ready for your product.
+						Add your name and workspace to get started.
 					</Card.Description>
 				</div>
 			</Card.Header>
@@ -167,16 +169,11 @@
 								{#snippet children({ props })}
 									<div class="flex items-center gap-2">
 										<FlaskConical class="size-4 text-muted-foreground" />
-										<Form.Label class="text-sm font-medium"
-											>What are you building toward?</Form.Label
-										>
+										<Form.Label class="text-sm font-medium">Role</Form.Label>
 									</div>
-									<Input {...props} bind:value={$role} placeholder="Prototype, product, research" />
+									<Input {...props} bind:value={$role} placeholder="Founder, engineer, designer" />
 								{/snippet}
 							</Form.Control>
-							<Form.Description class="text-xs text-muted-foreground"
-								>This can become a theme-specific field later.</Form.Description
-							>
 							<Form.FieldErrors />
 						</Form.Field>
 					</div>

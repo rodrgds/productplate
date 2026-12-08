@@ -33,20 +33,6 @@ test('home page presents Product Plate and its starter capabilities', async ({ p
 	await expect(page.getByRole('heading', { name: /Before you fork/i })).toBeVisible();
 });
 
-test('landing component gallery presents reusable marketing sections', async ({ page }) => {
-	await page.goto('/components');
-	await expect(page).toHaveTitle(/Components/);
-	await expect(page.getByRole('heading', { name: /Reusable landing sections/i })).toBeVisible();
-	await expect(page.getByRole('link', { name: /Hero/i }).first()).toHaveAttribute(
-		'href',
-		'/components/hero'
-	);
-	await expect(page.getByRole('link', { name: /Pricing/i }).first()).toHaveAttribute(
-		'href',
-		'/components/pricing'
-	);
-});
-
 // The demo allows a few new accounts per client per day, so these tests share one signed-in context.
 test.describe('signed-in demo', () => {
 	test.describe.configure({ mode: 'serial' });
@@ -77,7 +63,7 @@ test.describe('signed-in demo', () => {
 		await page.goto('/dashboard');
 
 		await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
-		await expect(page.getByRole('heading', { name: 'Live setup' })).toBeVisible();
+		await expect(page.getByRole('heading', { name: /Welcome,/ })).toBeVisible();
 		await expect(page.getByRole('link', { name: 'Dashboard', exact: true })).toHaveAttribute(
 			'aria-current',
 			'page'

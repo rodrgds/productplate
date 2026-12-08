@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { invalidateAll } from '$app/navigation';
 	import { getErrorMessage } from '#lib/errors.ts';
 	import { api } from '#convex/_generated/api.js';
 	import type { Id } from '#convex/_generated/dataModel.js';
@@ -34,6 +35,7 @@
 		isSwitching = true;
 		try {
 			await convex.mutation(api.organizations.setCurrent, { orgId: team.id });
+			await invalidateAll();
 			sidebar.setOpenMobile(false);
 			toast.success(`Switched to ${team.name}.`);
 		} catch (error) {

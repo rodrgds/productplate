@@ -8,9 +8,7 @@
 	import { APP_NAME } from '#lib/constants.js';
 	import { Canvas, T } from '@threlte/core';
 	import { OrbitControls } from '@threlte/extras';
-	import { Separator } from '#lib/components/ui/separator/index.js';
-	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
-	import { Badge } from '#lib/components/ui/badge/index.ts';
+	import AppPageHeader from '#lib/components/app-page-header.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import SpinningModel from './spinning-model.svelte';
 
@@ -60,7 +58,6 @@
 	let speed = $state(0.65);
 
 	let activeScene = $derived(sceneOptions.find((option) => option.id === mode) ?? sceneOptions[0]);
-	let activeIndex = $derived(sceneOptions.findIndex((option) => option.id === mode) + 1);
 
 	function resetScene() {
 		mode = 'knot';
@@ -73,19 +70,14 @@
 	<title>3D scene | {APP_NAME}</title>
 </svelte:head>
 
-<header
-	class="flex h-16 shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12"
->
-	<div class="flex w-full items-center gap-1 px-4 lg:gap-2 lg:px-6">
-		<Sidebar.Trigger class="-ml-1" />
-		<Separator orientation="vertical" class="mx-2 data-[orientation=vertical]:h-4" />
-		<h1 class="text-base font-medium">3D scene</h1>
-		<Button class="ml-auto" variant="outline" size="sm" onclick={resetScene}>
+<AppPageHeader title="3D scene">
+	{#snippet actions()}
+		<Button variant="outline" size="sm" onclick={resetScene}>
 			<RotateCcwIcon data-icon="inline-start" />
 			Reset
 		</Button>
-	</div>
-</header>
+	{/snippet}
+</AppPageHeader>
 
 <div
 	class="min-h-[calc(100svh-4rem)] bg-muted/30 p-0 lg:h-[calc(100svh-4rem)] lg:min-h-0 lg:overflow-hidden lg:p-4"
@@ -94,18 +86,6 @@
 		class="grid min-h-[calc(100svh-4rem)] gap-0 lg:h-full lg:min-h-0 lg:gap-4 xl:grid-cols-[minmax(0,1fr)_23rem]"
 	>
 		<section class="scene-panel" aria-label="Interactive Threlte scene">
-			<div class="scene-header">
-				<div>
-					<Badge variant="outline">3D starter route</Badge>
-					<h2>{activeScene.label} scene</h2>
-					<p>{activeScene.description}</p>
-				</div>
-				<div class="scene-stat" aria-label="Active scene">
-					<span>{activeIndex}</span>
-					<p>of {sceneOptions.length}</p>
-				</div>
-			</div>
-
 			<div class="canvas-wrap">
 				<Canvas>
 					<T.PerspectiveCamera makeDefault position={[0, 0.55, 5.1]} fov={45} />
@@ -174,14 +154,6 @@
 					<output for="scene-speed">{Math.round(speed * 100)}%</output>
 				</div>
 			</section>
-
-			<section class="implementation-note">
-				<h2>What this demonstrates</h2>
-				<p>
-					Canvas rendering stays isolated from the page controls, so downstream products can swap
-					the model while keeping accessible settings, reset behavior, and reduced-motion support.
-				</p>
-			</section>
 		</aside>
 	</div>
 </div>
@@ -199,51 +171,6 @@
 		min-height: 0;
 		flex-direction: column;
 		overflow: hidden;
-	}
-
-	.scene-header {
-		display: flex;
-		align-items: flex-start;
-		justify-content: space-between;
-		gap: 1rem;
-		border-bottom: 1px solid var(--border);
-		padding: 1.25rem;
-	}
-
-	.scene-header h2 {
-		margin: 0.75rem 0 0;
-		font-size: 1.35rem;
-		font-weight: 650;
-	}
-
-	.scene-header p {
-		margin: 0.3rem 0 0;
-		max-width: 34rem;
-		color: var(--muted-foreground);
-		font-size: 0.92rem;
-		line-height: 1.6;
-	}
-
-	.scene-stat {
-		display: grid;
-		min-width: 4.5rem;
-		place-items: center;
-		border-radius: 0.85rem;
-		background: var(--muted);
-		padding: 0.85rem;
-		text-align: center;
-	}
-
-	.scene-stat span {
-		font-size: 1.5rem;
-		font-weight: 700;
-	}
-
-	.scene-stat p {
-		margin: 0;
-		font-size: 0.75rem;
-		font-weight: 600;
-		color: var(--muted-foreground);
 	}
 
 	.canvas-wrap {
@@ -376,29 +303,7 @@
 		font-weight: 650;
 	}
 
-	.implementation-note {
-		border-top: 1px solid var(--border);
-		padding-top: 1rem;
-	}
-
-	.implementation-note h2 {
-		margin: 0;
-		font-size: 0.92rem;
-		font-weight: 650;
-	}
-
-	.implementation-note p {
-		margin: 0;
-		color: var(--muted-foreground);
-		font-size: 0.86rem;
-		line-height: 1.6;
-	}
-
 	@media (max-width: 640px) {
-		.scene-header {
-			flex-direction: column;
-		}
-
 		.canvas-wrap {
 			height: 24rem;
 			flex: none;

@@ -6,19 +6,17 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { tick } from 'svelte';
 	import MarkdownMessage from './markdown-message.svelte';
-	import {
-		Suggestions,
-		Suggestion,
-		Reasoning,
-		ReasoningTrigger,
-		ReasoningContent,
-		Tool,
-		ToolHeader,
-		ToolContent,
-		ToolInput,
-		ToolOutput,
-		Shimmer
-	} from '#lib/components/ai/index.js';
+	import Suggestions from './suggestions.svelte';
+	import Suggestion from './suggestion.svelte';
+	import Reasoning from './reasoning.svelte';
+	import ReasoningTrigger from './reasoning-trigger.svelte';
+	import ReasoningContent from './reasoning-content.svelte';
+	import Tool from './tool.svelte';
+	import ToolHeader from './tool-header.svelte';
+	import ToolContent from './tool-content.svelte';
+	import ToolInput from './tool-input.svelte';
+	import ToolOutput from './tool-output.svelte';
+	import Shimmer from './shimmer.svelte';
 
 	let input = $state('');
 	let scrollContainer = $state<HTMLDivElement | null>(null);
@@ -85,8 +83,8 @@
 				<Bot class="size-4" />
 			</div>
 			<div>
-				<h2 id="agent-panel-heading" class="text-sm font-semibold">AI workbench</h2>
-				<p class="text-xs text-muted-foreground">OpenRouter free router with a calculator tool.</p>
+				<h2 id="agent-panel-heading" class="text-sm font-semibold">Assistant</h2>
+				<p class="text-xs text-muted-foreground">Streaming chat with a calculator tool.</p>
 			</div>
 		</div>
 		<div

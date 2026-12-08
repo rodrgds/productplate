@@ -75,8 +75,7 @@
 
 <Card.Root>
 	<Card.Header>
-		<Card.Title>Change Password</Card.Title>
-		<Card.Description>Update your password to keep your account secure.</Card.Description>
+		<Card.Title>Password</Card.Title>
 	</Card.Header>
 	<Card.Content>
 		<form method="POST" class="space-y-4" use:enhance>
@@ -146,21 +145,12 @@
 					for="revoke-sessions"
 					class="text-sm leading-none font-normal peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
 				>
-					Sign out of all other devices
+					Sign out other devices
 				</label>
 			</div>
 
-			<Alert.Root>
-				<Info class="h-4 w-4" />
-				<Alert.Title>Security Notice</Alert.Title>
-				<Alert.Description>
-					Changing your password will require you to sign in again on all devices unless you uncheck
-					the option above.
-				</Alert.Description>
-			</Alert.Root>
-
 			<Button type="submit" disabled={isLoading || hasErrors}>
-				{isLoading ? 'Updating...' : 'Update Password'}
+				{isLoading ? 'Updating...' : 'Update password'}
 			</Button>
 		</form>
 	</Card.Content>

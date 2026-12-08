@@ -8,13 +8,15 @@
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
-	import { Separator } from '#lib/components/ui/separator/index.js';
-	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
+	import AppPageHeader from '#lib/components/app-page-header.svelte';
 	import { useConvexClient, useQuery } from 'convex-svelte';
 	import { Check, Code2, Copy, KeyRound } from '@lucide/svelte';
 	import type { Id } from '#convex/_generated/dataModel.js';
 	import { toast } from 'svelte-sonner';
 	import { soundPreferences } from '#lib/sound-preferences.svelte.js';
+	import type { PageData } from './$types';
+
+	let { data }: { data: PageData } = $props();
 
 	interface PendingRevocation {
 		id: Id<'apiKeys'>;
@@ -26,9 +28,14 @@
 	const workspaceSummaryResponse = useQuery(api.organizations.getCurrent, {});
 	const developerSettingsResponse = useQuery(api.developer.getCurrentSettings, {});
 
-	let clientCurrentUser = $derived(currentUserResponse.data);
-	let workspaceSummary = $derived(workspaceSummaryResponse.data);
-	let workspace = $derived(developerSettingsResponse.data);
+	let isLiveReady = $derived(Boolean(currentUserResponse.data));
+	let clientCurrentUser = $derived(currentUserResponse.data ?? data.currentUser);
+	let workspaceSummary = $derived(
+		isLiveReady && workspaceSummaryResponse.data !== undefined
+			? workspaceSummaryResponse.data
+			: data.currentWorkspace
+	);
+	let workspace = $derived(isLiveReady ? developerSettingsResponse.data : undefined);
 	let apiKeyName = $state('Production key');
 	let apiKeyScopes = $state('events:write');
 	let revealedKey = $state('');
@@ -154,24 +161,10 @@
 	<title>Developer | {APP_NAME}</title>
 </svelte:head>
 
-<header
-	class="flex h-16 shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12"
->
-	<div class="flex w-full items-center gap-1 px-4 lg:gap-2 lg:px-6">
-		<Sidebar.Trigger class="-ml-1" />
-		<Separator orientation="vertical" class="mx-2 data-[orientation=vertical]:h-4" />
-		<h1 class="text-base font-medium">Developer</h1>
-	</div>
-</header>
+<AppPageHeader title="Developer" />
 
 <div class="flex min-w-0 flex-1 flex-col gap-4 bg-muted/20 p-4 lg:p-6">
-	{#if workspaceSummaryResponse.isLoading}
-		<Card.Root class="max-w-xl gap-0 py-0">
-			<Card.Content class="p-4 text-sm text-muted-foreground"
-				>Loading developer settings...</Card.Content
-			>
-		</Card.Root>
-	{:else if !workspaceSummary}
+	{#if !workspaceSummary}
 		<Card.Root class="max-w-xl gap-0 py-0">
 			<Card.Header class="p-4 pb-3">
 				<Card.Title>Create developer settings</Card.Title>
@@ -179,8 +172,14 @@
 			</Card.Header>
 			<Card.Content class="p-4 pt-0">
 				<Button onclick={ensureWorkspace} disabled={isBusy || !clientCurrentUser}>
-					{currentUserResponse.isLoading ? 'Preparing session...' : 'Create workspace'}
+					Create workspace
 				</Button>
+			</Card.Content>
+		</Card.Root>
+	{:else if !isLiveReady || (developerSettingsResponse.isLoading && workspace === undefined)}
+		<Card.Root class="max-w-xl gap-0 py-0">
+			<Card.Content class="p-4 text-sm text-muted-foreground">
+				Loading developer settings...
 			</Card.Content>
 		</Card.Root>
 	{:else if !workspace}
@@ -188,7 +187,7 @@
 			<Card.Header class="p-4">
 				<Card.Title>Developer settings unavailable</Card.Title>
 				<Card.Description>
-					Your {workspaceSummary.membership.role} role does not include API key administration.
+					Your {workspaceSummary.membership.role} role cannot manage API keys.
 				</Card.Description>
 			</Card.Header>
 		</Card.Root>
@@ -201,9 +200,7 @@
 							<KeyRound class="size-4 text-primary" />
 							API keys
 						</Card.Title>
-						<Card.Description
-							>Hashed storage, prefix lookup, scopes, last-used timestamps, and revocation.</Card.Description
-						>
+						<Card.Description>Scoped keys for API access.</Card.Description>
 					</Card.Header>
 					<Card.Content class="p-0">
 						<div class="divide-y">
@@ -270,7 +267,7 @@
 								aria-describedby="api-key-scopes-description"
 							/>
 							<p id="api-key-scopes-description" class="text-xs text-muted-foreground">
-								Separate scopes with commas, for example events:write.
+								Comma-separated scopes, e.g. events:write.
 							</p>
 						</div>
 						<Button
@@ -303,7 +300,7 @@
 					<Card.Header class="border-b p-4">
 						<Card.Title class="flex items-center gap-2 text-base">
 							<Code2 class="size-4 text-primary" />
-							Template endpoint
+							Example request
 						</Card.Title>
 					</Card.Header>
 					<Card.Content class="p-0">

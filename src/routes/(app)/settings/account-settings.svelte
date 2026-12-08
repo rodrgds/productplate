@@ -134,8 +134,7 @@
 
 <Card.Root>
 	<Card.Header>
-		<Card.Title>Account information</Card.Title>
-		<Card.Description>Update your account details.</Card.Description>
+		<Card.Title>Profile</Card.Title>
 	</Card.Header>
 	<Card.Content>
 		<form method="POST" use:enhance class="space-y-6">
@@ -169,10 +168,8 @@
 				</div>
 
 				<div class="flex-1 space-y-1.5">
-					<p class="text-sm font-semibold">Profile picture</p>
-					<p class="max-w-sm text-sm text-muted-foreground">
-						Click the avatar to upload a new image. The editor crops it to a circle before upload.
-					</p>
+					<p class="text-sm font-semibold">Avatar</p>
+					<p class="max-w-sm text-sm text-muted-foreground">Square or circular image.</p>
 					<div class="flex gap-2 pt-2">
 						<Button type="button" variant="outline" size="sm" onclick={() => (isEditorOpen = true)}
 							><Upload class="mr-2 size-3.5" /> Change picture</Button
@@ -205,7 +202,6 @@
 							<Input {...props} type="text" bind:value={$name} required />
 						{/snippet}
 					</Form.Control>
-					<Form.Description>This is your public display name.</Form.Description>
 					<Form.FieldErrors />
 				</Form.Field>
 

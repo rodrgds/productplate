@@ -13,6 +13,7 @@
 	import { Loader2 } from '@lucide/svelte';
 	import { page } from '$app/state';
 	import { getOAuthErrorMessage } from '#lib/auth-errors.js';
+	import { sanitizeNextPath } from '#lib/auth-redirect.ts';
 	import { getBrowserTelemetry } from '#lib/telemetry-browser.ts';
 
 	interface Props {
@@ -32,6 +33,14 @@
 	});
 	let error = $state<string | null>(null);
 	let oauthError = $derived(getOAuthErrorMessage(page.url.searchParams.get('error')));
+	let nextParam = $derived(sanitizeNextPath(page.url.searchParams.get('next'), ''));
+	let postSignInPath = $derived(nextParam || resolve('dashboard'));
+	let postSignUpPath = $derived(
+		nextParam
+			? `${resolve('onboarding')}?next=${encodeURIComponent(nextParam)}`
+			: resolve('onboarding')
+	);
+	let switchAuthQuery = $derived(nextParam ? `?next=${encodeURIComponent(nextParam)}` : '');
 	// The mode prop never changes for a mounted form, so reading it once here is safe.
 	// svelte-ignore state_referenced_locally
 	const formSchema = isSignUp ? authSignUpFormSchema : authSignInFormSchema;
@@ -90,7 +99,7 @@
 						name: formValues.name,
 						email: formValues.email,
 						password: formValues.password,
-						callbackURL: resolve('onboarding')
+						callbackURL: postSignUpPath
 					},
 					{
 						onSuccess: () => {
@@ -99,7 +108,7 @@
 									path: location.pathname,
 									source: 'email'
 								});
-								window.location.assign(resolve('onboarding'));
+								window.location.assign(postSignUpPath);
 							}
 						},
 						onError: (ctx: { error: { message?: string } }) => {
@@ -120,7 +129,7 @@
 					{
 						onSuccess: () => {
 							if (browser) {
-								window.location.assign(resolve('dashboard'));
+								window.location.assign(postSignInPath);
 							}
 						},
 						onError: (ctx: { error: { message?: string } }) => {
@@ -142,7 +151,7 @@
 		try {
 			await authClient.signIn.social({
 				provider: 'google',
-				callbackURL: resolve('dashboard'),
+				callbackURL: postSignInPath,
 				errorCallbackURL: resolve('auth/sign-in')
 			});
 		} catch (err) {
@@ -279,14 +288,16 @@
 			{#if isSignUp}
 				Already have an account?
 
-				<a href={resolve('auth/sign-in')} class="font-medium text-foreground hover:text-primary"
-					>Sign in</a
+				<a
+					href={`${resolve('auth/sign-in')}${switchAuthQuery}`}
+					class="font-medium text-foreground hover:text-primary">Sign in</a
 				>
 			{:else}
 				Don't have an account?
 
-				<a href={resolve('auth/sign-up')} class="font-medium text-foreground hover:text-primary"
-					>Create one</a
+				<a
+					href={`${resolve('auth/sign-up')}${switchAuthQuery}`}
+					class="font-medium text-foreground hover:text-primary">Create one</a
 				>
 			{/if}
 		</div>

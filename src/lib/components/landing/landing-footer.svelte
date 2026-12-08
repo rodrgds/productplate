@@ -17,17 +17,6 @@
 			]
 		},
 		{
-			title: 'Components',
-			links: [
-				{ label: 'All components', href: resolve('components') },
-				{ label: 'Hero', href: resolve('components/hero') },
-				{ label: 'Features', href: resolve('components/features') },
-				{ label: 'Proof', href: resolve('components/proof') },
-				{ label: 'Pricing', href: resolve('components/pricing') },
-				{ label: 'FAQ', href: resolve('components/faq') }
-			]
-		},
-		{
 			title: 'Explore',
 			links: [
 				{ label: 'Theme builder', href: resolve('theme-builder') },
@@ -42,7 +31,7 @@
 </script>
 
 <footer class="border-t py-12">
-	<div class="mx-auto grid max-w-7xl gap-10 px-6 lg:grid-cols-[1fr_1.4fr]">
+	<div class="mx-auto grid max-w-7xl gap-10 px-6 lg:grid-cols-[1fr_1fr]">
 		<div>
 			<a href={resolve('/')} class="flex items-center gap-3 font-semibold tracking-tight">
 				<AppLogo class="size-8 rounded-lg" />
@@ -53,7 +42,7 @@
 			</p>
 		</div>
 
-		<div class="grid gap-8 sm:grid-cols-3">
+		<div class="grid gap-8 sm:grid-cols-2">
 			{#each groups as group (group.title)}
 				<div>
 					<p class="text-sm font-semibold">{group.title}</p>

@@ -9,6 +9,7 @@
 	import UserPlusIcon from '@lucide/svelte/icons/user-plus';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import AppLogo from '#lib/components/app-logo.svelte';
 	import { clearSiteThemePreview, siteThemePreview } from '#lib/components/theme-runtime.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
@@ -17,7 +18,7 @@
 	import { APP_NAME } from '#lib/constants.ts';
 
 	interface Props {
-		active?: 'theme-builder' | 'components';
+		active?: 'theme-builder';
 		isAuthenticated?: boolean;
 	}
 
@@ -26,7 +27,6 @@
 		{ key: 'kickstart', label: 'Kickstart', href: '/#kickstart' },
 		{ key: 'stack', label: 'Stack', href: '/#stack' },
 		{ key: 'theme-builder', label: 'Theme Builder', href: '/theme-builder' },
-		{ key: 'components', label: 'Components', href: '/components' },
 		{ key: 'faq', label: 'FAQ', href: '/#faq' }
 	] as const;
 
@@ -38,7 +38,8 @@
 	] as const;
 	type EntryHref = (typeof entryItems)[number]['href'];
 
-	let { active, isAuthenticated = false }: Props = $props();
+	let { active, isAuthenticated }: Props = $props();
+	let signedIn = $derived(isAuthenticated ?? Boolean(page.data.isAuthenticated));
 	let mobileNavOpen = $state(false);
 
 	function closeMenus() {
@@ -82,7 +83,7 @@
 					<Code2Icon data-icon="inline-start" />
 					View source
 				</Button>
-				{#if isAuthenticated}
+				{#if signedIn}
 					<Button href={resolve('dashboard')} variant="default" size="sm">
 						Go to app
 						<ArrowRightIcon data-icon="inline-end" />
@@ -158,7 +159,7 @@
 							<Code2Icon data-icon="inline-start" />
 							View source
 						</Button>
-						{#if isAuthenticated}
+						{#if signedIn}
 							<Button href={resolve('dashboard')} onclick={closeMenus}>
 								Go to app
 								<ArrowRightIcon data-icon="inline-end" />

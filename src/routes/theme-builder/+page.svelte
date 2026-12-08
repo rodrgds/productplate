@@ -39,7 +39,10 @@
 		share: 'Link copied. It opens the builder with this theme.'
 	} as const satisfies Record<CopyKind, string>;
 
-	let config = $state<ThemePreset>({ ...defaultThemePreset });
+	const initialUrlPreset = parseThemePreset(page.url.searchParams.get('preset'));
+	let config = $state<ThemePreset>(
+		initialUrlPreset ? { ...initialUrlPreset } : { ...defaultThemePreset }
+	);
 	let copied = $state<CopyKind | null>(null);
 	let copyError = $state('');
 	let cssOpen = $state(false);
@@ -126,10 +129,10 @@
 	}
 
 	onMount(() => {
-		const parsedPreset = parseThemePreset(
-			page.url.searchParams.get('preset') ?? siteThemePreview.code
-		);
-		if (parsedPreset) config = parsedPreset;
+		if (!initialUrlPreset) {
+			const storedPreset = parseThemePreset(siteThemePreview.code);
+			if (storedPreset) config = storedPreset;
+		}
 
 		hasLoadedStoredTheme = true;
 		return () => clearTimeout(copyResetTimer);
@@ -163,10 +166,7 @@
 <div class="min-h-screen bg-background text-foreground">
 	<LandingNav active="theme-builder" />
 
-	<main
-		class={['mx-auto max-w-6xl px-4 pb-20 sm:px-6', !hasLoadedStoredTheme && 'invisible']}
-		aria-busy={!hasLoadedStoredTheme}
-	>
+	<main class="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
 		<header
 			class="flex flex-col gap-6 pt-6 pb-6 sm:pt-10 lg:flex-row lg:items-start lg:justify-between lg:gap-10 lg:pb-10"
 		>
