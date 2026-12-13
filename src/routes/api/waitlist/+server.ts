@@ -2,13 +2,18 @@ import {
 	WAITLIST_FINGERPRINT_SECRET,
 	WAITLIST_EXPORT_SECRET,
 	RESEND_API_KEY,
+	SEQUENZY_API_KEY,
 	TRANSACTIONAL_EMAIL_FROM
 } from '$app/env/private';
 
 import { z } from 'zod';
 import { PUBLIC_CONVEX_URL } from '$app/env/public';
 import { APP_NAME } from '#lib/constants.ts';
-import { deliverProductEmail, renderProductEmail } from '#lib/email/service.ts';
+import {
+	deliverProductEmail,
+	renderProductEmail,
+	resolveProductEmailProvider
+} from '#lib/email/service.ts';
 import { waitlistFormSchema } from '#lib/forms/schemas.ts';
 import {
 	createUnsubscribeToken,
@@ -105,7 +110,11 @@ export const POST: RequestHandler = async ({ request, url }) => {
 			utmCampaign: submission.data.utmCampaign,
 			now: Date.now()
 		});
-		if (result.shouldSendEmail && RESEND_API_KEY) {
+		const delivery = resolveProductEmailProvider({
+			resendApiKey: RESEND_API_KEY,
+			sequenzyApiKey: SEQUENZY_API_KEY
+		});
+		if (result.shouldSendEmail && delivery.apiKey) {
 			const token = await createUnsubscribeToken(submission.data.email, exportSecret);
 			const unsubscribeUrl = `${url.origin}/api/waitlist/unsubscribe?token=${encodeURIComponent(token)}`;
 			await deliverProductEmail(
@@ -119,7 +128,7 @@ export const POST: RequestHandler = async ({ request, url }) => {
 					})
 				},
 				{
-					apiKey: RESEND_API_KEY,
+					...delivery,
 					from: TRANSACTIONAL_EMAIL_FROM ?? `${APP_NAME} <no-reply@example.com>`
 				}
 			);

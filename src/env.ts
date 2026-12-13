@@ -48,6 +48,10 @@ export const variables = defineEnvVars({
 	},
 	WAITLIST_EXPORT_SECRET: { schema: optional, description: 'Authorizes waitlist exports.' },
 	RESEND_API_KEY: { schema: optional, description: 'Resend key for transactional email.' },
+	SEQUENZY_API_KEY: {
+		schema: optional,
+		description: 'Optional Sequenzy key for transactional email.'
+	},
 	TRANSACTIONAL_EMAIL_FROM: {
 		schema: optional,
 		description: 'Sender for transactional email, for example "Acme <hi@acme.dev>".'

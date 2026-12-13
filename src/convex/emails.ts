@@ -2,7 +2,11 @@ import { action } from './_generated/server';
 import { v } from 'convex/values';
 import { authComponent } from './auth';
 import { api } from './_generated/api';
-import { deliverProductEmail, renderProductEmail } from '../lib/email/service';
+import {
+	deliverProductEmail,
+	renderProductEmail,
+	resolveProductEmailProvider
+} from '../lib/email/service';
 
 const emailResultValidator = v.object({
 	status: v.union(v.literal('sent'), v.literal('preview')),
@@ -18,10 +22,12 @@ function productName() {
 }
 
 async function deliver(args: { to: string; subject: string; html: string }) {
-	const useSequenzy = !process.env.RESEND_API_KEY && Boolean(process.env.SEQUENZY_API_KEY);
+	const delivery = resolveProductEmailProvider({
+		resendApiKey: process.env.RESEND_API_KEY,
+		sequenzyApiKey: process.env.SEQUENZY_API_KEY
+	});
 	return await deliverProductEmail(args, {
-		provider: useSequenzy ? 'sequenzy' : 'resend',
-		apiKey: useSequenzy ? process.env.SEQUENZY_API_KEY : process.env.RESEND_API_KEY,
+		...delivery,
 		from: process.env.TRANSACTIONAL_EMAIL_FROM ?? `${productName()} <no-reply@example.com>`
 	});
 }

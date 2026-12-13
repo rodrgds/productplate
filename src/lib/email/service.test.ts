@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import { deliverProductEmail, renderProductEmail, type ProductEmailTemplate } from './service';
+import {
+	deliverProductEmail,
+	renderProductEmail,
+	resolveProductEmailProvider,
+	type ProductEmailTemplate
+} from './service';
 
 const templates: ProductEmailTemplate[] = [
 	'verify-email',
@@ -51,13 +56,29 @@ describe('product email service', () => {
 		expect(fetcher).not.toHaveBeenCalled();
 	});
 
-	it('delivers via Sequenzy when provider is sequenzy', async () => {
-		const fetcher = vi.fn(async () =>
-			new Response(JSON.stringify({ success: true, emailSendId: 'send_77' }), {
-				status: 200,
-				headers: { 'Content-Type': 'application/json' }
+	it('resolves Sequenzy only when Resend is unset and preserves Resend as default', () => {
+		expect(
+			resolveProductEmailProvider({
+				resendApiKey: undefined,
+				sequenzyApiKey: 'seq_live_test'
 			})
-		) as unknown as typeof fetch;
+		).toEqual({ provider: 'sequenzy', apiKey: 'seq_live_test' });
+		expect(
+			resolveProductEmailProvider({
+				resendApiKey: 're_live_test',
+				sequenzyApiKey: 'seq_live_test'
+			})
+		).toEqual({ provider: 'resend', apiKey: 're_live_test' });
+	});
+
+	it('delivers via Sequenzy when provider is sequenzy', async () => {
+		const fetcher = vi.fn<typeof fetch>(
+			async () =>
+				new Response(JSON.stringify({ success: true, emailSendId: 'send_77' }), {
+					status: 200,
+					headers: { 'Content-Type': 'application/json' }
+				})
+		);
 
 		const result = await deliverProductEmail(
 			{
@@ -74,8 +95,7 @@ describe('product email service', () => {
 			}
 		);
 
-		expect(result.status).toBe('sent');
-		expect(result.providerId).toBe('send_77');
+		expect(result).toMatchObject({ status: 'sent', providerId: 'send_77' });
 		expect(fetcher).toHaveBeenCalledWith(
 			'https://api.sequenzy.com/api/v1/transactional/send',
 			expect.objectContaining({

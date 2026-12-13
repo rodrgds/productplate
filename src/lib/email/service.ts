@@ -128,6 +128,16 @@ ${action}
 </div>`;
 }
 
+export function resolveProductEmailProvider(env: {
+	resendApiKey?: string;
+	sequenzyApiKey?: string;
+}) {
+	if (!env.resendApiKey && env.sequenzyApiKey) {
+		return { provider: 'sequenzy' as const, apiKey: env.sequenzyApiKey };
+	}
+	return { provider: 'resend' as const, apiKey: env.resendApiKey };
+}
+
 export async function deliverProductEmail(
 	options: DeliverProductEmailOptions,
 	config: ProductEmailDeliveryConfig

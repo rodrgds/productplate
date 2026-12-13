@@ -13,6 +13,7 @@ import { queueUserDeletionForAuth } from './lifecycle';
 import {
 	deliverProductEmail,
 	renderProductEmail,
+	resolveProductEmailProvider,
 	type ProductEmailTemplate
 } from '../lib/email/service';
 
@@ -94,6 +95,10 @@ async function sendAuthEmail(args: {
 	recipientName?: string;
 }) {
 	const productName = getRuntimeEnv('PRODUCT_NAME') ?? 'Product Plate';
+	const delivery = resolveProductEmailProvider({
+		resendApiKey: getRuntimeEnv('RESEND_API_KEY'),
+		sequenzyApiKey: getRuntimeEnv('SEQUENZY_API_KEY')
+	});
 	return await deliverProductEmail(
 		{
 			to: args.to,
@@ -107,7 +112,7 @@ async function sendAuthEmail(args: {
 			})
 		},
 		{
-			apiKey: getRuntimeEnv('RESEND_API_KEY'),
+			...delivery,
 			from:
 				getRuntimeEnv('TRANSACTIONAL_EMAIL_FROM') ??
 				getRuntimeEnv('RESET_EMAIL_FROM') ??
