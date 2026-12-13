@@ -18,8 +18,10 @@ function productName() {
 }
 
 async function deliver(args: { to: string; subject: string; html: string }) {
+	const useSequenzy = !process.env.RESEND_API_KEY && Boolean(process.env.SEQUENZY_API_KEY);
 	return await deliverProductEmail(args, {
-		apiKey: process.env.RESEND_API_KEY,
+		provider: useSequenzy ? 'sequenzy' : 'resend',
+		apiKey: useSequenzy ? process.env.SEQUENZY_API_KEY : process.env.RESEND_API_KEY,
 		from: process.env.TRANSACTIONAL_EMAIL_FROM ?? `${productName()} <no-reply@example.com>`
 	});
 }

@@ -19,6 +19,13 @@ interface RenderProductEmailOptions {
 }
 
 const resendResponseSchema = z.object({ id: z.string().optional() });
+const sequenzyResponseSchema = z.object({
+	success: z.boolean().optional(),
+	emailSendId: z.string().optional(),
+	error: z.string().optional()
+});
+
+export type ProductEmailProvider = 'resend' | 'sequenzy';
 
 interface DeliverProductEmailOptions {
 	to: string;
@@ -34,7 +41,14 @@ function deliveryBody(options: DeliverProductEmailOptions, from: string) {
 	return body;
 }
 
+function sequenzyBody(options: DeliverProductEmailOptions, from: string) {
+	const body = { from, to: options.to, subject: options.subject, body: options.html };
+	if (options.replyTo) return { ...body, replyTo: options.replyTo };
+	return body;
+}
+
 interface ProductEmailDeliveryConfig {
+	provider?: ProductEmailProvider;
 	apiKey?: string;
 	from: string;
 	fetcher?: typeof fetch;
@@ -120,6 +134,31 @@ export async function deliverProductEmail(
 ) {
 	if (!config.apiKey) {
 		return { status: 'preview' as const, ...options };
+	}
+	const provider = config.provider ?? 'resend';
+	if (provider === 'sequenzy') {
+		const response = await (config.fetcher ?? fetch)(
+			'https://api.sequenzy.com/api/v1/transactional/send',
+			{
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+					Authorization: `Bearer ${config.apiKey}`
+				},
+				body: JSON.stringify(sequenzyBody(options, config.from))
+			}
+		);
+		const raw = await response.json().catch(() => null);
+		const payload = sequenzyResponseSchema.safeParse(raw);
+		if (!response.ok || (payload.success && payload.data.success === false)) {
+			const detail = payload.success && payload.data.error ? `: ${payload.data.error}` : '';
+			throw new Error(`Sequenzy rejected the email with status ${response.status}${detail}.`);
+		}
+		return {
+			status: 'sent' as const,
+			...options,
+			providerId: payload.success ? payload.data.emailSendId : undefined
+		};
 	}
 	const response = await (config.fetcher ?? fetch)('https://api.resend.com/emails', {
 		method: 'POST',

@@ -50,4 +50,38 @@ describe('product email service', () => {
 		expect(result.status).toBe('preview');
 		expect(fetcher).not.toHaveBeenCalled();
 	});
+
+	it('delivers via Sequenzy when provider is sequenzy', async () => {
+		const fetcher = vi.fn(async () =>
+			new Response(JSON.stringify({ success: true, emailSendId: 'send_77' }), {
+				status: 200,
+				headers: { 'Content-Type': 'application/json' }
+			})
+		) as unknown as typeof fetch;
+
+		const result = await deliverProductEmail(
+			{
+				to: 'ada@example.com',
+				subject: 'Welcome',
+				html: '<p>Welcome</p>',
+				replyTo: 'support@example.com'
+			},
+			{
+				provider: 'sequenzy',
+				apiKey: 'seq_live_test',
+				from: 'Launch List <hello@example.com>',
+				fetcher
+			}
+		);
+
+		expect(result.status).toBe('sent');
+		expect(result.providerId).toBe('send_77');
+		expect(fetcher).toHaveBeenCalledWith(
+			'https://api.sequenzy.com/api/v1/transactional/send',
+			expect.objectContaining({
+				method: 'POST',
+				headers: expect.objectContaining({ Authorization: 'Bearer seq_live_test' })
+			})
+		);
+	});
 });
