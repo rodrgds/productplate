@@ -115,23 +115,29 @@ export const POST: RequestHandler = async ({ request, url }) => {
 			sequenzyApiKey: SEQUENZY_API_KEY
 		});
 		if (result.shouldSendEmail && delivery.apiKey) {
-			const token = await createUnsubscribeToken(submission.data.email, exportSecret);
-			const unsubscribeUrl = `${url.origin}/api/waitlist/unsubscribe?token=${encodeURIComponent(token)}`;
-			await deliverProductEmail(
-				{
-					to: submission.data.email,
-					subject: `You are on the ${APP_NAME} waitlist`,
-					html: renderProductEmail({
-						template: 'waitlist-confirmation',
-						productName: APP_NAME,
-						actionUrl: unsubscribeUrl
-					})
-				},
-				{
-					...delivery,
-					from: TRANSACTIONAL_EMAIL_FROM ?? `${APP_NAME} <no-reply@example.com>`
-				}
-			);
+			try {
+				const token = await createUnsubscribeToken(submission.data.email, exportSecret);
+				const unsubscribeUrl = `${url.origin}/api/waitlist/unsubscribe?token=${encodeURIComponent(token)}`;
+				await deliverProductEmail(
+					{
+						to: submission.data.email,
+						subject: `You are on the ${APP_NAME} waitlist`,
+						html: renderProductEmail({
+							template: 'waitlist-confirmation',
+							productName: APP_NAME,
+							actionUrl: unsubscribeUrl
+						})
+					},
+					{
+						...delivery,
+						from: TRANSACTIONAL_EMAIL_FROM ?? `${APP_NAME} <no-reply@example.com>`
+					}
+				);
+			} catch (emailError) {
+				console.error('waitlist.confirmation_email_failed', {
+					error: emailError instanceof Error ? emailError.message : 'unknown'
+				});
+			}
 		}
 		return Response.json(acceptedResponse, { status: 202 });
 	} catch (error) {
