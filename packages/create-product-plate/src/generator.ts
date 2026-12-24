@@ -21,6 +21,7 @@ import {
 	pruneEnvironmentVariables,
 	pruneUnusedDependencies,
 	pruneUnreachableLibraryFiles,
+	stripDemoEmailCheck,
 	stripGeneratedDemoCode
 } from './transforms.ts';
 import {
@@ -717,6 +718,7 @@ export async function generateProject(
 			rm(join(destination, 'bun.lockb'), { force: true })
 		]);
 		await applyProfileTransforms(destination, manifest);
+		await stripDemoEmailCheck(destination);
 		if (manifest.providers.auth === 'better-auth') await stripGeneratedDemoCode(destination);
 		await pruneUnreachableLibraryFiles(destination);
 		await pruneEnvironmentVariables(destination);

@@ -1189,6 +1189,22 @@ export async function pruneEnvironmentVariables(destination: string) {
 	await writeFile(envPath, `${helpers}${marker}${body}${content.slice(end)}`);
 }
 
+// Every profile ships the email service, so this runs even without sign-in.
+export async function stripDemoEmailCheck(destination: string) {
+	const emailServicePath = join(destination, 'src/lib/email/service.ts');
+	if (!(await exists(emailServicePath))) return;
+	const content = await readFile(emailServicePath, 'utf8');
+	await writeFile(
+		emailServicePath,
+		content
+			.replace("import { isDemoAccountEmail } from '../demo-account.js';\n", '')
+			.replace(
+				/\t\/\/ Demo accounts have made-up addresses[^\n]*\n\tif \(isDemoAccountEmail\(options\.to\)\) return [^\n]*\n/,
+				''
+			)
+	);
+}
+
 export async function stripGeneratedDemoCode(destination: string) {
 	const schemaPath = join(destination, 'src/convex/schema.ts');
 	if (await exists(schemaPath)) {

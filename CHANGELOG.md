@@ -4,6 +4,12 @@ All notable changes to Product Plate will be documented in this file.
 
 Product Plate follows semantic versioning while it is useful for template consumers. Before `v1.0.0`, breaking changes can still happen, but they should be called out clearly in release notes.
 
+## [Unreleased]
+
+### Fixed
+
+- Opening the public demo no longer sends a verification email to the made-up demo address, which always bounced.
+
 ## [2.1.0] - 2026-12-08
 
 ### Added

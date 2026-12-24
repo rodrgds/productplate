@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isDemoAccountEmail } from '../demo-account.js';
 
 export type ProductEmailTemplate =
 	| 'verify-email'
@@ -118,6 +119,8 @@ export async function deliverProductEmail(
 	options: DeliverProductEmailOptions,
 	config: ProductEmailDeliveryConfig
 ) {
+	// Demo accounts have made-up addresses, so mail to them only bounces.
+	if (isDemoAccountEmail(options.to)) return { status: 'preview' as const, ...options };
 	if (!config.apiKey) {
 		return { status: 'preview' as const, ...options };
 	}
